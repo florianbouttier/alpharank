@@ -7,6 +7,11 @@ import polars as pl
 
 from alpharank.data.ingestion.config import GENERAL_COLUMNS, METRIC_SPECS
 from alpharank.data.ingestion.storage import coerce_schema
+from alpharank.data.open_source.legacy_share_availability import (
+    PROOF_COLUMNS,
+    merge_sec_balance_shares,
+    project_with_share_join_proof,
+)
 from alpharank.data.quality.fundamental_quality import coerce_positive_float
 
 LEGACY_STATEMENT_FILES = {
@@ -90,7 +95,8 @@ def export_legacy_compatible_fundamental_outputs(
             strict_sec_income_periods=strict_sec_periods,
         )
 
-    financial_frames["balance_sheet"] = _merge_balance_shares(
+    merge_balance_shares = merge_sec_balance_shares if outstanding_shares_only else _merge_balance_shares
+    financial_frames["balance_sheet"] = merge_balance_shares(
         balance_frame=financial_frames["balance_sheet"],
         shares_frame=financial_frames["shares"],
     )
@@ -107,7 +113,10 @@ def export_legacy_compatible_fundamental_outputs(
 
     for statement, file_name in LEGACY_STATEMENT_FILES.items():
         exported[file_name] = output_dir / file_name
-        financial_frames[statement].write_parquet(exported[file_name])
+        frame = financial_frames[statement]
+        if outstanding_shares_only:
+            frame = frame.drop(PROOF_COLUMNS, strict=False)
+        frame.write_parquet(exported[file_name])
 
     exported["US_Earnings.parquet"] = output_dir / "US_Earnings.parquet"
     earnings_legacy.write_parquet(exported["US_Earnings.parquet"])
@@ -217,6 +226,8 @@ def _build_financial_legacy_frame(
         # Rows that cannot be tied to any filing date leak fundamentals too early and distort history.
         frame = frame.filter(pl.col("filing_date").is_not_null())
 
+    if outstanding_shares_only and statement in {"balance_sheet", "shares"}:
+        return project_with_share_join_proof(frame, chosen_rows, reference_schema).sort(["ticker", "date"])
     return coerce_schema(frame, reference_schema).sort(["ticker", "date"])
 
 
@@ -717,6 +728,8 @@ def _legacy_candidate_row(row: dict[str, object], *, rows: list[dict[str, object
         "date": row.get("legacy_date"),
         "legacy_metric": row.get("legacy_metric"),
         "filing_date": row.get("filing_date") or _best_available_field(rows, "filing_date"),
+        "selected_filing_date": row.get("filing_date"),
+        "selected_period_end": row.get("source_date"),
         "value": row.get("value"),
         "selected_source": row.get("source"),
         "selected_fiscal_period": row.get("selected_fiscal_period") or _best_available_field(rows, "selected_fiscal_period"),

@@ -202,7 +202,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 163 | `DATA-069` | préserver le grain économique du compte de résultat exporté vers Legacy | 13 tests, AAP et MCK sur RAW scellés, 23 lignes anciennes invariantes à l’ajout du Q4 | fait |
 | 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | 40 tests de source, projection vérifiée, sonde 39 978 EPS initiaux et cas APTV | fait |
 | 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
-| 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | date de dépôt de la mesure vérifiée avant qu'elle entre dans une valorisation | à faire |
+| 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | deux régressions ciblées, preuve AAPL/AMP/DASH, date et autres champs préservés | fait |
 | 167 | `DATA-073` | rapprocher la lignée des actions en circulation et la sélection fiscale | 20 tests et 62 lignées MCK rétablies sur le RAW d'octobre, mêmes faits consolidés | fait |
 | 168 | `QUAL-022` | mettre à jour la collecte et le catalogue après les régressions SEC | 705 cas collectés, 46 tests SEC et 49 tests CI verts, inventaires validés | fait |
 
@@ -689,6 +689,17 @@ La [preuve de reprise DATA-059](docs/research/data_refresh_replay_20261123.md#re
 - **Validation et rollback** : test de collision AAP et de mutation
   d'une période ultérieure, sonde sur les RAW existants et contrôle des
   lecteurs. Les packages précédents restent scellés.
+
+### Détail de `DATA-072`
+
+- **Périmètre** : rapprochement des actions et du bilan dans le package
+  SEC-only strict, à période égale et avec les dates de dépôt prouvées.
+- **Acceptation** : une quantité connue après le dépôt du bilan ne remplit
+  pas cette ligne. Les autres valeurs gardent leur date initiale. La
+  quantité reste conservée comme fait SEC avec sa date dans la lignée.
+- **Hors périmètre et rollback** : série d'actions à disponibilité propre
+  dans le moteur fondamental, projection hybride et publication. Le retour
+  au profil historique utilise ses artefacts scellés.
 
 ### Détail de `DATA-048`
 

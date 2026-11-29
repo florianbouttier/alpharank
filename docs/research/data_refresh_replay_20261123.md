@@ -486,3 +486,18 @@ trimestre civil et sélectionne encore avant d'appliquer le cutoff.
 Sur la même sonde AAP, l'ajout du Q4 y fait disparaître le Q3 au cutoff
 antérieur. Le résultat de l'export borne donc le correctif. La lecture
 à la date de décision reste ouverte sous `DATA-056`.
+
+### Disponibilité du nombre d'actions au bilan (`DATA-072`)
+
+Le bilan strict ne reçoit la quantité d'actions que si la période native
+coïncide et si le dépôt de cette quantité existe à la date du bilan.
+Sur la lignée d'octobre, AAPL conserve 935 062 000, au même dépôt du
+25 avril 2012. Pour AMP, la quantité du 12 mars 2026 ne rejoint plus le
+bilan du 19 février. Pour DASH, celle du 6 mai 2026 ne rejoint plus le
+bilan du 18 février. Les quantités restent dans leur lignée et toutes
+les autres colonnes du bilan de cette sonde coïncident.
+
+Le reçu `recovery_20261125_cutoff20_preserved_sec_versions/data072_share_availability_probe.json`
+porte le SHA-256 `60d14586f2534ae6fe7077e35ccb622f25d17c2a8c00aa6230c4782f80f85060`.
+Le contrat concerne la vue de compatibilité. Une série à disponibilité
+propre reste à brancher pour suivre aussi les quantités tardives.

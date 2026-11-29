@@ -192,6 +192,10 @@ L'export SEC officiel alimente `US_share.parquet` et
 `commonStockSharesOutstanding` dans le bilan avec la mesure `outstanding_shares`.
 Si cette mesure manque, la ligne d'actions est absente et le champ de bilan est
 `null`. La moyenne diluée SEC reste disponible pour le calcul de l'EPS de repli.
+Dans le bilan strict, la quantité est importée uniquement si la fin de
+période économique coïncide et si son dépôt SEC est déjà connu à la date
+de dépôt du bilan. Une quantité plus tardive reste dans sa lignée avec son
+propre dépôt. Les autres champs du bilan gardent leur date.
 
 Derivations acceptees dans ce package:
 
