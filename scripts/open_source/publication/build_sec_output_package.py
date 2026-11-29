@@ -310,6 +310,7 @@ def main(
         },
         "dataset_policy": {
             "financials": "sec_companyfacts -> sec_filing",
+            "income_statement": "exact_economic_period_max_filing_v1",
             "shares": "sec_filing -> sec_companyfacts (outstanding_shares)",
             "earnings_calendar": "sec_submissions",
             "earnings_actual": "exact_period_then_source_availability_v1",

@@ -208,6 +208,16 @@ Filtres qualite acceptes dans ce package:
 - supprimer les `outstanding_shares` manifestement absurdes a plusieurs ordres de grandeur du voisinage
 - ce filtrage est un filtre qualite SEC-only, pas un fallback vendor
 
+#### Projection du compte de résultat
+
+Dans le package SEC strict, `date` est la fin de période réelle du
+compte de résultat. Une ligne rassemble les faits sélectionnés du même
+titre et de la même période. Son `filing_date` est le dernier dépôt parmi
+les champs émis. Un fait sans dépôt valide ou antérieur à sa période ne
+contribue pas à la ligne. Deux périodes dans un même trimestre civil sont
+conservées séparément. Le lecteur fondamental historique agrège encore au
+trimestre civil, limite suivie par `DATA-056`.
+
 ### Earnings
 
 Pour `US_Earnings.parquet`:

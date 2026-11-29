@@ -87,6 +87,7 @@ def export_legacy_compatible_fundamental_outputs(
             general_reference=general_reference,
             reference_data_dir=reference_data_dir,
             outstanding_shares_only=outstanding_shares_only,
+            strict_sec_income_periods=strict_sec_periods,
         )
 
     financial_frames["balance_sheet"] = _merge_balance_shares(
@@ -147,9 +148,18 @@ def _build_financial_legacy_frame(
     general_reference: pl.DataFrame,
     reference_data_dir: Path,
     outstanding_shares_only: bool = False,
+    strict_sec_income_periods: bool = False,
 ) -> pl.DataFrame:
     reference_path = reference_data_dir / LEGACY_STATEMENT_FILES[statement]
     reference_schema = pl.read_parquet(reference_path).schema
+    metric_map = {
+        spec.metric: spec.eodhd_column
+        for spec in METRIC_SPECS
+        if spec.statement == statement and spec.statement != "earnings"
+    }
+    if strict_sec_income_periods and statement == "income_statement":
+        return _build_strict_sec_income_frame(consolidated_financials, metric_map, reference_schema)
+
     source_frame = (
         consolidated_lineage
         if consolidated_lineage is not None and not consolidated_lineage.is_empty()
@@ -159,11 +169,6 @@ def _build_financial_legacy_frame(
     if statement_frame.is_empty():
         return pl.DataFrame(schema=reference_schema)
 
-    metric_map = {
-        spec.metric: spec.eodhd_column
-        for spec in METRIC_SPECS
-        if spec.statement == statement and spec.statement != "earnings"
-    }
     if outstanding_shares_only and statement == "shares":
         metric_map = {"outstanding_shares": metric_map["outstanding_shares"]}
     sector_frame = _build_general_sector_frame(general_reference)
@@ -525,81 +530,36 @@ def _build_legacy_filing_date_reference(source_frame: pl.DataFrame) -> pl.DataFr
     return reference
 
 
-def _collapse_duplicate_filing_dates(keyed: pl.DataFrame) -> pl.DataFrame:
-    if keyed.is_empty() or "filing_date" not in keyed.columns:
-        return keyed
+def _build_strict_sec_income_frame(
+    financials: pl.DataFrame, metric_map: dict[str, str], reference_schema: pl.Schema
+) -> pl.DataFrame:
+    """Bundle selected SEC metrics at the exact economic end of their period."""
+    if financials.is_empty():
+        return pl.DataFrame(schema=reference_schema)
 
-    non_null_filing = keyed.filter(pl.col("filing_date").is_not_null())
-    if non_null_filing.is_empty():
-        return keyed
-
-    scored_dates = (
-        non_null_filing.group_by(["ticker", "legacy_metric", "filing_date", "legacy_date"], maintain_order=True)
-        .agg(
-            [
-                pl.len().alias("row_count"),
-                pl.col("source_priority").min().alias("best_source_priority"),
-                pl.col("source").is_in(["yfinance", "simfin"]).sum().alias("vendor_count"),
-                pl.col("source")
-                .is_in(["sec_companyfacts", "sec_filing"])
-                .sum()
-                .alias("sec_count"),
-                pl.col("legacy_metric").first().alias("legacy_metric_group"),
-            ]
-        )
-        .with_columns(
-            [
-                pl.col("legacy_date")
-                .cast(pl.String)
-                .str.to_date(strict=False)
-                .alias("legacy_date_as_date"),
-                pl.col("filing_date")
-                .cast(pl.String)
-                .str.to_date(strict=False)
-                .alias("filing_date_as_date"),
-            ]
-        )
-        .with_columns(
-            [
-                (
-                    pl.col("filing_date_as_date") - pl.col("legacy_date_as_date")
-                )
-                .dt.total_days()
-                .alias("days_before_filing"),
-            ]
-        )
-        .with_columns(
-            [
-                pl.when(pl.col("days_before_filing") < 0)
-                .then(pl.lit(10_000))
-                .otherwise(pl.col("days_before_filing"))
-                .alias("date_distance_score")
-            ]
-        )
-        .sort(
-            [
-                "ticker",
-                "legacy_metric",
-                "filing_date",
-                "vendor_count",
-                "row_count",
-                "best_source_priority",
-                "date_distance_score",
-                "legacy_date",
-            ],
-            descending=[False, False, False, True, True, False, False, True],
-            nulls_last=True,
-        )
-        .group_by(["ticker", "legacy_metric", "filing_date"], maintain_order=True)
-        .agg(pl.col("legacy_date").first().alias("selected_legacy_date"))
+    emitted = {metric: column for metric, column in metric_map.items() if column in reference_schema}
+    facts = financials.filter(
+        pl.col("statement") == "income_statement", pl.col("metric").is_in(list(emitted))
     )
+    if not facts.filter(
+        ~pl.col("selected_source").is_in(["sec_companyfacts", "sec_filing"]).fill_null(False)
+    ).is_empty():
+        raise ValueError("Strict SEC income export requires a selected SEC source for each fact.")
 
-    filtered = non_null_filing.join(scored_dates, on=["ticker", "legacy_metric", "filing_date"], how="left").filter(
-        pl.col("legacy_date") == pl.col("selected_legacy_date")
-    )
-    null_filing = keyed.filter(pl.col("filing_date").is_null())
-    combined = filtered.drop("selected_legacy_date")
-    return pl.concat([combined, null_filing], how="diagonal_relaxed") if not null_filing.is_empty() else combined
+    facts = facts.select(
+        "ticker",
+        pl.col("date", "filing_date").cast(pl.String).str.to_date("%Y-%m-%d", strict=False),
+        pl.col("metric").replace_strict(emitted).alias("legacy_metric"),
+        pl.col("value").cast(pl.Float64, strict=False),
+    ).filter(pl.col("value").is_finite(), pl.col("filing_date") >= pl.col("date"))
+    if facts.is_empty():
+        return pl.DataFrame(schema=reference_schema)
+
+    keys = ["ticker", "date"]
+    values = facts.pivot(index=keys, on="legacy_metric", values="value")
+    availability = facts.group_by(keys).agg(pl.col("filing_date").max())
+    joined = values.join(availability, on=keys, validate="1:1")
+    return coerce_schema(joined, reference_schema).sort(keys)
 
 
 def _select_financial_legacy_candidates(keyed: pl.DataFrame, *, statement: str) -> pl.DataFrame:

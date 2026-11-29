@@ -199,7 +199,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 160 | `DATA-066` | lier la lignée SEC du résultat au fait trimestriel sélectionné | 24 tests, 140 lignées MCK rétablies sur le RAW d'octobre, faits consolidés identiques | fait |
 | 161 | `DATA-067` | attribuer les écarts EPS entre extraction, alignement et export | preuve SEC APTV, 35 périodes, 14 dates qui varient sous permutation et 7 284 matchs à clarifier | fait |
 | 162 | `DATA-068` | conserver les lignées SEC du candidat lorsque la revue bloque l'export | essai OKTA refusé, 455 lignes fondamentales et 32 EPS relues et hashées | fait |
-| 163 | `DATA-069` | préserver le grain économique du compte de résultat exporté vers Legacy | chaque ligne rassemble le même trimestre réel, disponibilité maximale des faits constitutifs, années fiscales décalées vérifiées | à faire |
+| 163 | `DATA-069` | préserver le grain économique du compte de résultat exporté vers Legacy | 13 tests, AAP et MCK sur RAW scellés, 23 lignes anciennes invariantes à l’ajout du Q4 | fait |
 | 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | 40 tests de source, projection vérifiée, sonde 39 978 EPS initiaux et cas APTV | fait |
 | 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
 | 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | date de dépôt de la mesure vérifiée avant qu'elle entre dans une valorisation | à faire |
@@ -677,6 +677,18 @@ La [preuve de reprise DATA-059](docs/research/data_refresh_replay_20261123.md#re
 - **Validation et rollback** : régression APTV et test de mutation future,
   compte des manques et parité hybride. Les packages précédents permettent
   de reproduire les méthodes historiques.
+
+### Détail de `DATA-069`
+
+- **Périmètre** : le compte de résultat du package SEC-only strict conserve
+  sa vraie date de fin de période. La lignée rattache les valeurs au même
+  trimestre économique et retient le plus tardif des dépôts utilisés.
+- **Hors périmètre** : sa lecture dans le mode fondamental expérimental,
+  dont l'agrégation civile avant cutoff reste suivie par `DATA-056`.
+  Le chemin hybride conserve sa projection historique.
+- **Validation et rollback** : test de collision AAP et de mutation
+  d'une période ultérieure, sonde sur les RAW existants et contrôle des
+  lecteurs. Les packages précédents restent scellés.
 
 ### Détail de `DATA-048`
 

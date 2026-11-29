@@ -469,3 +469,20 @@ périodes avec une valeur. Sur APTV, au 6 février 2017, le calendrier du
 T4 2016 garde son EPS nul avec le RAW historique. Le comparatif 0,68
 reste au T4 2015, et 1,03 reste au T4 2016 au dépôt RAW du 5 février 2018.
 La récupération du bon contexte 2017 relève de `DATA-071`.
+
+### Périodes économiques du compte de résultat (`DATA-069`)
+
+Le compte de résultat SEC strict exporte une ligne par titre et date
+économique, avec le dernier dépôt des champs émis. Il ne prête pas de
+date à un fait non daté et ne combine pas des périodes distinctes.
+Sur les RAW vérifiés d'octobre pour AAP et MCK, on obtient 152 lignes
+à date réelle contre 139 lignes civiles dans l'archive et aucune date
+de dépôt antérieure à la période. Retirer le Q4 AAP clos le 31 décembre
+2011 laisse identiques les 23 lignes connues au 30 novembre 2011.
+Le Q3 AAP clos le 8 octobre 2011 devient disponible le 16 novembre 2011.
+
+Le lecteur fondamental historique tronque les fins de période au
+trimestre civil et sélectionne encore avant d'appliquer le cutoff.
+Sur la même sonde AAP, l'ajout du Q4 y fait disparaître le Q3 au cutoff
+antérieur. Le résultat de l'export borne donc le correctif. La lecture
+à la date de décision reste ouverte sous `DATA-056`.
