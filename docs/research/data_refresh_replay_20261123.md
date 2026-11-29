@@ -402,3 +402,21 @@ donnent respectivement 935 062 000 pour AAPL, 1 585 428 724 pour ABBV et
 lie les RAW, les sorties locales, le code et le runtime par SHA-256
 `563de2649c4a3ffcb41f87cd6778d335b8df44f903d37c69ec7a2e3a37c1e906`.
 Ce contrôle borné ne valide pas un nouvel export complet.
+
+### Lignée du compte de résultat (`DATA-066`)
+
+Le chiffre d'affaires et le résultat net associaient la ligne de lignée au
+fait consolidé par le trimestre fiscal dérivé de chaque côté. La première
+ligne après jointure pouvait alors représenter une autre source. La lignée
+est désormais associée au même fait SEC, avec sa date économique, son dépôt,
+son accession et sa valeur. Le trimestre provient du fait sélectionné.
+Une lignée manquante empêche la validation.
+
+Sur AAP et MCK avec les deux RAW scellés, les faits consolidés restent
+identiques. Sur octobre, la correction rétablit les lignées de 70 chiffres
+d'affaires et 70 résultats nets MCK. La projection Legacy bornée passe de
+139 à 140 lignes, avec six clés de dépôt remplacées et une clé ajoutée. Sur
+novembre, les 143 clés de la projection bornée coïncident. Les tests
+rejouent la permutation des lignes et le conflit de libellés fiscaux.
+La collision entre deux trimestres économiques dans la projection civile
+d'AAP reste suivie par `DATA-069`.

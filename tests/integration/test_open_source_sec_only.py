@@ -4,13 +4,70 @@ import importlib.util
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from alpharank.data.sources.sec_only import (
+    _finalize_metric_quarters,
     build_sec_only_earnings,
     build_sec_only_financials,
     build_sec_only_general_reference_from_raw_lineage,
     select_initial_sec_filing_versions,
 )
+
+
+def test_sec_result_quarter_lineage_matches_selected_fact_when_reordered() -> None:
+    quarter = {
+        "ticker": "AAP.US",
+        "statement": "income_statement",
+        "metric": "net_income",
+        "date": "2011-10-08",
+        "filing_date": "2011-11-16",
+        "selected_fiscal_year": 2011,
+        "selected_fiscal_period": "Q3",
+        "selected_form": "10-Q",
+    }
+    lineage = pl.DataFrame(
+        [
+            {
+                **quarter,
+                "source": "sec_filing",
+                "selected_source": "sec_filing",
+                "source_label": "FilingNetIncome",
+                "selected_source_label": "FilingNetIncome",
+                "selected_accession_number": "0001158449-11-000042",
+                "source_priority": 2,
+                "value": 66_439_000.0,
+            },
+            {
+                **quarter,
+                "source": "sec_companyfacts",
+                "selected_source": "sec_companyfacts",
+                "source_label": "NetIncomeLoss",
+                "selected_source_label": "NetIncomeLoss",
+                "selected_accession_number": None,
+                "source_priority": 1,
+                "value": 105_553_000.0,
+            },
+        ]
+    )
+    expected = lineage.tail(1)
+    consolidated = expected.with_columns(
+        pl.lit("open_source_consolidated").alias("source"),
+        pl.lit(2).alias("candidate_source_count"),
+    )
+    different_labels = lineage.with_columns(
+        pl.lit(2010).alias("selected_fiscal_year"), pl.lit("Q4").alias("selected_fiscal_period")
+    )
+
+    for candidates in (lineage, lineage.reverse(), different_labels):
+        selected, selected_lineage = _finalize_metric_quarters(
+            consolidated, candidates, metric="net_income"
+        )
+        assert selected.equals(consolidated)
+        assert selected_lineage.equals(expected)
+
+    with pytest.raises(RuntimeError, match="Selected SEC facts.*lineage"):
+        _finalize_metric_quarters(consolidated, lineage.head(1), metric="net_income")
 
 
 def test_initial_sec_filing_version_is_selected_for_point_in_time_values() -> None:

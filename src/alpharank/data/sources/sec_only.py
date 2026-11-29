@@ -1209,7 +1209,8 @@ def _finalize_metric_quarters(
     if consolidated.is_empty():
         return consolidated, lineage
 
-    period_keys = ["ticker", "selected_fiscal_year", "selected_fiscal_period", "metric"]
+    quarter_keys = ["selected_fiscal_year", "selected_fiscal_period"]
+    period_keys = ["ticker", *quarter_keys, "metric"]
     metric_rows = consolidated.filter(pl.col("metric") == metric)
     if metric_rows.is_empty():
         return consolidated, lineage
@@ -1222,15 +1223,7 @@ def _finalize_metric_quarters(
         )
         .with_columns(pl.col("date").str.strptime(pl.Date, strict=False).alias("_date_dt"))
         .sort(
-            [
-                "ticker",
-                "metric",
-                "selected_fiscal_year",
-                "selected_fiscal_period",
-                "source_priority",
-                "filing_date",
-                "_date_dt",
-            ],
+            [*period_keys, "source_priority", "filing_date", "_date_dt"],
             descending=[False, False, False, False, False, True, True],
         )
         .unique(subset=period_keys, keep="first", maintain_order=True)
@@ -1240,17 +1233,23 @@ def _finalize_metric_quarters(
         return consolidated, lineage
 
     filtered_metric = metric_rows.join(selected_rows, on=period_keys + ["date"], how="inner")
-    filtered_lineage_metric = lineage.filter(pl.col("metric") == metric).join(
-        selected_rows,
-        on=period_keys + ["date"],
-        how="inner",
-    )
     filtered_metric = filtered_metric.unique(subset=period_keys + ["date"], keep="first", maintain_order=True)
-    filtered_lineage_metric = filtered_lineage_metric.unique(
-        subset=period_keys + ["date"],
-        keep="first",
-        maintain_order=True,
+    # The original fact identifies the lineage row. Its quarter comes from the selected fact.
+    fact_keys = [column for column in lineage.columns if column not in {"source", *quarter_keys}]
+    filtered_lineage_metric = (
+        lineage.filter(pl.col("metric") == metric)
+        .drop(quarter_keys)
+        .join(
+            filtered_metric.select(*fact_keys, *quarter_keys),
+            on=fact_keys,
+            how="inner",
+            nulls_equal=True,
+            validate="1:1",
+        )
+        .select(lineage.columns)
     )
+    if filtered_lineage_metric.height != filtered_metric.height:
+        raise RuntimeError(f"Selected SEC facts lack matching lineage for {metric}.")
 
     consolidated_out = pl.concat(
         [consolidated.filter(pl.col("metric") != metric), filtered_metric],
