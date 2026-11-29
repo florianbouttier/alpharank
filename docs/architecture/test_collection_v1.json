@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 702,
+  "node_count": 705,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -364,6 +364,8 @@
     "test_open_source_sec_only.py::test_build_sec_only_financials_uses_month_sequence_for_january_year_end_quarters",
     "test_open_source_sec_only.py::test_build_sec_only_general_reference_from_raw_lineage_ignores_yahoo_fields",
     "test_open_source_sec_only.py::test_initial_sec_filing_version_is_selected_for_point_in_time_values",
+    "test_open_source_sec_only.py::test_sec_result_quarter_lineage_matches_selected_fact_when_reordered",
+    "test_open_source_sec_only.py::test_sec_share_quarter_preserves_selected_filing_with_different_lineage_labels",
     "test_open_source_sec_overlay_package.py::test_merge_earnings_does_not_duplicate_same_period_end_with_conflicting_quarter_labels",
     "test_open_source_sec_overlay_package.py::test_merge_earnings_keeps_primary_and_fills_missing_quarter_from_secondary",
     "test_open_source_sec_overlay_package.py::test_merge_earnings_long_falls_back_to_date_merge_when_fiscal_columns_are_missing",
@@ -613,6 +615,7 @@
     "test_sec_historical_reconstruction.py::test_reconstruction_writes_quarantined_companyfacts_candidate",
     "test_sec_kpi_scenario_comparison.py::test_global_summary_uses_worst_kpi_pct_as_ranking_key",
     "test_sec_kpi_scenario_comparison.py::test_metric_ranking_orders_each_kpi_by_missing_pct",
+    "test_sec_only_shares_export.py::test_strict_sec_export_uses_only_outstanding_shares",
     "test_sec_output_identity_overlay.py::test_identity_overlay_freezes_every_non_target_row",
     "test_sec_output_identity_overlay.py::test_legacy_identity_overlay_freezes_published_non_target_rows",
     "test_sec_raw_versions.py::test_full_companyfacts_rebuild_preserves_versions_and_unrefreshed_tickers",
@@ -705,7 +708,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "86a2e34bd6a32a3b08bf8d22b2ca2ebdfdab9a87f6bbd451722c15857582de14",
+  "node_ids_sha256": "b31ee604718184783e43b45721a28e6c216544b4bb601581609d8defa71c4edc",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }
