@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import polars as pl
 
-from alpharank.data.sources.earnings import empty_earnings_actuals_frame
+from alpharank.data.sources.earnings import (
+    build_sec_companyfacts_earnings_actuals,
+    empty_earnings_actuals_frame,
+)
 from alpharank.data.sources.sec_only import build_sec_only_earnings
 
 
@@ -158,3 +161,48 @@ def test_strict_sec_earnings_reject_unproven_sources_and_derived_dates() -> None
     )
     assert consolidated.select("reportDate", "epsActual").rows() == [("2017-02-06", 1.03)]
     assert lineage["sec_eps_evidence_status"].to_list() == ["actual_at_own_filing"]
+
+
+def test_companyfacts_earnings_recovers_unframed_annual_quarter_only_with_filing_proof() -> None:
+    accession = "0001521332-17-000013"
+    current = {
+        "start": "2016-10-01",
+        "end": "2016-12-31",
+        "val": 1.03,
+        "filed": "2017-02-06",
+        "accn": accession,
+        "fp": "FY",
+        "fy": 2016,
+        "form": "10-K",
+    }
+    comparative = {**current, "start": "2015-10-01", "end": "2015-12-31", "val": 0.68}
+    annual = {**current, "start": "2016-01-01", "val": 3.14}
+    later = {**current, "filed": "2018-02-05", "frame": "CY2016Q4", "accn": "0001521332-18-000006"}
+    payload = {"facts": {"us-gaap": {"EarningsPerShareDiluted": {
+        "units": {"USD/shares": [current, comparative, annual, later]},
+    }}}}
+    calendar = pl.DataFrame({
+        "ticker": ["APTV.US"],
+        "accession_number": [accession],
+        "form": ["10-K"],
+        "period_end": ["2016-12-31"],
+        "reportDate": ["2017-02-06"],
+        "source": ["sec_submissions"],
+    })
+
+    exact = build_sec_companyfacts_earnings_actuals(
+        ticker="APTV", facts_payload=payload, filing_calendar=calendar
+    )
+    assert exact.select("period_end", "reportDate", "epsActual", "accession_number", "fiscal_period").rows() == [
+        ("2016-12-31", "2017-02-06", 1.03, accession, "Q4")
+    ]
+
+    wrong_day = calendar.with_columns(pl.lit("2017-02-07").alias("reportDate"))
+    ambiguous = pl.concat([calendar, calendar.with_columns(pl.lit("2015-12-31").alias("period_end"))])
+    for unproven in (None, wrong_day, ambiguous):
+        actuals = build_sec_companyfacts_earnings_actuals(
+            ticker="APTV", facts_payload=payload, filing_calendar=unproven
+        )
+        assert actuals.select("period_end", "reportDate", "epsActual").rows() == [
+            ("2016-12-31", "2018-02-05", 1.03)
+        ]

@@ -205,6 +205,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | deux régressions ciblées, preuve AAPL/AMP/DASH, date et autres champs préservés | fait |
 | 167 | `DATA-073` | rapprocher la lignée des actions en circulation et la sélection fiscale | 20 tests et 62 lignées MCK rétablies sur le RAW d'octobre, mêmes faits consolidés | fait |
 | 168 | `QUAL-022` | mettre à jour la collecte et le catalogue après les régressions SEC | 705 cas collectés, 46 tests SEC et 49 tests CI verts, inventaires validés | fait |
+| 169 | `QUAL-023` | réconcilier les inventaires après les correctifs de disponibilité SEC | 714 cas collectés, 97 tests ciblés puis 19 après isolation, 49 tests CI et inventaires verts | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

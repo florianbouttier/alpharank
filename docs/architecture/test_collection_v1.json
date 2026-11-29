@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 705,
+  "node_count": 714,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -607,6 +607,12 @@
     "test_sec_cumulative_parent.py::test_cumulative_sec_uses_verified_parent_and_retains_evidence_on_rollback",
     "test_sec_cumulative_parent.py::test_ingestion_refuses_invalid_parent_before_creating_a_transaction",
     "test_sec_cumulative_parent.py::test_parent_hash_and_knowledge_cutoff_fail_closed",
+    "test_sec_earnings_strict.py::test_companyfacts_earnings_recovers_unframed_annual_quarter_only_with_filing_proof",
+    "test_sec_earnings_strict.py::test_strict_sec_derived_eps_require_matching_period_and_latest_input_date",
+    "test_sec_earnings_strict.py::test_strict_sec_earnings_decline_conflicting_and_pre_period_values",
+    "test_sec_earnings_strict.py::test_strict_sec_earnings_keep_original_period_and_availability",
+    "test_sec_earnings_strict.py::test_strict_sec_earnings_reject_unproven_sources_and_derived_dates",
+    "test_sec_earnings_strict.py::test_strict_sec_earnings_use_first_evidence_and_require_matching_accession_for_hour",
     "test_sec_fundamental_explorer.py::test_sec_explorer_manifest_hashes_report_payload_and_source_files",
     "test_sec_fundamental_explorer.py::test_sec_explorer_preserves_every_downloaded_version_in_offline_html",
     "test_sec_fundamental_explorer.py::test_sec_explorer_rejects_rows_from_another_ingestion_run",
@@ -615,6 +621,9 @@
     "test_sec_historical_reconstruction.py::test_reconstruction_writes_quarantined_companyfacts_candidate",
     "test_sec_kpi_scenario_comparison.py::test_global_summary_uses_worst_kpi_pct_as_ranking_key",
     "test_sec_kpi_scenario_comparison.py::test_metric_ranking_orders_each_kpi_by_missing_pct",
+    "test_sec_legacy_periods.py::test_strict_sec_earnings_export_preserves_two_economic_periods_at_one_filing",
+    "test_sec_legacy_periods.py::test_strict_sec_income_keeps_economic_periods_and_filing_availability",
+    "test_sec_only_shares_export.py::test_strict_sec_balance_requires_shares_for_the_proven_period_and_filing",
     "test_sec_only_shares_export.py::test_strict_sec_export_uses_only_outstanding_shares",
     "test_sec_output_identity_overlay.py::test_identity_overlay_freezes_every_non_target_row",
     "test_sec_output_identity_overlay.py::test_legacy_identity_overlay_freezes_published_non_target_rows",
@@ -708,7 +717,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "b31ee604718184783e43b45721a28e6c216544b4bb601581609d8defa71c4edc",
+  "node_ids_sha256": "ee7f32ef23f0a7e91f03ee4c2fb7dbb4e138dfdb191082473c2a09e927fab74c",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

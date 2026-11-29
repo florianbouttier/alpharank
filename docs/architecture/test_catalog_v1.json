@@ -80,6 +80,17 @@
     },
     {
       "domain": "data",
+      "duration_class": "slow",
+      "duration_seconds": 10.087,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/integration/fundamentals/test_sec_earnings_strict.py",
+      "suite": "integration",
+      "test_case_count": 6
+    },
+    {
+      "domain": "data",
       "duration_class": "fast",
       "duration_seconds": 0.109,
       "failure_count": 0,
@@ -191,7 +202,7 @@
     {
       "domain": "data",
       "duration_class": "fast",
-      "duration_seconds": 0.013,
+      "duration_seconds": 0.173,
       "failure_count": 0,
       "network_requirement": "provider_boundary_disabled_by_default",
       "observed_outcome": "passed",
@@ -399,14 +410,25 @@
     },
     {
       "domain": "data",
+      "duration_class": "medium",
+      "duration_seconds": 1.279,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/integration/publishing/test_sec_legacy_periods.py",
+      "suite": "integration",
+      "test_case_count": 2
+    },
+    {
+      "domain": "data",
       "duration_class": "slow",
-      "duration_seconds": 2.148,
+      "duration_seconds": 6.518,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/integration/publishing/test_sec_only_shares_export.py",
       "suite": "integration",
-      "test_case_count": 1
+      "test_case_count": 2
     },
     {
       "domain": "replay_governance",
@@ -1653,7 +1675,7 @@
     }
   ],
   "measurement": {
-    "command": "QUAL-022: targeted SEC regression suites for the modified test files; prior measurements retained for other files",
+    "command": "QUAL-023: targeted SEC availability regressions in dedicated suites; prior measurements retained where test files are unchanged",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2026-11-29"
   },
@@ -1663,26 +1685,26 @@
     "domain_counts": {
       "backtest": 7,
       "boosting": 5,
-      "data": 69,
+      "data": 71,
       "legacy": 7,
       "portfolio": 13,
       "quality_tooling": 17,
       "replay_governance": 21,
       "reporting": 11
     },
-    "duration_seconds": 270.28,
+    "duration_seconds": 286.176,
     "failure_count": 0,
-    "file_count": 150,
+    "file_count": 152,
     "outcome_counts": {
-      "passed": 150
+      "passed": 152
     },
     "suite_counts": {
-      "integration": 41,
+      "integration": 43,
       "network": 3,
       "production": 4,
       "replay": 12,
       "unit": 90
     },
-    "test_case_count": 705
+    "test_case_count": 714
   }
 }
