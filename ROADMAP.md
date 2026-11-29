@@ -201,7 +201,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 162 | `DATA-068` | conserver les lignées SEC du candidat lorsque la revue bloque l'export | essai OKTA refusé, 455 lignes fondamentales et 32 EPS relues et hashées | fait |
 | 163 | `DATA-069` | préserver le grain économique du compte de résultat exporté vers Legacy | 13 tests, AAP et MCK sur RAW scellés, 23 lignes anciennes invariantes à l’ajout du Q4 | fait |
 | 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | 40 tests de source, projection vérifiée, sonde 39 978 EPS initiaux et cas APTV | fait |
-| 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
+| 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | régression et APTV réel 1,03 au dépôt de 2017, export strict isolé vérifié | fait |
 | 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | deux régressions ciblées, preuve AAPL/AMP/DASH, date et autres champs préservés | fait |
 | 167 | `DATA-073` | rapprocher la lignée des actions en circulation et la sélection fiscale | 20 tests et 62 lignées MCK rétablies sur le RAW d'octobre, mêmes faits consolidés | fait |
 | 168 | `QUAL-022` | mettre à jour la collecte et le catalogue après les régressions SEC | 705 cas collectés, 46 tests SEC et 49 tests CI verts, inventaires validés | fait |

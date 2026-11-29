@@ -247,6 +247,12 @@ et retient la plus tardive. La lignée conserve ces dates. Les versions
 ultérieures restent dans le RAW. Les sorties hybrides historiques utilisent
 leur rapprochement de compatibilité.
 
+À l'acquisition Companyfacts, un EPS court marqué `FY` est reconnu comme
+Q4 si SEC Submissions confirme la même accession, la même date de dépôt,
+la même fin de période et le même formulaire annuel. Le comparatif et
+la période annuelle conservent leur traitement propre. L'accession du
+fait EPS est conservée dans le RAW.
+
 ### General
 
 `US_General.parquet` dans ce package reste un support de mapping SEC:

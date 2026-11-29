@@ -110,7 +110,6 @@ def main() -> None:
                             pl.lit("earnings_sec_actuals").alias("dataset"),
                             pl.lit(args.ingestion_run_id).alias("ingestion_run_id"),
                             pl.lit(ingested_at).alias("ingested_at"),
-                            pl.lit(None).cast(pl.Utf8).alias("accession_number"),
                         ]
                     ).select(
                         [

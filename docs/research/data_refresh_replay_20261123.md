@@ -501,3 +501,27 @@ Le reçu `recovery_20261125_cutoff20_preserved_sec_versions/data072_share_availa
 porte le SHA-256 `60d14586f2534ae6fe7077e35ccb622f25d17c2a8c00aa6230c4782f80f85060`.
 Le contrat concerne la vue de compatibilité. Une série à disponibilité
 propre reste à brancher pour suivre aussi les quantités tardives.
+
+### Contexte trimestriel du dépôt annuel (`DATA-071`)
+
+L'acquisition complète fournit le calendrier SEC déjà acquis à
+l'extracteur Companyfacts. Un EPS de durée trimestrielle marqué `FY` dans
+un formulaire annuel est reconnu comme Q4 lorsque l'accession, le jour du
+dépôt et la fin de période concordent avec SEC Submissions. Une accession
+ambiguë ne fournit pas cette preuve. Le RAW conserve l'accession lue.
+
+Pour APTV, Companyfacts et le calendrier RAW permettent de retrouver
+1,03 pour la période au 31 décembre 2016, avec le dépôt du 6 février 2017
+`0001521332-17-000013`. Sans cette preuve, l'extracteur trouvait la même
+valeur dans un dépôt du 5 février 2018. Le reçu
+`sec_timing_review_20261129/data071_aptv_recovery.json` porte le SHA-256
+`d87d7e34e9c7f76b30a21fdcd7ed5bf0e7fd02ed9165b3534c2a7dcc6c133f88`.
+[Companyfacts SEC](https://data.sec.gov/api/xbrl/companyfacts/CIK0001521332.json)
+
+La commande normale d'export strict, sur le RAW isolé APTV avec ce seul
+fait de récupération, écrit 1,03 au bon dépôt avec la même accession en
+lignée. Le contrôle historique refuse le bilan, les actions et les EPS
+du cas isolé. Le dossier final de sortie n'est pas créé. Le reçu
+`sec_timing_review_20261129/aptv_strict_cli/strict_replay_receipt.json`
+porte le SHA-256 `e9a135bdca7a53ca0441bb743ed3b9d87d4ed6936ed7fe750a95fa9782b15b75`.
+Le candidat de tout l'univers reste à qualifier.

@@ -1562,8 +1562,7 @@ def _run_open_source_ingestion_in_place(
         )
         append_run_delta(paths.run_dir(run_id) / "raw" / "earnings_sec_calendar.parquet", earnings_sec_calendar_delta)
         sec_frames, sec_actual_frames, sec_actual_failures = _fetch_sec_companyfacts_bundle(
-            sec_client,
-            sec_mapping,
+            sec_client, sec_mapping, filing_calendar=earnings_sec_calendar_delta,
         )
         run_failures["sec_companyfacts"].extend(sec_actual_failures)
         active_sec_actual_failures = _required_failure_tickers(

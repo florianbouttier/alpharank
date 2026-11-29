@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-from typing import Iterable
-
 import polars as pl
 
-from alpharank.data.open_source.sec import _clean_fact, _extract_unit_records
+from alpharank.data.sources.sec_eps import select_best_eps_facts
 
 SEC_EPS_TAGS: tuple[str, ...] = (
     "EarningsPerShareDiluted",
@@ -52,6 +50,7 @@ def empty_earnings_actuals_frame() -> pl.DataFrame:
             "epsActual": pl.Float64,
             "source": pl.String,
             "source_label": pl.String,
+            "accession_number": pl.String,
             "form": pl.String,
             "fiscal_period": pl.String,
             "fiscal_year": pl.Int64,
@@ -193,8 +192,15 @@ def resolve_earnings_calendar_duplicates(
     )
 
 
-def build_sec_companyfacts_earnings_actuals(*, ticker: str, facts_payload: dict[str, object]) -> pl.DataFrame:
-    selected = _select_best_eps_facts(("us-gaap",), SEC_EPS_TAGS, facts_payload.get("facts", {}))  # type: ignore[arg-type]
+def build_sec_companyfacts_earnings_actuals(
+    *, ticker: str, facts_payload: dict[str, object], filing_calendar: pl.DataFrame | None = None,
+) -> pl.DataFrame:
+    facts = facts_payload.get("facts", {})
+    if not isinstance(facts, dict):
+        raise TypeError("SEC Companyfacts must contain a facts object.")
+    selected = select_best_eps_facts(
+        ("us-gaap",), SEC_EPS_TAGS, facts, ticker=ticker, filing_calendar=filing_calendar,
+    )
     return _build_sec_earnings_actuals_frame(
         ticker=ticker,
         selected=selected,
@@ -203,67 +209,12 @@ def build_sec_companyfacts_earnings_actuals(*, ticker: str, facts_payload: dict[
 
 
 def build_sec_filing_earnings_actuals(*, ticker: str, facts_payload: dict[str, object]) -> pl.DataFrame:
-    selected = _select_best_eps_facts(("us-gaap", "ifrs-full"), SEC_EPS_TAGS, facts_payload)
+    selected = select_best_eps_facts(("us-gaap", "ifrs-full"), SEC_EPS_TAGS, facts_payload, ticker=ticker)
     return _build_sec_earnings_actuals_frame(
         ticker=ticker,
         selected=selected,
         source="sec_filing",
     )
-
-
-def _select_best_eps_facts(
-    fact_roots: Iterable[str],
-    tags: Iterable[str],
-    facts_payload: dict[str, object],
-) -> list[dict[str, object]]:
-    candidates: list[dict[str, object]] = []
-    for tag_priority, tag in enumerate(tuple(tags)):
-        for fact_root in fact_roots:
-            unit_payload = (
-                facts_payload.get(fact_root, {}).get(tag, {}).get("units", {})  # type: ignore[union-attr]
-            )
-            records = _extract_unit_records(unit_payload, preferred_units=("USD/shares", "pure"))
-            cleaned = [_clean_fact("income_statement", tag, record, tag_priority=tag_priority) for record in records]
-            candidates.extend(record for record in cleaned if record is not None)
-
-    quarterly_candidates = [
-        record
-        for record in candidates
-        if record.get("fp") in {"Q1", "Q2", "Q3", "Q4"}
-        and record.get("duration_days") is not None
-        and 60 <= int(record["duration_days"]) <= 130
-    ]
-    if not quarterly_candidates:
-        return []
-
-    chosen_by_end: dict[str, dict[str, object]] = {}
-    for record in sorted(
-        quarterly_candidates,
-        key=lambda item: (
-            str(item.get("end") or ""),
-            int(item.get("tag_priority") or 0),
-            int(bool(item.get("has_dimensions"))),
-            str(item.get("filed") or ""),
-        ),
-    ):
-        end = str(record["end"])
-        current = chosen_by_end.get(end)
-        if current is None:
-            chosen_by_end[end] = record
-            continue
-        current_key = (
-            int(current.get("tag_priority") or 0),
-            int(bool(current.get("has_dimensions"))),
-            str(current.get("filed") or ""),
-        )
-        record_key = (
-            int(record.get("tag_priority") or 0),
-            int(bool(record.get("has_dimensions"))),
-            str(record.get("filed") or ""),
-        )
-        if record_key < current_key:
-            chosen_by_end[end] = record
-    return list(chosen_by_end.values())
 
 
 def align_sec_actuals_to_calendar(*, sec_calendar: pl.DataFrame, sec_actuals: pl.DataFrame) -> pl.DataFrame:
@@ -454,6 +405,7 @@ def _build_sec_earnings_actuals_frame(
                 "epsActual": float(value),
                 "source": source,
                 "source_label": str(fact.get("tag") or "sec_eps_actual"),
+                "accession_number": fact.get("accession_number"),
                 "form": str(fact.get("form") or ""),
                 "fiscal_period": str(fact.get("fp") or ""),
                 "fiscal_year": int(fact.get("fy")) if fact.get("fy") is not None else None,
@@ -461,7 +413,7 @@ def _build_sec_earnings_actuals_frame(
         )
     if not rows:
         return empty_earnings_actuals_frame()
-    return _select_best_sec_actual_rows(pl.DataFrame(rows))
+    return _select_best_sec_actual_rows(pl.DataFrame(rows, schema=empty_earnings_actuals_frame().schema))
 
 
 def _select_best_sec_actual_rows(frame: pl.DataFrame) -> pl.DataFrame:

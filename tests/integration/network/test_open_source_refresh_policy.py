@@ -141,13 +141,21 @@ def test_companyfacts_bundle_discards_each_company_payload(monkeypatch) -> None:
             self.discarded.append(cik)
 
     client = Client()
+    calendar = pl.DataFrame({"ticker": ["AAPL.US", "MSFT.US"]})
+
+    def extract_actuals(sec_client, ticker, cik, *, filing_calendar):
+        assert filing_calendar is calendar
+        return pl.DataFrame({"ticker": [ticker], "cik": [cik]})
+
     monkeypatch.setattr(
         "alpharank.data.ingestion.reference._extract_sec_companyfacts_earnings_actuals",
-        lambda sec_client, ticker, cik: pl.DataFrame({"ticker": [ticker], "cik": [cik]}),
+        extract_actuals,
     )
     mapping = pl.DataFrame({"ticker": ["AAPL", "MSFT"], "cik": ["1", "2"]})
 
-    financials, earnings, failures = _fetch_sec_companyfacts_bundle(client, mapping)
+    financials, earnings, failures = _fetch_sec_companyfacts_bundle(
+        client, mapping, filing_calendar=calendar,
+    )
 
     assert len(financials) == len(earnings) == 2
     assert failures == []

@@ -275,6 +275,8 @@ def _fetch_sec_companyfacts_bundle(
     sec_client: SecCompanyFactsClient,
     sec_mapping: pl.DataFrame,
     max_workers: int = 1,
+    *,
+    filing_calendar: pl.DataFrame | None = None,
 ) -> tuple[list[pl.DataFrame], list[pl.DataFrame], list[dict[str, str]]]:
     """Derive all companyfacts outputs while each network payload is resident once."""
     rows = sec_mapping.select(["ticker", "cik"]).iter_rows(named=True)
@@ -285,7 +287,9 @@ def _fetch_sec_companyfacts_bundle(
     def fetch_one(ticker: str, cik: str) -> tuple[pl.DataFrame, pl.DataFrame]:
         try:
             financials = sec_client.extract_financials(ticker, cik)
-            earnings = _extract_sec_companyfacts_earnings_actuals(sec_client, ticker, cik)
+            earnings = _extract_sec_companyfacts_earnings_actuals(
+                sec_client, ticker, cik, filing_calendar=filing_calendar,
+            )
             return financials, earnings
         finally:
             sec_client.discard_company_facts(cik)
@@ -464,9 +468,13 @@ def _extract_sec_companyfacts_earnings_actuals(
     sec_client: SecCompanyFactsClient,
     ticker: str,
     cik: str,
+    *,
+    filing_calendar: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     payload = sec_client.fetch_company_facts(cik)
-    return build_sec_companyfacts_earnings_actuals(ticker=ticker, facts_payload=payload)
+    return build_sec_companyfacts_earnings_actuals(
+        ticker=ticker, facts_payload=payload, filing_calendar=filing_calendar,
+    )
 
 
 def _identify_sec_filing_fallback_tickers(
