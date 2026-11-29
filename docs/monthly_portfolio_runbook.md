@@ -237,6 +237,11 @@ is never part of the normal monthly command. Do not confuse
 period can be normal in August, while an old `max_sec_filing_date` must fail the
 freshness gate.
 
+When the standalone SEC-only exporter refuses historical revisions, its
+staging `lineage/candidate_manifest.json` records the SHA-256 of the financial
+and earnings lineage Parquets. Use these files with the retained RAW to
+review the rejected export before attempting another composition.
+
 The historical command below reproduces the mixed-source workflow only. It is
 retained for replay/diagnosis and must not be labelled current production:
 

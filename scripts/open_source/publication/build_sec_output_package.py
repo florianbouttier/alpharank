@@ -282,21 +282,14 @@ def main(
         guard_days=730,
     )
     historical_revision_guard.update(
-        {
-            "override_enabled": allow_historical_revisions,
-            "revision_review_note": revision_review_note,
-            "previous_output_dir": str(resolved_previous_output_dir),
-            "candidate_dir": str(staging_dir),
-        }
+        override_enabled=allow_historical_revisions,
+        revision_review_note=revision_review_note,
+        previous_output_dir=str(resolved_previous_output_dir),
+        candidate_dir=str(staging_dir),
     )
-    write_json(
-        staging_dir / "lineage" / "historical_revision_guard.json",
-        historical_revision_guard,
-    )
-    write_json(
-        staging_dir / "lineage" / "security_identity_report.json",
-        security_identity_report,
-    )
+    lineage_dir = staging_dir / "lineage"
+    write_json(lineage_dir / "historical_revision_guard.json", historical_revision_guard)
+    write_json(lineage_dir / "security_identity_report.json", security_identity_report)
 
     review_required = historical_revision_guard["historical_revisions_detected"]
     manifest = {
@@ -377,7 +370,15 @@ def main(
         },
     }
     if review_required and not allow_historical_revisions:
-        write_json(staging_dir / "lineage" / "candidate_manifest.json", manifest)
+        financial_lineage_path = lineage_dir / "financials_sec_lineage.parquet"
+        earnings_lineage_path = lineage_dir / "earnings_sec_lineage.parquet"
+        consolidated_lineage.write_parquet(financial_lineage_path)
+        earnings_lineage.write_parquet(earnings_lineage_path)
+        manifest["rejected_lineage"] = {
+            "financials": _file_record(financial_lineage_path),
+            "earnings": _file_record(earnings_lineage_path),
+        }
+        write_json(lineage_dir / "candidate_manifest.json", manifest)
         raise RuntimeError(
             "SEC-only historical revisions require review before publication; "
             f"blocked_datasets={historical_revision_guard['blocked_datasets']}; "

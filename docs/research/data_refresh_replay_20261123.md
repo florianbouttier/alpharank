@@ -420,3 +420,17 @@ novembre, les 143 clés de la projection bornée coïncident. Les tests
 rejouent la permutation des lignes et le conflit de libellés fiscaux.
 La collision entre deux trimestres économiques dans la projection civile
 d'AAP reste suivie par `DATA-069`.
+
+### Lignées conservées quand l'export est refusé (`DATA-068`)
+
+Le chemin strict retient les deux Parquet de lignée des fondamentaux et
+des EPS dans le dossier de staging en cas de révision historique non
+approuvée. Son `candidate_manifest.json` enregistre leurs chemins, tailles
+et SHA-256. Ces fichiers rendent les candidats rejetés auditables.
+
+Le même essai borné sur OKTA produit une lignée de 455 lignes de
+fondamentaux et 32 d'EPS, vérifiées contre le manifeste. L'essai sort en
+échec avec quatre tables bloquantes après la correction des actions. Il
+ne crée ni package cible ni snapshot d'historique. Le reçu de vérification
+`historical_revision_review_20261129/okta_rejection_retains_lineage/rejected_lineage_validation.json`
+porte le SHA-256 `c1cf84ba376528e654860a5247d421fb295de1a8cb6e787e57d28664830ff917`.

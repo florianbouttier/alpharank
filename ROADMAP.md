@@ -198,6 +198,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 159 | `DATA-065` | préserver la mesure SEC des actions en circulation dans l'export strict | 10 tests et sonde AAPL, ABBV et MCK sur deux RAW, aucune moyenne diluée projetée | fait |
 | 160 | `DATA-066` | lier la lignée SEC du résultat au fait trimestriel sélectionné | 24 tests, 140 lignées MCK rétablies sur le RAW d'octobre, faits consolidés identiques | fait |
 | 161 | `DATA-067` | attribuer les écarts EPS entre extraction, alignement et export | preuve SEC APTV, 35 périodes, 14 dates qui varient sous permutation et 7 284 matchs à clarifier | fait |
+| 162 | `DATA-068` | conserver les lignées SEC du candidat lorsque la revue bloque l'export | essai OKTA refusé, 455 lignes fondamentales et 32 EPS relues et hashées | fait |
 | 163 | `DATA-069` | préserver le grain économique du compte de résultat exporté vers Legacy | chaque ligne rassemble le même trimestre réel, disponibilité maximale des faits constitutifs, années fiscales décalées vérifiées | à faire |
 | 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | pas de comparatif rattaché à un autre trimestre, dates de calcul et estimation de couverture | à faire |
 | 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
