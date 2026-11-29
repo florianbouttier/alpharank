@@ -219,18 +219,19 @@ Pour `US_Earnings.parquet`:
 - `epsEstimate`: `null`
 - `surprisePercent`: `null`
 
-Cle logique:
+Le paquet SEC strict conserve la clé `(ticker, period_end, reportDate)`.
+L'export Legacy écrit la fin de période économique dans `date`. Les deux
+périodes publiées le même jour restent distinctes.
 
-- `ticker`
-- `fiscal_year`
-- `fiscal_period`
-
-Si plusieurs filings SEC concernent le meme quarter:
-
-- la premiere version exploitable par `reportDate` est retenue pour le replay
-  causal; les versions ulterieures restent dans le raw
-- le lineage doit permettre de remonter au filing retenu
-- au moment de publier le package SEC-only, les `sec_actuals` sont realignes une premiere fois sur le calendrier SEC par `reportDate`, puis une seconde fois par `ticker + fiscal_year + fiscal_period` si la date de publication seule ne suffit pas
+La première valeur prouvée d'une période garde le jour de son propre dépôt.
+Quand le calendrier désigne un autre jour, son EPS reste absent et la valeur
+est portée par l'événement du dépôt source. L'heure du calendrier est utilisée
+pour une valeur si son accession correspond. Une divergence entre deux
+valeurs SEC au même jour et à la même période écarte ce jour. Un EPS dérivé
+exige un résultat et une quantité SEC de même période, deux dates de dépôt
+et retient la plus tardive. La lignée conserve ces dates. Les versions
+ultérieures restent dans le RAW. Les sorties hybrides historiques utilisent
+leur rapprochement de compatibilité.
 
 ### General
 

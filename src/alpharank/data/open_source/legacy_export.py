@@ -71,6 +71,7 @@ def export_legacy_compatible_fundamental_outputs(
     output_dir: Path,
     align_shares_with_earnings_semantics: bool = True,
     outstanding_shares_only: bool = False,
+    strict_sec_periods: bool = False,
 ) -> dict[str, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     general_path = output_dir / "US_General.parquet"
@@ -92,7 +93,7 @@ def export_legacy_compatible_fundamental_outputs(
         balance_frame=financial_frames["balance_sheet"],
         shares_frame=financial_frames["shares"],
     )
-    earnings_legacy = _build_earnings_legacy_frame(earnings_frame, reference_data_dir)
+    earnings_legacy = _build_earnings_legacy_frame(earnings_frame, reference_data_dir, strict_sec_periods=strict_sec_periods)
     if align_shares_with_earnings_semantics and not outstanding_shares_only:
         financial_frames["balance_sheet"], legacy_share_semantics = _align_balance_shares_with_earnings_semantics(
             balance_frame=financial_frames["balance_sheet"],
@@ -214,15 +215,19 @@ def _build_financial_legacy_frame(
     return coerce_schema(frame, reference_schema).sort(["ticker", "date"])
 
 
-def _build_earnings_legacy_frame(earnings_frame: pl.DataFrame, reference_data_dir: Path) -> pl.DataFrame:
+def _build_earnings_legacy_frame(
+    earnings_frame: pl.DataFrame, reference_data_dir: Path, *, strict_sec_periods: bool = False,
+) -> pl.DataFrame:
     reference_schema = pl.read_parquet(reference_data_dir / "US_Earnings.parquet").schema
     if earnings_frame.is_empty():
         return pl.DataFrame(schema=reference_schema)
 
-    legacy_date = _normalize_earnings_period_end_for_legacy(
-        period_end=pl.col("period_end").cast(pl.Utf8, strict=False),
+    period_end = pl.col("period_end").cast(pl.Utf8, strict=False)
+    legacy_date = period_end if strict_sec_periods else _normalize_earnings_period_end_for_legacy(
+        period_end=period_end,
         report_date=pl.col("reportDate").cast(pl.Utf8, strict=False),
     )
+    keys = ["ticker", "reportDate", "date"] if strict_sec_periods else ["ticker", "reportDate"]
     frame = (
         earnings_frame.select(
             [
@@ -251,8 +256,8 @@ def _build_earnings_legacy_frame(earnings_frame: pl.DataFrame, reference_data_di
                 ]
             )
         )
-        .sort(["ticker", "reportDate"])
-        .unique(subset=["ticker", "reportDate"], keep="last", maintain_order=True)
+        .sort(keys)
+        .unique(subset=keys, keep="last", maintain_order=True)
     )
     return coerce_schema(frame, reference_schema)
 

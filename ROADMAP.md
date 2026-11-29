@@ -200,7 +200,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 161 | `DATA-067` | attribuer les écarts EPS entre extraction, alignement et export | preuve SEC APTV, 35 périodes, 14 dates qui varient sous permutation et 7 284 matchs à clarifier | fait |
 | 162 | `DATA-068` | conserver les lignées SEC du candidat lorsque la revue bloque l'export | essai OKTA refusé, 455 lignes fondamentales et 32 EPS relues et hashées | fait |
 | 163 | `DATA-069` | préserver le grain économique du compte de résultat exporté vers Legacy | chaque ligne rassemble le même trimestre réel, disponibilité maximale des faits constitutifs, années fiscales décalées vérifiées | à faire |
-| 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | pas de comparatif rattaché à un autre trimestre, dates de calcul et estimation de couverture | à faire |
+| 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | 40 tests de source, projection vérifiée, sonde 39 978 EPS initiaux et cas APTV | fait |
 | 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
 | 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | date de dépôt de la mesure vérifiée avant qu'elle entre dans une valorisation | à faire |
 | 167 | `DATA-073` | rapprocher la lignée des actions en circulation et la sélection fiscale | 20 tests et 62 lignées MCK rétablies sur le RAW d'octobre, mêmes faits consolidés | fait |
@@ -663,6 +663,20 @@ La [preuve de reprise DATA-059](docs/research/data_refresh_replay_20261123.md#re
   avec le fait effectivement consolidé, même si l'ordre des entrées change.
 - **Impact et rollback** : vérifier l'export réel sur un sous-univers générique
   et conserver les versions antérieures pour la revue inter-vintages.
+
+### Détail de `DATA-070`
+
+- **Périmètre** : package SEC-only strict et projection de son EPS dans
+  les sorties Legacy. Le calendrier et les faits gardent leur propre date.
+- **Hors périmètre** : extraction de contextes ou d'accessions absents,
+  comportements hybrides, approbation historique et publication.
+- **Acceptation** : une valeur ne change pas de période et sa date de
+  disponibilité ne précède pas le fait source. Un EPS dérivé exige deux
+  composantes du même trimestre, disponibles au plus tardif des dépôts.
+  L'heure reste inconnue quand la lignée ne permet pas de la prouver.
+- **Validation et rollback** : régression APTV et test de mutation future,
+  compte des manques et parité hybride. Les packages précédents permettent
+  de reproduire les méthodes historiques.
 
 ### Détail de `DATA-048`
 

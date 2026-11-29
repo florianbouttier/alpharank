@@ -20,6 +20,7 @@ from alpharank.data.sources.general_reference import (
     empty_general_reference_frame,
     empty_general_reference_lineage_frame,
 )
+from alpharank.data.sources.sec_earnings_strict import build_strict_sec_earnings
 
 
 def build_sec_only_general_reference(
@@ -168,7 +169,10 @@ def build_sec_only_earnings(
     sec_calendar: pl.DataFrame,
     sec_actuals: pl.DataFrame,
     sec_financials: pl.DataFrame | None = None,
+    strict_evidence: bool = False,
 ) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    if strict_evidence:
+        return build_strict_sec_earnings(sec_calendar, sec_actuals, sec_financials)
     if sec_financials is not None and not sec_financials.is_empty():
         derived_actuals = _build_sec_derived_eps_actuals(sec_financials)
         if not derived_actuals.is_empty():

@@ -452,3 +452,20 @@ porte le SHA-256 `4008f9975100a27b4172d367be17adbad5ec83fe987db753e63bd5ec4bc67e
 La règle d'inférence fiscale reste à vérifier. Les RAW contiennent aussi
 des comparatifs trimestriels dans des 10-K. Le type de formulaire seul
 ne suffit donc pas à désigner la fin d'année fiscale.
+
+### Rattachement temporel de l'EPS SEC (`DATA-070`)
+
+L'export strict reprend la vraie période et le jour du dépôt de l'EPS. Il
+conserve le calendrier SEC avec un EPS nul si la valeur y est non prouvée.
+Un EPS dérivé exige la même période pour les deux faits et bénéficie
+seulement de leur disponibilité commune au dernier dépôt. L'export garde
+deux périodes économiques distinctes lorsqu'elles sont déposées le même jour.
+
+Sur le RAW cumulatif de novembre avant filtres d'identité et sans EPS
+dérivés, la sonde compte 65 323 événements, dont 39 978 ont un EPS initial.
+31 468 valeurs coïncident avec le jour du calendrier et 8 510 restent
+sur le jour de leur propre dépôt. 3 408 couples titre et jour ont plusieurs
+périodes avec une valeur. Sur APTV, au 6 février 2017, le calendrier du
+T4 2016 garde son EPS nul avec le RAW historique. Le comparatif 0,68
+reste au T4 2015, et 1,03 reste au T4 2016 au dépôt RAW du 5 février 2018.
+La récupération du bon contexte 2017 relève de `DATA-071`.

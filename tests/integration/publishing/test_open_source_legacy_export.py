@@ -7,7 +7,33 @@ from _legacy_export_support import (
     _write_minimal_legacy_reference,
 )
 
+from alpharank.data.open_source.legacy_export import _build_earnings_legacy_frame
+
 from alpharank.data.open_source.legacy_export import export_legacy_compatible_outputs
+
+
+def test_strict_sec_earnings_export_preserves_two_economic_periods_at_one_filing(tmp_path: Path) -> None:
+    reference = tmp_path / "reference"
+    reference.mkdir()
+    _write_minimal_legacy_reference(reference, ticker="AAP.US", code="AAP", name="Advance Auto")
+    earnings = pl.DataFrame(
+        {
+            "ticker": ["AAP.US", "AAP.US"],
+            "period_end": ["2011-10-08", "2011-12-31"],
+            "reportDate": ["2012-02-28", "2012-02-28"],
+            "earningsDatetime": [None, None],
+            "epsActual": [0.68, 1.03],
+            "epsEstimate": [None, None],
+            "surprisePercent": [None, None],
+        },
+        schema_overrides={"earningsDatetime": pl.String, "epsEstimate": pl.Float64, "surprisePercent": pl.Float64},
+    )
+    strict = _build_earnings_legacy_frame(earnings, reference, strict_sec_periods=True)
+    result = strict.select("date", "reportDate", "epsActual")
+    assert result.rows() == [
+        ("2011-10-08", "2012-02-28", 0.68),
+        ("2011-12-31", "2012-02-28", 1.03),
+    ]
 
 
 def test_export_legacy_compatible_outputs_aligns_to_reference_schemas(tmp_path: Path) -> None:

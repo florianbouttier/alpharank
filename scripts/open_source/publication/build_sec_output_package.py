@@ -200,9 +200,8 @@ def main(
         sec_filing=sec_filing,
     )
     earnings_consolidated, earnings_lineage, earnings_long = build_sec_only_earnings(
-        sec_calendar=sec_calendar,
-        sec_actuals=sec_actuals,
-        sec_financials=consolidated_financials,
+        sec_calendar=sec_calendar, sec_actuals=sec_actuals, sec_financials=consolidated_financials,
+        strict_evidence=True,
     )
     general_reference, general_reference_lineage = (
         build_sec_only_general_reference_from_raw_lineage(general_reference_lineage_raw)
@@ -245,7 +244,7 @@ def main(
         earnings_frame=earnings_consolidated,
         reference_data_dir=resolved_reference_data_dir,
         output_dir=staging_dir,
-        outstanding_shares_only=True,
+        outstanding_shares_only=True, strict_sec_periods=True,
     )
     if identity_remediation_only:
         if identity_overlay_report is None:
@@ -313,7 +312,7 @@ def main(
             "financials": "sec_companyfacts -> sec_filing",
             "shares": "sec_filing -> sec_companyfacts (outstanding_shares)",
             "earnings_calendar": "sec_submissions",
-            "earnings_actual": "sec_companyfacts -> sec_filing -> sec_derived_eps(net_income / outstanding_shares)",
+            "earnings_actual": "exact_period_then_source_availability_v1",
             "earnings_estimate": None,
             "earnings_surprise_percent": None,
             "general_reference": "sec_mapping + sec_sic",
