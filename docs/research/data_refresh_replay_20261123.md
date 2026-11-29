@@ -339,3 +339,42 @@ Les lectures des deux millésimes RAW ont aussi isolé trois cas.
   ligne d'octobre associe 0,68 à 2016. Le dépôt donne 1,03 pour le quatrième
   trimestre 2016 et 0,68 pour celui de 2015.
   [Table des résultats trimestriels SEC](https://www.sec.gov/Archives/edgar/data/1521332/000152133217000013/R57.htm)
+
+### Attribution des écarts d’EPS (`DATA-067`)
+
+Sur les 35 périodes déplacées à titre et `reportDate` identiques, la lignée
+d’octobre contenait déjà les deux périodes et l’EPS exact choisi par le
+staging. L’export départage ces lignes par leur ordre après un tri sur
+`(ticker, reportDate)`. À l’identique en mémoire, il reproduit les dates
+publiées en octobre. Inverser seulement l’ordre d’entrée change 14 dates.
+La sonde établit cette dépendance à l’ordre. Les 194 écarts d’EPS et 106 de
+session sur clé commune demandent un rapprochement propre.
+
+Pour APTV, le 10-K du 6 février 2017, accession `0001521332-17-000013`,
+donne **1,03 USD** pour le T4 2016 et **0,68 USD** pour le T4 2015. Dans
+Companyfacts, le contexte 2016 dure 91 jours, porte `fp=FY` et n’a pas de
+`frame`. L’extracteur l’écarte, tandis que le comparatif `CY2015Q4` entre
+dans le RAW. Le vrai 1,03 entre dans les deux RAW avec le dépôt du 5 février
+2018, qui porte `CY2016Q4`. L’alignement par libellés fiscaux réaffecte le
+comparatif 0,68 au T4 2016. Le staging choisit pour le même jour de dépôt
+une autre ligne, l’EPS 2015 dérivé de 0,681721. Le 8-K du 2 février 2017
+confirme que la valeur 2016 était déjà publique avant le 10-K.
+[10-K SEC](https://www.sec.gov/Archives/edgar/data/1521332/000152133217000013/R57.htm) ·
+[8-K SEC](https://www.sec.gov/Archives/edgar/data/1521332/000152133217000008/dlph2016ex991.htm)
+
+Avant filtre d’identité et sans EPS dérivé, 38 752 calendriers du RAW ont un
+EPS à période exacte. Parmi eux, 31 468 partagent aussi sa date de dépôt.
+Les 7 284 autres demandent une preuve de rattachement. La cible SEC-only
+doit conserver la période et la disponibilité de la valeur d’après le
+contexte et l’accession. Un EPS dérivé doit utiliser deux composantes de la
+même période et la plus tardive de leurs disponibilités. Avant composition ou
+replay, il faut récupérer les contextes et accessions manquants, corriger le
+rapprochement et départager les conflits d’export par preuve. À défaut de
+preuve, le calendrier APTV de février 2017 laisse l’EPS absent.
+[Contrat des dates et de la disponibilité](../standards/data.md#6-colonnes-temporelles)
+
+Le reçu `earnings_attribution_receipt.json` sous
+`outputs/data_refresh_replay_20261123/historical_revision_review_20261129/`
+lie les entrées et les mesures par hash. Son SHA-256 est
+`0c18177ab247b06f21751bf89fac16360d5192dcead175fc08a0d2d5acff994a`.
+La sonde a lu les archives et projeté le seul tableau d’EPS en mémoire.
