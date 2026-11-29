@@ -378,3 +378,27 @@ Le reçu `earnings_attribution_receipt.json` sous
 lie les entrées et les mesures par hash. Son SHA-256 est
 `0c18177ab247b06f21751bf89fac16360d5192dcead175fc08a0d2d5acff994a`.
 La sonde a lu les archives et projeté le seul tableau d’EPS en mémoire.
+
+### Séparation des mesures d'actions (`DATA-065`)
+
+La projection Legacy du package strict utilise désormais uniquement
+`outstanding_shares` pour `US_share` et le nombre d'actions du bilan. Une
+mesure manquante reste absente. L'EPS dérivé conserve l'accès à la moyenne
+diluée. Les lecteurs hybrides gardent leur convention historique.
+
+Sur le RAW d'octobre testé avec la règle corrigée, AAPL au 31 mars 2012
+exporte 935 062 000 actions en circulation. ABBV au 30 juin 2013 exporte
+1 585 428 724, contre 1 609 000 000 diluées dans l'artefact d'octobre.
+Les 15 nouvelles lignes MCK du 31 mars 2010 à 2024 correspondent toutes
+à des faits `outstanding_shares` déjà présents dans les deux RAW. Elles
+doivent être rapprochées comme changements d'export. Le cas MCK et le
+contrôle de disponibilité du nombre d'actions au jour du bilan restent
+à couvrir avant qualification point-in-time (`DATA-072`).
+
+Sur le RAW cumulatif de novembre, le bilan et la table d'actions corrigés
+donnent respectivement 935 062 000 pour AAPL, 1 585 428 724 pour ABBV et
+271 391 624 pour MCK au 31 mars 2010. Le reçu
+`recovery_20261125_cutoff20_preserved_sec_versions/data065_share_measure_probe.json`
+lie les RAW, les sorties locales, le code et le runtime par SHA-256
+`563de2649c4a3ffcb41f87cd6778d335b8df44f903d37c69ec7a2e3a37c1e906`.
+Ce contrôle borné ne valide pas un nouvel export complet.

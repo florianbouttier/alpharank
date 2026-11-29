@@ -188,6 +188,11 @@ Quand plusieurs lignes `outstanding_shares` SEC existent pour le meme quarter fi
 - on choisit la ligne la plus canonique pour le quarter, avec une preference pour la date de fin de quarter plutot qu'une date de filing intermediaire
 - les doublons de type cover page / reprise du meme quarter dans un autre filing ne doivent pas apparaitre comme plusieurs rows finales
 
+L'export SEC officiel alimente `US_share.parquet` et
+`commonStockSharesOutstanding` dans le bilan avec la mesure `outstanding_shares`.
+Si cette mesure manque, la ligne d'actions est absente et le champ de bilan est
+`null`. La moyenne diluée SEC reste disponible pour le calcul de l'EPS de repli.
+
 Derivations acceptees dans ce package:
 
 - `free_cash_flow = operating_cash_flow - capital_expenditures`

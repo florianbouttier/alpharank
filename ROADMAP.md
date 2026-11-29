@@ -195,9 +195,11 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 156 | `DATA-062` | rapprocher les séances WBD dans les vintages bruts d'octobre | 21 séances marquées non résolues dès le RAW, cinq preuves hashées, aucun prix imputé | fait |
 | 157 | `DATA-063` | évaluer les sources d'ouverture ECA du 1er mars 2019 | identité SEC, deux cotations de recoupement, preuve NYSE encore requise pour le replay strict | fait |
 | 158 | `DATA-064` | rapprocher les écarts historiques de l'export SEC cumulatif de novembre | quinze Parquet scellés, cinq compteurs reproduits et trois cas RAW caractérisés | fait |
+| 159 | `DATA-065` | préserver la mesure SEC des actions en circulation dans l'export strict | 10 tests et sonde AAPL, ABBV et MCK sur deux RAW, aucune moyenne diluée projetée | fait |
 | 161 | `DATA-067` | attribuer les écarts EPS entre extraction, alignement et export | preuve SEC APTV, 35 périodes, 14 dates qui varient sous permutation et 7 284 matchs à clarifier | fait |
 | 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | pas de comparatif rattaché à un autre trimestre, dates de calcul et estimation de couverture | à faire |
 | 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
+| 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | date de dépôt de la mesure vérifiée avant qu'elle entre dans une valorisation | à faire |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -633,6 +635,18 @@ La [preuve de reprise DATA-059](docs/research/data_refresh_replay_20261123.md#re
   d'acquisition ou de composition reste explicitement non réussie.
 - **Impact/rollback** : nouvelle version candidate uniquement ; aucun déplacement
   de `data/model_inputs/manifests/latest.json` avant les contrôles requis.
+
+### Détail de `DATA-065`
+
+- **Périmètre** : projection Legacy du package SEC-only strict pour
+  `US_share` et `commonStockSharesOutstanding`. Régression sur deux mesures
+  SEC concurrentes du même dépôt et contrôle sur les RAW réels.
+- **Hors périmètre** : dérivation EPS, exports hybrides, données et snapshots
+  existants, composition et promotion.
+- **Acceptation** : seule la mesure `outstanding_shares` entre dans la
+  projection. Si elle manque, la moyenne diluée ne remplit pas le trou.
+- **Impact et rollback** : nouveau candidat et revue historique exigés.
+  Les candidats précédents restent disponibles sous leurs manifestes.
 
 ### Détail de `DATA-048`
 

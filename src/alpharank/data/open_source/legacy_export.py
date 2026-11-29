@@ -70,13 +70,12 @@ def export_legacy_compatible_fundamental_outputs(
     reference_data_dir: Path,
     output_dir: Path,
     align_shares_with_earnings_semantics: bool = True,
+    outstanding_shares_only: bool = False,
 ) -> dict[str, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    exported: dict[str, Path] = {}
-
     general_path = output_dir / "US_General.parquet"
     _build_general_legacy_frame(general_reference, reference_data_dir).write_parquet(general_path)
-    exported["US_General.parquet"] = general_path
+    exported = {"US_General.parquet": general_path}
 
     financial_frames: dict[str, pl.DataFrame] = {}
     for statement in LEGACY_STATEMENT_FILES:
@@ -86,6 +85,7 @@ def export_legacy_compatible_fundamental_outputs(
             consolidated_lineage=consolidated_lineage,
             general_reference=general_reference,
             reference_data_dir=reference_data_dir,
+            outstanding_shares_only=outstanding_shares_only,
         )
 
     financial_frames["balance_sheet"] = _merge_balance_shares(
@@ -93,7 +93,7 @@ def export_legacy_compatible_fundamental_outputs(
         shares_frame=financial_frames["shares"],
     )
     earnings_legacy = _build_earnings_legacy_frame(earnings_frame, reference_data_dir)
-    if align_shares_with_earnings_semantics:
+    if align_shares_with_earnings_semantics and not outstanding_shares_only:
         financial_frames["balance_sheet"], legacy_share_semantics = _align_balance_shares_with_earnings_semantics(
             balance_frame=financial_frames["balance_sheet"],
             income_frame=financial_frames["income_statement"],
@@ -104,14 +104,11 @@ def export_legacy_compatible_fundamental_outputs(
         legacy_share_semantics = _empty_legacy_share_semantics_frame()
 
     for statement, file_name in LEGACY_STATEMENT_FILES.items():
-        frame = financial_frames[statement]
-        path = output_dir / file_name
-        frame.write_parquet(path)
-        exported[file_name] = path
+        exported[file_name] = output_dir / file_name
+        financial_frames[statement].write_parquet(exported[file_name])
 
-    earnings_path = output_dir / "US_Earnings.parquet"
-    earnings_legacy.write_parquet(earnings_path)
-    exported["US_Earnings.parquet"] = earnings_path
+    exported["US_Earnings.parquet"] = output_dir / "US_Earnings.parquet"
+    earnings_legacy.write_parquet(exported["US_Earnings.parquet"])
 
     lineage_dir = output_dir / "lineage"
     lineage_dir.mkdir(parents=True, exist_ok=True)
@@ -148,6 +145,7 @@ def _build_financial_legacy_frame(
     consolidated_lineage: pl.DataFrame | None,
     general_reference: pl.DataFrame,
     reference_data_dir: Path,
+    outstanding_shares_only: bool = False,
 ) -> pl.DataFrame:
     reference_path = reference_data_dir / LEGACY_STATEMENT_FILES[statement]
     reference_schema = pl.read_parquet(reference_path).schema
@@ -165,6 +163,8 @@ def _build_financial_legacy_frame(
         for spec in METRIC_SPECS
         if spec.statement == statement and spec.statement != "earnings"
     }
+    if outstanding_shares_only and statement == "shares":
+        metric_map = {"outstanding_shares": metric_map["outstanding_shares"]}
     sector_frame = _build_general_sector_frame(general_reference)
     filing_date_reference = _build_legacy_filing_date_reference(source_frame)
     keyed = (

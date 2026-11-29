@@ -245,7 +245,7 @@ def main(
         earnings_frame=earnings_consolidated,
         reference_data_dir=resolved_reference_data_dir,
         output_dir=staging_dir,
-        align_shares_with_earnings_semantics=False,
+        outstanding_shares_only=True,
     )
     if identity_remediation_only:
         if identity_overlay_report is None:
@@ -298,6 +298,7 @@ def main(
         security_identity_report,
     )
 
+    review_required = historical_revision_guard["historical_revisions_detected"]
     manifest = {
         "run_id": run_id,
         "generated_at": utc_now_iso(),
@@ -311,12 +312,13 @@ def main(
         "security_identity": security_identity_report,
         "identity_overlay": identity_overlay_report,
         "revision_review": {
-            "required": historical_revision_guard["historical_revisions_detected"],
+            "required": review_required,
             "approved": allow_historical_revisions,
             "note": revision_review_note,
         },
         "dataset_policy": {
             "financials": "sec_companyfacts -> sec_filing",
+            "shares": "sec_filing -> sec_companyfacts (outstanding_shares)",
             "earnings_calendar": "sec_submissions",
             "earnings_actual": "sec_companyfacts -> sec_filing -> sec_derived_eps(net_income / outstanding_shares)",
             "earnings_estimate": None,
@@ -374,10 +376,7 @@ def main(
             else None,
         },
     }
-    if (
-        historical_revision_guard["historical_revisions_detected"]
-        and not allow_historical_revisions
-    ):
+    if review_required and not allow_historical_revisions:
         write_json(staging_dir / "lineage" / "candidate_manifest.json", manifest)
         raise RuntimeError(
             "SEC-only historical revisions require review before publication; "
