@@ -285,3 +285,57 @@ la chaîne. Le test identifie un motif de refus reproductible pour OKTA.
 L'export complet doit encore mesurer et attribuer toutes les différences
 avant toute décision de révision ou tout replay. Aucune approbation de
 révision n'a été enregistrée et le pointeur de production est inchangé.
+
+### Revue du refus SEC complet (`DATA-064`)
+
+L'export cumulatif strict s'est terminé le 28 novembre à 21 h 23 CET, après
+17 499,44 secondes. Il a conservé un dossier de diagnostic
+`._staging_sec_output_package_20261128_173601_907944` et s'est arrêté avant la
+composition. Le témoin est `outputs/data_refresh_replay_20261031/sec_candidate`.
+La comparaison porte sur les périodes comptables arrêtées au 20 novembre 2024.
+Les cinq schémas des tables comparées sont identiques.
+
+| Table | Clés ajoutées | Clés retirées | Clés communes modifiées |
+| --- | ---: | ---: | ---: |
+| Résultat | 453 | 422 | 276 |
+| Bilan | 31 | 0 | 1 733 |
+| Flux de trésorerie | 30 | 0 | 0 |
+| Nombre d'actions | 39 | 0 | 1 718 |
+| Résultats publiés | 60 | 37 | 205 |
+
+Les 422 clés retirées du résultat ont une clé de remplacement au même ticker
+et à la même période, avec une date de dépôt différente. Les valeurs modifiées
+sur clé commune touchent le chiffre d'affaires (197) et le résultat net (164).
+Le bilan modifie uniquement `commonStockSharesOutstanding` et la table des
+actions modifie `shares` et `sharesMln` ensemble. Les 30 ajouts en flux de
+trésorerie et les 31 ajouts au bilan appartiennent à OKTA. En résultats
+publiés, 35 paires ajout/retrait changent la période à date d'annonce identique.
+Les modifications sur clé commune concernent l'EPS (194) et le marqueur de
+session (106). Les deux colonnes peuvent changer sur la même ligne.
+
+Le rapprochement indépendant des dix Parquet reproduit tous les compteurs du
+contrôle. Sous `outputs/data_refresh_replay_20261123/historical_revision_review_20261129/`,
+`exact_key_diffs/review_summary.json` lie les dix entrées, les manifestes, le
+programme et quinze Parquet d'écarts par SHA-256. Son SHA-256 est
+`5526255819dbe3911dd163d5fea1c901e9726be7f32c800a3f1d4985d4803e68`.
+Le contrôle SEC d'origine porte le SHA-256
+`9b30e07d4e6f095db25a0dde0386004679bc66af33eb5e9eef72ac2b304fa0b2`.
+Les Parquet distinguent les clés et valeurs observées. L'attribution complète
+aux faits SEC et aux transformations reste une condition de la reprise.
+
+Les lectures des deux millésimes RAW ont aussi isolé trois cas.
+
+- Pour AAPL, le même dépôt du 25 avril 2012 contient 935 062 000 actions en
+  circulation au 31 mars (`outstanding_shares`) et 944 893 000 en moyenne
+  diluée (`weighted_average_diluted_shares`). Les deux faits sont conservés
+  dans les deux millésimes. L'export de novembre place la moyenne diluée
+  dans les colonnes Legacy prévues pour les actions en circulation.
+- Pour AAP, le trimestre clos le 8 octobre 2011 et déposé le 16 novembre
+  est présent dans les deux RAW. La projection civile regroupe ce trimestre
+  et la ligne du 31 décembre sous la même date Legacy. L'export courant
+  reproduit cette collision avec le RAW d'octobre seul.
+- Pour APTV, le RAW conserve dans les deux millésimes le conflit entre la
+  période 2016 du calendrier et un comparatif EPS 2015 du même dépôt. La
+  ligne d'octobre associe 0,68 à 2016. Le dépôt donne 1,03 pour le quatrième
+  trimestre 2016 et 0,68 pour celui de 2015.
+  [Table des résultats trimestriels SEC](https://www.sec.gov/Archives/edgar/data/1521332/000152133217000013/R57.htm)

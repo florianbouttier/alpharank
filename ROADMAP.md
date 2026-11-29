@@ -157,7 +157,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 118 | `REPORT-032` | livrer le rapport complet avec replis quotidiens auditables | lot REPORT ci-dessous | fait |
 | 119 | `DATA-049` | sourcer le changement S&P de novembre avant le refresh | lot DATA ci-dessous | fait |
 | 120 | `DATA-051` | borner la mémoire de l'archive RAW avant de reprendre l'acquisition | lot DATA ci-dessous | fait |
-| 121 | `DATA-050` | rafraîchir et composer le candidat SEC-only, prix arrêtés au 20 novembre | prix contrôlés, export SEC cumulatif strict en cours, preuve DATA-059 | en cours |
+| 121 | `DATA-050` | rafraîchir et composer le candidat SEC-only, prix arrêtés au 20 novembre | prix contrôlés, export SEC cumulatif refusé sur cinq tables, revue DATA-064 | bloqué |
 | 122 | `REPLAY-015` | réapprendre les méthodes classiques et auditer les anciens paniers | lot REPLAY ci-dessous | à faire |
 | 123 | `REPORT-033` | livrer tous les paniers actualisés et le rapport complet | lot REPORT ci-dessous | à faire |
 | 124 | `DOC-023` | tracer les remédiations de l'audit du 28 novembre | backlog atomique et runbook distinguant août, candidat d'octobre et suivi de novembre ; documentation/liens verts | fait |
@@ -194,6 +194,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 155 | `DATA-061` | isoler la cause OKTA de refus fondamental après conservation SEC | export strict isolé reproduit cinq rejets par ajouts historiques, zéro suppression sur OKTA, différentiel complet attendu | fait |
 | 156 | `DATA-062` | rapprocher les séances WBD dans les vintages bruts d'octobre | 21 séances marquées non résolues dès le RAW, cinq preuves hashées, aucun prix imputé | fait |
 | 157 | `DATA-063` | évaluer les sources d'ouverture ECA du 1er mars 2019 | identité SEC, deux cotations de recoupement, preuve NYSE encore requise pour le replay strict | fait |
+| 158 | `DATA-064` | rapprocher les écarts historiques de l'export SEC cumulatif de novembre | quinze Parquet scellés, cinq compteurs reproduits et trois cas RAW caractérisés | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -575,7 +576,7 @@ change dans ce lot.
 | `DATA-047` | reconstruire les secteurs historiques depuis les SIC des dépôts annuels SEC | fait | release `55fbc0c5…da84` : 11 486 classifications, 754 tickers, zéro identité non résolue ; 183/183 mois Boosting disposent d'au moins cinq secteurs, 97,81 % des candidats natifs sont classés et les manques restent exclus sans backfill courant |
 | `DATA-048` | auditer les dernières observations après rachat et la contrepartie actionnaire | à faire | rapprocher NLSN/ABMD puis les autres fins de série ; ne pas inventer de CVR, cash, titre successeur ni cours quotidien, et ne jamais réécrire la baseline publiée |
 | `DATA-049` | enregistrer le remplacement KVUE par OKTA effectif le 4 novembre | fait | huit tests et 27 configs verts ; 228 559 lignes historiques inchangées, novembre à 503 membres et registre `e5db75f0…c095` ; annonce primaire du 30 octobre |
-| `DATA-050` | acquérir les sources fraîches et composer le candidat du 23 novembre | en cours | reconstitution au 20 depuis le reçu complet du 25, prix contrôlés et export SEC cumulatif strict requis avant composition |
+| `DATA-050` | acquérir les sources fraîches et composer le candidat du 23 novembre | bloqué | reconstitution au 20 depuis le reçu complet du 25, prix contrôlés, cinq tables SEC refusées, revue DATA-064 |
 | `DATA-051` | remplacer les dictionnaires de lignes RAW par des opérations colonnaires | fait | 60 tests ciblés verts ; 73 vintages et 2 781 482 lignes reconstruits, hash `5eeed64e…9d93` inchangé ; compaction Arrow et recherches bornées au vintage, zéro archive réécrite |
 
 ### Détail de `DATA-051`
