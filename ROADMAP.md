@@ -203,6 +203,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 164 | `DATA-070` | prouver la période et la disponibilité de l'EPS SEC au calendrier | pas de comparatif rattaché à un autre trimestre, dates de calcul et estimation de couverture | à faire |
 | 165 | `DATA-071` | récupérer l'EPS trimestriel du contexte courant du 10-K | accession, période et date du dépôt vérifiées avant sélection du trimestre sans frame | à faire |
 | 166 | `DATA-072` | rapprocher la disponibilité des actions en circulation et du bilan Legacy | date de dépôt de la mesure vérifiée avant qu'elle entre dans une valorisation | à faire |
+| 167 | `DATA-073` | rapprocher la lignée des actions en circulation et la sélection fiscale | 20 tests et 62 lignées MCK rétablies sur le RAW d'octobre, mêmes faits consolidés | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

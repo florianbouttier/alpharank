@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date as dt_date
-from typing import Iterable
 
 import polars as pl
 
-from alpharank.data.publishing.consolidation import FinancialSourceInput, consolidate_financial_sources
+from alpharank.data.publishing.consolidation import (
+    FinancialSourceInput,
+    consolidate_financial_sources,
+)
 from alpharank.data.sources.earnings import (
     align_sec_actuals_to_calendar,
     consolidate_earnings,
@@ -1234,22 +1236,7 @@ def _finalize_metric_quarters(
 
     filtered_metric = metric_rows.join(selected_rows, on=period_keys + ["date"], how="inner")
     filtered_metric = filtered_metric.unique(subset=period_keys + ["date"], keep="first", maintain_order=True)
-    # The original fact identifies the lineage row. Its quarter comes from the selected fact.
-    fact_keys = [column for column in lineage.columns if column not in {"source", *quarter_keys}]
-    filtered_lineage_metric = (
-        lineage.filter(pl.col("metric") == metric)
-        .drop(quarter_keys)
-        .join(
-            filtered_metric.select(*fact_keys, *quarter_keys),
-            on=fact_keys,
-            how="inner",
-            nulls_equal=True,
-            validate="1:1",
-        )
-        .select(lineage.columns)
-    )
-    if filtered_lineage_metric.height != filtered_metric.height:
-        raise RuntimeError(f"Selected SEC facts lack matching lineage for {metric}.")
+    filtered_lineage_metric = _lineage_for_selected_facts(filtered_metric, lineage, metric=metric)
 
     consolidated_out = pl.concat(
         [consolidated.filter(pl.col("metric") != metric), filtered_metric],
@@ -1269,12 +1256,13 @@ def _finalize_share_quarters(
     if consolidated.is_empty():
         return consolidated, lineage
 
+    metric = "outstanding_shares"
     share_period_keys = ["ticker", "selected_fiscal_year", "selected_fiscal_period"]
-    consolidated_shares = consolidated.filter(pl.col("metric") == "outstanding_shares")
+    consolidated_shares = consolidated.filter(pl.col("metric") == metric)
     if consolidated_shares.is_empty():
         return consolidated, lineage
 
-    selected_share_rows = (
+    filtered_shares = (
         consolidated_shares.filter(
             pl.col("selected_fiscal_year").is_not_null()
             & pl.col("selected_fiscal_period").is_not_null()
@@ -1293,41 +1281,44 @@ def _finalize_share_quarters(
             descending=[False, False, False, False, False, True],
         )
         .unique(subset=share_period_keys, keep="first", maintain_order=True)
-        .select(share_period_keys + ["date"])
+        .drop("_date_dt")
     )
-    if selected_share_rows.is_empty():
+    if filtered_shares.is_empty():
         return consolidated, lineage
 
-    filtered_shares = consolidated_shares.join(
-        selected_share_rows,
-        on=share_period_keys + ["date"],
-        how="inner",
-    )
-    filtered_lineage_shares = lineage.filter(pl.col("metric") == "outstanding_shares").join(
-        selected_share_rows,
-        on=share_period_keys + ["date"],
-        how="inner",
-    )
-    filtered_shares = filtered_shares.unique(
-        subset=share_period_keys + ["date"],
-        keep="first",
-        maintain_order=True,
-    )
-    filtered_lineage_shares = filtered_lineage_shares.unique(
-        subset=share_period_keys + ["date"],
-        keep="first",
-        maintain_order=True,
-    )
-
+    filtered_lineage_shares = _lineage_for_selected_facts(filtered_shares, lineage, metric=metric)
     consolidated_out = pl.concat(
-        [consolidated.filter(pl.col("metric") != "outstanding_shares"), filtered_shares],
+        [consolidated.filter(pl.col("metric") != metric), filtered_shares],
         how="diagonal_relaxed",
     ).sort(["ticker", "statement", "metric", "date"])
     lineage_out = pl.concat(
-        [lineage.filter(pl.col("metric") != "outstanding_shares"), filtered_lineage_shares],
+        [lineage.filter(pl.col("metric") != metric), filtered_lineage_shares],
         how="diagonal_relaxed",
     ).sort(["ticker", "statement", "metric", "date"])
     return consolidated_out, lineage_out
+
+
+def _lineage_for_selected_facts(
+    selected: pl.DataFrame, lineage: pl.DataFrame, *, metric: str
+) -> pl.DataFrame:
+    # The original fact identifies the lineage row. Its quarter comes from the selected fact.
+    quarter_keys = ["selected_fiscal_year", "selected_fiscal_period"]
+    fact_keys = [column for column in lineage.columns if column not in {"source", *quarter_keys}]
+    matched = (
+        lineage.filter(pl.col("metric") == metric)
+        .drop(quarter_keys)
+        .join(
+            selected.select(*fact_keys, *quarter_keys),
+            on=fact_keys,
+            how="inner",
+            nulls_equal=True,
+            validate="1:1",
+        )
+        .select(lineage.columns)
+    )
+    if matched.height != selected.height:
+        raise RuntimeError(f"Selected SEC facts lack matching lineage for {metric}.")
+    return matched
 
 
 def _sanitize_share_quality(frame: pl.DataFrame) -> pl.DataFrame:

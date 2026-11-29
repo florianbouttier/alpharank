@@ -434,3 +434,21 @@ fondamentaux et 32 d'EPS, vérifiées contre le manifeste. L'essai sort en
 ne crée ni package cible ni snapshot d'historique. Le reçu de vérification
 `historical_revision_review_20261129/okta_rejection_retains_lineage/rejected_lineage_validation.json`
 porte le SHA-256 `c1cf84ba376528e654860a5247d421fb295de1a8cb6e787e57d28664830ff917`.
+
+### Lignée des actions en circulation (`DATA-073`)
+
+Sur MCK, le rapprochement de l'ancien export utilisait le trimestre calculé
+séparément pour le fait consolidé et pour sa lignée. Il perdait ainsi le
+fait du 31 mars 2010. Le rapprochement utilise maintenant le même fait
+SEC, avec ses dates, sa source et sa valeur. Le trimestre de la lignée
+reprend celui du fait sélectionné.
+
+Sur le RAW d'octobre et au cutoff du 20 novembre 2024, les 62 faits MCK
+consolidés coïncident avant et après. Les lignes de lignée et d'export
+passent chacune de 0 à 62. Le 31 mars 2010 conserve 271 391 624 actions
+déposées le 4 mai 2010. Le reçu
+`recovery_20261125_cutoff20_preserved_sec_versions/data073_mck_lineage_probe.json`
+porte le SHA-256 `4008f9975100a27b4172d367be17adbad5ec83fe987db753e63bd5ec4bc67eb8`.
+La règle d'inférence fiscale reste à vérifier. Les RAW contiennent aussi
+des comparatifs trimestriels dans des 10-K. Le type de formulaire seul
+ne suffit donc pas à désigner la fin d'année fiscale.

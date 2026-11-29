@@ -8,6 +8,7 @@ import pytest
 
 from alpharank.data.sources.sec_only import (
     _finalize_metric_quarters,
+    _finalize_share_quarters,
     build_sec_only_earnings,
     build_sec_only_financials,
     build_sec_only_general_reference_from_raw_lineage,
@@ -68,6 +69,47 @@ def test_sec_result_quarter_lineage_matches_selected_fact_when_reordered() -> No
 
     with pytest.raises(RuntimeError, match="Selected SEC facts.*lineage"):
         _finalize_metric_quarters(consolidated, lineage.head(1), metric="net_income")
+
+
+def test_sec_share_quarter_preserves_selected_filing_with_different_lineage_labels() -> None:
+    fact = {
+        "ticker": "MCK.US",
+        "statement": "shares",
+        "metric": "outstanding_shares",
+        "date": "2010-03-31",
+        "filing_date": "2010-05-04",
+        "value": 271_391_624.0,
+        "source": "sec_companyfacts",
+        "source_label": "EntityCommonStockSharesOutstanding",
+        "selected_source": "sec_companyfacts",
+        "selected_source_label": "EntityCommonStockSharesOutstanding",
+        "selected_accession_number": None,
+        "selected_form": "10-K",
+        "selected_fiscal_year": 2010,
+        "selected_fiscal_period": "Q4",
+        "source_priority": 2,
+    }
+    alternative = {
+        **fact,
+        "date": "2010-04-15",
+        "value": 272_000_000.0,
+        "filing_date": "2010-05-06",
+        "source_priority": 1,
+    }
+    different_labels = {**fact, "selected_fiscal_year": 2009, "selected_fiscal_period": "Q1"}
+    different_filing = {**fact, "filing_date": "2010-05-11", "value": 273_000_000.0}
+    consolidated = pl.DataFrame([alternative, fact]).with_columns(
+        pl.lit("open_source_consolidated").alias("source")
+    )
+    lineage = pl.DataFrame([different_filing, different_labels, alternative])
+
+    for candidates in (lineage, lineage.reverse()):
+        selected, selected_lineage = _finalize_share_quarters(consolidated, candidates)
+        assert selected.equals(consolidated.tail(1))
+        assert selected_lineage.to_dicts() == [fact]
+
+    with pytest.raises(RuntimeError, match="Selected SEC facts.*lineage.*outstanding_shares"):
+        _finalize_share_quarters(consolidated, lineage.head(1))
 
 
 def test_initial_sec_filing_version_is_selected_for_point_in_time_values() -> None:
