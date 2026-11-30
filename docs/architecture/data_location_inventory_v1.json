@@ -145,8 +145,10 @@
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
+        "src/alpharank/replay/experiments/rank_match.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_compare.py",
+        "src/alpharank/reporting/_performance_report_rank_match.py",
         "src/alpharank/reporting/strategy_analysis/dataset.py"
       ],
       "size_bytes": 377625,
@@ -1084,7 +1086,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 310,
+    "reader_edge_count": 312,
     "static_reference_count": 63
   }
 }

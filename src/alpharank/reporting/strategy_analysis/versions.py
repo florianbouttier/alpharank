@@ -98,7 +98,7 @@ def backtest_version(
         for row in costs.iter_rows(named=True)
         if row["maximum_cost"] == 0 and row["strategy"] != dataset.benchmark_strategy
     )
-    history = dataset.sources["history"]
+    history = dataset.sources.get("history") or dataset.sources["monthly_reference"]
     return {
         "id": "bt-" + identity[:16],
         "economic_sha256": identity,

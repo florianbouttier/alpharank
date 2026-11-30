@@ -23,6 +23,12 @@ from alpharank.reporting._performance_report_analytics import (
     strategy_frontier_payload,
 )
 from alpharank.reporting._performance_report_methods import methodology_cards
+from alpharank.reporting._performance_report_rank_match import (
+    RANK_MATCH_LABEL,
+    RANK_MATCH_SOURCE_STRATEGY,
+    append_rank_match_report_data,
+    write_rank_match_report,
+)
 from alpharank.reporting._performance_report_sector import (
     SectorReportInputs,
     load_sector_report_data,
@@ -179,6 +185,9 @@ SECTOR_STRATEGY_SPECS = (
     ),
     STRATEGY_SPECS[-1],
 )
+RANK_MATCH_SPEC = StrategySpec(
+    RANK_MATCH_LABEL, "common", RANK_MATCH_SOURCE_STRATEGY, "Boosting natif", "post_hoc_rd", "#9d3e4d"
+)
 
 
 @dataclass(frozen=True)
@@ -188,6 +197,7 @@ class PerformanceReportInputs:
     snapshot_manifest: Path
     portfolio_as_of_evidence: Path
     sector: SectorReportInputs | None = None
+    rank_match_dir: Path | None = None
 
 
 def build_performance_report_payload(
@@ -231,6 +241,15 @@ def build_performance_report_payload(
         common_holdings = pl.concat([common_holdings, sector.holdings], how="diagonal_relaxed")
         specs = SECTOR_STRATEGY_SPECS
 
+    current_portfolio = _current_portfolio_payload(
+        inputs, specs=specs, sector_pending=sector.pending if sector is not None else None
+    )
+    if inputs.rank_match_dir is not None:
+        common_holdings, common_monthly = append_rank_match_report_data(
+            inputs.rank_match_dir, source_paths, snapshot_manifest.get("composition_id"),
+            common_holdings, common_monthly,
+        )
+        specs = (*specs[:-1], RANK_MATCH_SPEC, specs[-1])
     monthly = _assemble_monthly(common_monthly, legacy_monthly, specs=specs)
     holdings = _assemble_holdings(
         common_holdings,
@@ -238,9 +257,6 @@ def build_performance_report_payload(
         start_month=monthly["holding_month"].min(),
         end_month=monthly["holding_month"].max(),
         specs=specs,
-    )
-    current_portfolio = _current_portfolio_payload(
-        inputs, specs=specs, sector_pending=sector.pending if sector is not None else None
     )
     contracts = {
         "timing": common_manifest.get("timing_contract"),
@@ -254,9 +270,9 @@ def build_performance_report_payload(
         "schema_version": REPORT_SCHEMA_VERSION,
         "generated_at_utc": generated_at_utc.isoformat().replace("+00:00", "Z"),
         "title": "AlphaRank · Rapport de backtest complet",
-        "status": _report_status(common_manifest),
+        "status": _report_status(common_manifest, rank_match=inputs.rank_match_dir is not None),
         "current_portfolio": current_portfolio,
-        "methodologies": methodology_cards(sector),
+        "methodologies": methodology_cards(sector, rank_match=inputs.rank_match_dir is not None),
         "contracts": contracts,
         "lineage": _report_lineage(common_manifest, snapshot_manifest, source_paths),
     }
@@ -269,7 +285,7 @@ def _report_analysis(
     monthly: pl.DataFrame, holdings: pl.DataFrame, *, specs: tuple[StrategySpec, ...]
 ) -> dict[str, Any]:
     sector_coverage = _sector_coverage(holdings)
-    if specs is SECTOR_STRATEGY_SPECS:
+    if any(spec.source_strategy == SECTOR_NATIVE for spec in specs):
         sector_coverage[BENCHMARK_STRATEGY] = 0.0  # ETF constituent sectors are not observed.
     monthly = _mask_unobservable_sector_weights(monthly, sector_coverage)
     strategy_order = [spec.label for spec in specs]
@@ -354,10 +370,10 @@ def _load_report_inputs(
     )
 
 
-def _report_status(common_manifest: dict[str, Any]) -> dict[str, Any]:
+def _report_status(common_manifest: dict[str, Any], *, rank_match: bool = False) -> dict[str, Any]:
     return {
         "comparison_eligible": common_manifest.get("comparison_eligible"),
-        "publication_eligible": common_manifest.get("publication_eligible"),
+        "publication_eligible": False if rank_match else common_manifest.get("publication_eligible"),
         "methodology_status": common_manifest.get("methodology_status"),
         "message": (
             "Comparaison mécanique valide sur un snapshot candidat ; "
@@ -414,9 +430,16 @@ def write_performance_report(
 ) -> dict[str, Path]:
     """Write the self-contained report and its compact lineage manifest."""
 
-    payload = build_performance_report_payload(inputs, generated_at_utc=generated_at_utc)
     if analysis_frequency not in {"daily", "monthly_archive"}:
         raise ValueError("Unsupported analysis frequency.")
+    if inputs.rank_match_dir is not None and analysis_frequency != "monthly_archive":
+        raise ValueError("Rank-match reports use the archived monthly timing policy.")
+    payload = build_performance_report_payload(inputs, generated_at_utc=generated_at_utc)
+    if inputs.rank_match_dir is not None:
+        return write_rank_match_report(
+            payload, output_dir=output_dir, generated_at_utc=generated_at_utc,
+            snapshot_manifest=inputs.snapshot_manifest, benchmark_strategy=BENCHMARK_STRATEGY,
+        )
     if analysis_frequency == "daily":
         return write_daily_analysis_report(
             payload, output_dir=output_dir, generated_at_utc=generated_at_utc

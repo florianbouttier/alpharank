@@ -14,6 +14,8 @@ AlphaRank causal, comparable et recalculable :
   action par secteur et journalise toute classification manquante ;
 - `sector_backtest.py` rejoue ces allocations sur le calendrier commun, avec
   les coûts et KPI du moteur portefeuille canonique ;
+- [`experiments/`](experiments/README.md) rejoue les choix Boosting à places
+  et poids Legacy par secteur et rapproche la contribution des substitutions.
 - `reconciliation.py` explique le pont économique entre méthodologies ;
 - `refresh_compare.py` compare les clés naturelles et les valeurs au cutoff ;
 - `refresh_drift.py` relie le refresh aux deux portefeuilles, impose le replay

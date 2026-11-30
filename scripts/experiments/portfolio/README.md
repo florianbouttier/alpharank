@@ -10,6 +10,8 @@ Commandes : `run_sector_champion_allocation.py` produit le Top 5 Boosting
 causal limité à une action par secteur, son journal de couverture et ses hashes.
 `run_sector_champion_backtest.py` compare les variantes native et tendance à
 leurs références, Legacy et SPY sur le calendrier réalisé commun.
+`run_legacy_rank_match.py` compare les choix de titres en conservant les
+places et poids de Legacy par secteur.
 
 Dossiers enfants : aucun.
 

@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 714,
+  "node_count": 722,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -157,6 +157,11 @@
     "test_legacy_pipeline_ownership.py::test_legacy_pipeline_runtime_provenance_hashes_its_owner",
     "test_legacy_pipeline_ownership.py::test_no_sec_fundamentals_is_the_canonical_legacy_default",
     "test_legacy_pipeline_ownership.py::test_run_legacy_is_a_thin_public_command",
+    "test_legacy_rank_match.py::test_changes_to_realized_returns_leave_selection_unchanged",
+    "test_legacy_rank_match.py::test_matches_sector_slots_preserves_weights_and_breaks_score_ties",
+    "test_legacy_rank_match.py::test_rejects_missing_legacy_candidate_or_disagreeing_realized_return",
+    "test_legacy_rank_match.py::test_selected_mature_missing_return_fails_instead_of_substituting_a_lower_score",
+    "test_legacy_rank_match.py::test_unselected_missing_return_does_not_block_replay",
     "test_legacy_search_protocol.py::test_legacy_search_protocol_is_locked",
     "test_legacy_v2_replay.py::test_legacy_v2_ranks_only_holding_month_members",
     "test_legacy_v2_replay.py::test_legacy_v2_run_is_replayable",
@@ -396,6 +401,9 @@
     "test_performance_report.py::test_dashboard_shell_keeps_the_complete_information_contract",
     "test_performance_report.py::test_html_is_self_contained_and_embeds_a_valid_compressed_payload",
     "test_performance_report.py::test_payload_uses_canonical_window_kpi_and_keeps_every_holding",
+    "test_performance_report.py::test_rank_match_adds_the_challenger_only_to_the_historical_report",
+    "test_performance_report.py::test_rank_match_rejects_wrong_evidence[common_holdings]",
+    "test_performance_report.py::test_rank_match_rejects_wrong_evidence[rank_match_monthly.parquet]",
     "test_performance_report.py::test_sector_profile_keeps_all_realized_series_and_separates_last_basket",
     "test_performance_report.py::test_sector_profile_rejects_common_manifest_from_another_vintage",
     "test_persistent_price_history.py::test_resolve_previous_lineage_from_latest_composed_snapshot",
@@ -717,7 +725,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "ee7f32ef23f0a7e91f03ee4c2fb7dbb4e138dfdb191082473c2a09e927fab74c",
+  "node_ids_sha256": "ab2531cd68ffb134034fadde1f2bf55eea1bef2891149a0231c908eecd9af61c",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

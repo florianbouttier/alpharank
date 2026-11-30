@@ -30,9 +30,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--portfolio-as-of-evidence", type=Path, required=True)
     parser.add_argument("--sector-backtest-dir", type=Path, help="Sealed sector backtest package")
     parser.add_argument("--sector-history-dir", type=Path, help="Matching DEF sector release")
+    parser.add_argument("--rank-match-dir", type=Path, help="Sealed historical METH-021 package")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument(
-        "--analysis-frequency", choices=["daily", "monthly_archive"], default="daily"
+        "--analysis-frequency", choices=["daily", "monthly_archive"]
     )
     return parser
 
@@ -63,6 +64,9 @@ def main() -> None:
     args = parser.parse_args()
     if (args.sector_backtest_dir is None) != (args.sector_history_dir is None):
         parser.error("--sector-backtest-dir and --sector-history-dir must be supplied together")
+    frequency = args.analysis_frequency or ("monthly_archive" if args.rank_match_dir else "daily")
+    if args.rank_match_dir is not None and frequency != "monthly_archive":
+        parser.error("--rank-match-dir requires monthly_archive")
     output_dir = args.output_dir.resolve()
     sector = (
         SectorReportInputs(
@@ -84,10 +88,11 @@ def main() -> None:
             snapshot_manifest=args.snapshot_manifest.resolve(),
             portfolio_as_of_evidence=args.portfolio_as_of_evidence.resolve(),
             sector=sector,
+            rank_match_dir=args.rank_match_dir.resolve() if args.rank_match_dir else None,
         ),
         output_dir=output_dir,
         generated_at_utc=datetime.now(timezone.utc),
-        analysis_frequency=args.analysis_frequency,
+        analysis_frequency=frequency,
     )
     LOGGER.info("Performance report: %s", paths["report"])
     LOGGER.info("Manifest: %s", paths["manifest"])

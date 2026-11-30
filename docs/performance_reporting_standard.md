@@ -195,6 +195,14 @@ Les allocations non valorisées viennent des Parquet scellés du même run,
 séparément des positions historiques. Un secteur absent du référentiel de
 positions ne vaut jamais une concentration de 0 %.
 
+`--rank-match-dir` ajoute la série historique de `METH-021` aux séries
+habituelles. Le générateur vérifie les empreintes des données et la parité du
+calendrier avec le replay commun. L'analyse et le service local utilisent la
+référence mensuelle scellée, avec ses hypothèses de valorisation terminale.
+La série appariée n'entre pas dans l'onglet du panier en vigueur.
+Le [journal de recherche](research/legacy_boosting_rank_match_20261201.md)
+documente les substitutions et les écarts de frais.
+
 ## KPI et filtres temporels
 
 Les bornes sont personnalisables au jour près **dans la couverture annoncée

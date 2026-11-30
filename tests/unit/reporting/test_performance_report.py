@@ -25,6 +25,8 @@ from alpharank.reporting.performance_report import (
     build_performance_report_payload,
     write_performance_report,
 )
+from alpharank.reporting.strategy_analysis.report import load_analysis_report
+from alpharank.reporting.strategy_analysis.service import AnalysisQuery, query_analysis
 
 
 def test_payload_uses_canonical_window_kpi_and_keeps_every_holding(tmp_path: Path) -> None:
@@ -194,6 +196,90 @@ def test_sector_profile_rejects_common_manifest_from_another_vintage(tmp_path: P
         build_performance_report_payload(
             inputs, generated_at_utc=datetime(2026, 11, 15, tzinfo=timezone.utc)
         )
+
+
+def test_rank_match_adds_the_challenger_only_to_the_historical_report(tmp_path: Path) -> None:
+    inputs = _rank_match_report_inputs(tmp_path)
+    paths = write_performance_report(
+        inputs, output_dir=tmp_path / "report",
+        generated_at_utc=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        analysis_frequency="monthly_archive",
+    )
+    match = re.search(
+        r'const PAYLOAD_GZIP_BASE64="([^"]+)"', paths["report"].read_text(encoding="utf-8")
+    )
+    assert match is not None
+    payload = json.loads(gzip.decompress(base64.b64decode(match.group(1))))
+    challenger = "Boosting · Poids Legacy par secteur"
+    assert set(payload["strategy_order"]) == {spec.label for spec in STRATEGY_SPECS} | {
+        "Boosting · Top 5 sectoriel", "Boosting tendance · Top 5 sectoriel", challenger,
+    }
+    assert len([row for row in payload["holdings"] if row["strategy"] == challenger]) == 2
+    assert all(row["strategy"] != challenger for row in payload["current_portfolio"]["holdings"])
+    assert any(card["title"] == challenger for card in payload["methodologies"])
+    assert "rank_match_monthly" in {item["role"] for item in payload["lineage"]["source_files"]}
+    assert payload["analysis"]["default_source"] == "monthly_reference"
+    assert payload["analysis"]["initial_view"]["frequency"] == "monthly"
+    assert challenger in payload["analysis"]["initial_view"]["series"]
+    assert paths["analysis_manifest"].is_file()
+    session = query_analysis(
+        load_analysis_report(paths["report"].parent),
+        AnalysisQuery(date(2026, 2, 1), date(2026, 2, 28), source="monthly_reference"),
+    )
+    assert challenger in session["series"]
+    assert session["frequency"] == "monthly"
+
+
+@pytest.mark.parametrize("role", ["common_holdings", "rank_match_monthly.parquet"])
+def test_rank_match_rejects_wrong_evidence(tmp_path: Path, role: str) -> None:
+    inputs = _rank_match_report_inputs(tmp_path)
+    assert inputs.rank_match_dir is not None
+    path = inputs.rank_match_dir / "manifest.json"
+    manifest = json.loads(path.read_text())
+    manifest["files" if role.endswith(".parquet") else "inputs"][role] = "0" * 64
+    _write_json(path, manifest)
+    with pytest.raises(ValueError, match="Rank-match.*hash"):
+        build_performance_report_payload(
+            inputs, generated_at_utc=datetime(2026, 12, 1, tzinfo=timezone.utc)
+        )
+
+
+def _rank_match_report_inputs(root: Path) -> PerformanceReportInputs:
+    inputs = _sector_report_inputs(root)
+    destination = root / "rank_match"
+    destination.mkdir()
+    strategy = "Boosting | Legacy sector weights"
+    months = [date(2026, 1, 1), date(2026, 2, 1)]
+    holdings = destination / "rank_match_holdings.parquet"
+    monthly = destination / "rank_match_monthly.parquet"
+    _holdings([strategy], months).with_columns(pl.lit(0.005).alias("benchmark_return")).write_parquet(holdings)
+    _monthly([strategy], months).with_columns(
+        pl.col("net_return").alias("gross_return"),
+        (pl.col("net_return") - pl.col("benchmark_return")).alias("active_return"),
+        ((1 + pl.col("net_return")) / (1 + pl.col("benchmark_return")) - 1).alias("relative_return"),
+    ).write_parquet(monthly)
+    _write_json(
+        destination / "manifest.json",
+        {
+            "composition_id": "test-composition",
+            "timing_policy": "legacy_month_only",
+            "files": {p.name: sha256_path(p) for p in (holdings, monthly)},
+            "inputs": {
+                role: sha256_path(inputs.common_replay_dir / f"comparison_{role}.parquet")
+                for role in ("common_holdings", "common_monthly")
+            },
+        },
+    )
+    benchmark = inputs.snapshot_manifest.parent / "SP500Price.parquet"
+    pl.DataFrame({
+        "ticker": ["SPY.US"] * 3,
+        "date": ["2025-12-31", "2026-01-30", "2026-02-27"],
+    }).write_parquet(benchmark)
+    snapshot = json.loads(inputs.snapshot_manifest.read_text())
+    snapshot["output_sha256"] = {benchmark.name: sha256_path(benchmark)}
+    _write_json(inputs.snapshot_manifest, snapshot)
+    copyfile(inputs.snapshot_manifest, inputs.legacy_run_dir / "input_snapshot/snapshot_manifest.json")
+    return replace(inputs, rank_match_dir=destination)
 
 
 def _sector_report_inputs(root: Path) -> PerformanceReportInputs:

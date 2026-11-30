@@ -288,7 +288,7 @@ function Analysis({ payload, dark, followup = false }) {
     [formError, setFormError] = useState(null),
     [retry, setRetry] = useState(0);
   const [selected, setSelected] = useState(
-    DEFAULT_STRATEGIES.filter(
+    (settings?.selected_strategies || DEFAULT_STRATEGIES).filter(
       (name) => name !== BENCHMARK && payload.strategy_order.includes(name),
     ),
   );

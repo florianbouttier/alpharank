@@ -48,7 +48,7 @@
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 3
+      "python_file_count": 4
     },
     {
       "directory": "scripts/experiments/protocols",
@@ -296,11 +296,18 @@
       "python_file_count": 20
     },
     {
+      "directory": "src/alpharank/replay/experiments",
+      "exception_reference": null,
+      "limit": 20,
+      "passed": true,
+      "python_file_count": 2
+    },
+    {
       "directory": "src/alpharank/reporting",
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 13
+      "python_file_count": 14
     },
     {
       "directory": "src/alpharank/reporting/analysis_ui",
@@ -412,7 +419,7 @@
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 12
+      "python_file_count": 13
     },
     {
       "directory": "tests/unit",
@@ -492,11 +499,11 @@
       "python_file_count": 1
     }
   ],
-  "directory_count": 70,
+  "directory_count": 71,
   "inventory_id": "alpharank_python_directory_inventory_v1",
   "maximum_files_per_directory": 20,
   "policy_id": "python_directory_policy_v1",
-  "python_file_count": 592,
+  "python_file_count": 597,
   "schema_version": 1,
   "source_policy": "tracked_files_only",
   "violation_count": 0,

@@ -189,6 +189,24 @@ native Top 5 holdings are byte-identical. The momentum Top 20 selects one
 censored outcome among 40 positions, so this sample cannot produce an
 economic comparison under the strict policy.
 
+### Comparaison du classement à allocation Legacy constante
+
+`METH-021` compare le panier Legacy Frequency publié dans le replay commun
+avec un panier qui remplace les noms de chaque secteur selon les scores H6
+déjà calculés. Le même univers natif après la gate terminale, les mêmes places
+et poids par secteur, le même calendrier, SPY total return et les mêmes
+coûts s'appliquent aux deux bras. Les titres communs gardent leur poids. Les
+places libérées reviennent aux nouveaux titres par ordre de score, du poids
+le plus grand au plus petit. Les positions Legacy sans secteur connu à la
+décision restent identiques. Aucun retour réalisé n'intervient avant la
+sélection. Les retours manquants ou censurés bloquent le replay.
+
+Le journal associe à chaque remplacement son poids, les scores, les retours
+réalisés et sa contribution au rendement brut. Les écarts mensuels de
+turnover et de frais réconcilient le rendement net. La compatibilité de
+valorisation mensuelle est celle de l'archive commune. La preuve datée et
+les limites figurent dans le [replay apparié](research/legacy_boosting_rank_match_20261201.md).
+
 ### Complementary Boosting Sleeve
 
 Enable the `METH-008` research allocation on the common replay builder.

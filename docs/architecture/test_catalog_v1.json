@@ -609,6 +609,17 @@
     {
       "domain": "legacy",
       "duration_class": "fast",
+      "duration_seconds": 0.058,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/replay/test_legacy_rank_match.py",
+      "suite": "replay",
+      "test_case_count": 5
+    },
+    {
+      "domain": "legacy",
+      "duration_class": "fast",
       "duration_seconds": 0.032,
       "failure_count": 0,
       "network_requirement": "none",
@@ -1544,13 +1555,13 @@
     {
       "domain": "reporting",
       "duration_class": "medium",
-      "duration_seconds": 0.518,
+      "duration_seconds": 0.83,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/reporting/test_performance_report.py",
       "suite": "unit",
-      "test_case_count": 5
+      "test_case_count": 8
     },
     {
       "domain": "reporting",
@@ -1675,9 +1686,9 @@
     }
   ],
   "measurement": {
-    "command": "QUAL-023: targeted SEC availability regressions in dedicated suites; prior measurements retained where test files are unchanged",
+    "command": ".venv/bin/python -m pytest -q tests/replay/test_legacy_rank_match.py tests/unit/reporting/test_performance_report.py tests/unit/test_portfolio_engine.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
-    "measured_at": "2026-11-29"
+    "measured_at": "2026-12-01"
   },
   "policy_id": "pytest_suite_classification_v1",
   "schema_version": 1,
@@ -1686,25 +1697,25 @@
       "backtest": 7,
       "boosting": 5,
       "data": 71,
-      "legacy": 7,
+      "legacy": 8,
       "portfolio": 13,
       "quality_tooling": 17,
       "replay_governance": 21,
       "reporting": 11
     },
-    "duration_seconds": 286.176,
+    "duration_seconds": 286.546,
     "failure_count": 0,
-    "file_count": 152,
+    "file_count": 153,
     "outcome_counts": {
-      "passed": 152
+      "passed": 153
     },
     "suite_counts": {
       "integration": 43,
       "network": 3,
       "production": 4,
-      "replay": 12,
+      "replay": 13,
       "unit": 90
     },
-    "test_case_count": 714
+    "test_case_count": 722
   }
 }

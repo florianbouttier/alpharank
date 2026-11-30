@@ -80,14 +80,16 @@ export function PeriodControls({
       {monthly ? (
         <div className="monthly-resolution">
           <span>Mensuel · 12 observations/an</span>
-          <button
-            className="text-action"
-            type="button"
-            id="return-daily"
-            onClick={() => onSource("history")}
-          >
-            Revenir au journalier
-          </button>
+          {settings?.sources?.history && (
+            <button
+              className="text-action"
+              type="button"
+              id="return-daily"
+              onClick={() => onSource("history")}
+            >
+              Revenir au journalier
+            </button>
+          )}
         </div>
       ) : (
         <div

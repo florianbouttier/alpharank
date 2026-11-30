@@ -206,6 +206,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 167 | `DATA-073` | rapprocher la lignée des actions en circulation et la sélection fiscale | 20 tests et 62 lignées MCK rétablies sur le RAW d'octobre, mêmes faits consolidés | fait |
 | 168 | `QUAL-022` | mettre à jour la collecte et le catalogue après les régressions SEC | 705 cas collectés, 46 tests SEC et 49 tests CI verts, inventaires validés | fait |
 | 169 | `QUAL-023` | réconcilier les inventaires après les correctifs de disponibilité SEC | 714 cas collectés, 97 tests ciblés puis 19 après isolation, 49 tests CI et inventaires verts | fait |
+| 170 | `METH-021` | isoler l'effet du classement Boosting à allocation Legacy constante | 182 mois, 906 substitutions, CAGR net 25,72 % contre 26,69 %, attribution réconciliée et HTML canonique | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -2215,6 +2216,7 @@ une fenêtre nouvelle et mûre, définie avant observation.
 | `METH-015` | momentum 12–1 sur le même univers causal | mutation du futur sans effet, calendrier et coûts identiques, référence ajoutée au replay | nouvelle référence R&D, ignorer la variante |
 | `METH-016` | option de rétention en rang sur le replay candidat, même classement et équipondération | Top 10/20 et seuil de rétention configurables, sélection invariante aux rendements futurs, référence native conservée | règle R&D, désactiver l'option pour retrouver la référence |
 | `METH-020` | replay de largeur et tampon sur la référence qualifiée | comparaison nette à risque, coûts et calendrier communs, détail concentration, risque et turnover | évaluation R&D, conserver les règles initiales |
+| `METH-021` | remplacer les titres de Legacy par rang Boosting sur l'univers commun, avec les mêmes places et poids par secteur à chaque décision | parité du témoin Legacy, sélections indépendantes du réalisé, rapprochement des substitutions brut et net, replay et HTML canonique ou blocage sourcé | diagnostic R&D à données, modèle et production constants. Pour revenir à la référence, retirer le package de recherche de la comparaison. |
 | `METH-017` | coûts dérivés des ordres nets, spread, liquidité et taille | rapprocher ordres/positions/cash et chiffrer des scénarios de coûts et de capacité | nouveaux coûts R&D, conserver la référence 10 pb |
 | `METH-018` | protocole prospectif, variantes et critères figés | sceller le code, la fenêtre, les paramètres, les mesures et le traitement des essais multiples avant première décision | protocole R&D, toute révision ouvre une autre fenêtre |
 | `REPLAY-018` | confirmation sur la période prospective mûre | résultats nets, bootstrap temporel, facteurs, attribution et rapport canonique avec critères de décision | preuve prospective, publication conditionnelle |

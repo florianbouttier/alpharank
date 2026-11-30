@@ -3,17 +3,39 @@
 from __future__ import annotations
 
 from alpharank.reporting._performance_report_analytics import frontier_methodology_card
+from alpharank.reporting._performance_report_rank_match import RANK_MATCH_LABEL
 from alpharank.reporting._performance_report_sector import SectorReportData
 
 
-def methodology_cards(sector: SectorReportData | None) -> list[dict[str, object]]:
+def methodology_cards(
+    sector: SectorReportData | None, *, rank_match: bool = False
+) -> list[dict[str, object]]:
     """Describe only the methods represented in the selected report profile."""
 
     cards = [_legacy_frequency_card(), _legacy_equal_card()]
     cards.extend(_boosting_cards())
     if sector is not None:
         cards.append(_sector_card(sector))
+    if rank_match:
+        cards.append(_rank_match_card())
     return cards + [_spy_card(), _composer_card(), frontier_methodology_card()]
+
+
+def _rank_match_card() -> dict[str, object]:
+    return {
+        "title": RANK_MATCH_LABEL,
+        "status": "Diagnostic historique METH-021",
+        "summary": (
+            "Ce replay conserve le nombre de places et leurs poids par secteur chez Legacy "
+            "Frequency. Le classement Boosting détermine les titres qui les occupent."
+        ),
+        "pseudo_code": [
+            "lire les places et poids de Legacy au cutoff dans chaque secteur",
+            "classer les titres éligibles par score Boosting et remplir les places du secteur",
+            "valoriser les poids figés sur la même fenêtre mensuelle, les mêmes prix et frais",
+            "rapprocher les substitutions et les contributions au rendement net",
+        ],
+    }
 
 
 def _legacy_frequency_card() -> dict[str, object]:

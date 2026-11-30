@@ -5,6 +5,12 @@
       "name": "isolate_run_log_context",
       "path": "tests/conftest.py",
       "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "rank_inputs",
+      "path": "tests/replay/test_legacy_rank_match.py",
+      "scope": "function"
     }
   ],
   "inventory_id": "alpharank_test_fixture_inventory_v1",

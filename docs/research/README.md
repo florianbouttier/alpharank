@@ -85,6 +85,8 @@ d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
   complète vérifiée desktop/mobile (`REPORT-025`, correctifs `REPORT-026/027`),
   puis audit des trous et repli mensuel explicite (`REPORT-028/029`, dette
   terminale `DATA-048`), sans nouveau signal ni promotion automatique.
+- [Comparaison du classement à allocation Legacy constante](legacy_boosting_rank_match_20261201.md)
+  (`METH-021`) : 182 mois communs, 906 substitutions et attribution brute et nette.
 
 - `exact_legacy_ema_20260725/` : reproduction exacte du signal EMA Legacy.
 - `legacy_ema_data_integrity_audit_20260726/` : audit d'identité et de prix.
