@@ -22,6 +22,7 @@ RANK_MATCH_STRATEGY = "Boosting | Legacy sector weights"
 KEY = ["decision_month", "ticker"]
 SECTOR_KEY = ["decision_month", "sector"]
 TOLERANCE = 1e-12
+INTENT_COLUMNS = ("strategy", "decision_month", "holding_month", "ticker", "target_weight")
 
 
 def match_legacy_rank(
@@ -35,35 +36,52 @@ def match_legacy_rank(
     descending order, with ticker ordering for ties. Realized returns are
     inspected only once all selections are fixed.
     """
-    validate_holdings(legacy)
-    if legacy.is_empty() or legacy["strategy"].unique().to_list() != ["Legacy"]:
+    selected = match_legacy_rank_intents(legacy, candidates, strategy=RANK_MATCH_STRATEGY)
+    slots = legacy.select(HOLDINGS_REQUIRED_COLUMNS).join(
+        candidates.select(*KEY, "score"), on=KEY, validate="1:1"
+    )
+    both = _join_realized(
+        candidates, pl.concat([selected.select(KEY), legacy.select(KEY)]).unique()
+    )
+    _require_matching_legacy_returns(legacy, both)
+    # Keep the original archive's column order and multiplicity.
+    challenger = (
+        selected.drop("strategy")
+        .join(both, on=KEY, validate="1:1")
+        .with_columns(pl.lit(RANK_MATCH_STRATEGY).alias("strategy"))
+        .sort(KEY)
+    )
+    validate_holdings(challenger)
+    return challenger, _substitutions(challenger, slots)
+
+
+def match_legacy_rank_intents(
+    legacy: pl.DataFrame, candidates: pl.DataFrame, *, strategy: str
+) -> pl.DataFrame:
+    """Freeze challenger slots from Legacy weights and finite point-in-time scores."""
+    reference = legacy.select(INTENT_COLUMNS)
+    validate_holdings(
+        reference.with_columns(
+            pl.lit(None, dtype=pl.Float64).alias(column)
+            for column in ("realized_return", "benchmark_return")
+        )
+    )
+    if reference.is_empty() or reference["strategy"].unique().to_list() != ["Legacy"]:
         raise ValueError("The reference must contain one nonempty Legacy strategy.")
     scores = candidates.select(*KEY, pl.col("Sector").alias("sector"), "score")
     if scores.filter(
         pl.any_horizontal(pl.col(*KEY).is_null(), ~pl.col("score").is_finite().fill_null(False))
     ).height:
         raise ValueError("Common candidates contain missing keys or nonfinite scores.")
-    slots = legacy.select(HOLDINGS_REQUIRED_COLUMNS).join(
-        scores, on=KEY, how="left", validate="1:1"
-    )
+    slots = reference.join(scores, on=KEY, how="left", validate="1:1")
     outside = slots.filter(pl.col("score").is_null())
     if outside.height:
         raise ValueError(f"Legacy position outside common universe: {outside.select(KEY).head()}")
     selected = _choose_slots(slots, scores)
-    both = _join_realized(
-        candidates, pl.concat([selected.select(KEY), legacy.select(KEY)]).unique()
-    )
-    _require_matching_legacy_returns(legacy, both)
-    challenger = (
-        selected.join(both, on=KEY, validate="1:1")
-        .with_columns(pl.lit(RANK_MATCH_STRATEGY).alias("strategy"))
-        .sort(KEY)
-    )
-    validate_holdings(challenger)
     weights = [*SECTOR_KEY, "target_weight"]
-    if not slots.select(weights).sort(weights).equals(challenger.select(weights).sort(weights)):
+    if not slots.select(weights).sort(weights).equals(selected.select(weights).sort(weights)):
         raise ValueError("Challenger weights differ from Legacy by decision and sector.")
-    return challenger, _substitutions(challenger, slots)
+    return selected.with_columns(pl.lit(strategy).alias("strategy")).sort(KEY)
 
 
 def _choose_slots(slots: pl.DataFrame, scores: pl.DataFrame) -> pl.DataFrame:

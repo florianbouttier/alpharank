@@ -207,6 +207,19 @@ turnover et de frais réconcilient le rendement net. La compatibilité de
 valorisation mensuelle est celle de l'archive commune. La preuve datée et
 les limites figurent dans le [replay apparié](research/legacy_boosting_rank_match_20261201.md).
 
+### Comparaison des modèles sur séquences de marché
+
+`METH-022` réutilise la sélection appariée de `METH-021` et la convention
+candidate d'ouverture à ouverture du moteur commun. Ridge, CNN et LSTM
+reçoivent les mêmes 63 dernières séances de données marché et les mêmes
+masques d'observation. Les folds H6 sont purgés. Les normalisations et les
+paramètres sont ajustés sur le train, et la validation fixe l'arrêt des
+réseaux avant l'échantillon de test. Chaque titre éligible reçoit un score,
+quel que soit son statut de cible. Le moteur commun impose une valorisation
+complète de toutes les positions sélectionnées avant de calculer les
+performances. Le [journal de recherche](research/sequence_research_20261203.md)
+décrit le traitement des cibles dont la fin manque et le statut du replay.
+
 ### Complementary Boosting Sleeve
 
 Enable the `METH-008` research allocation on the common replay builder.

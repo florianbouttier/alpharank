@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 722,
+  "node_count": 741,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -654,6 +654,25 @@
     "test_security_identity.py::test_real_sndk_registry_separates_old_and_new_ciks",
     "test_security_identity.py::test_reference_rows_use_distinct_canonical_tickers_for_each_cik",
     "test_security_identity.py::test_symbol_reuse_maps_rows_to_distinct_security_identities",
+    "test_sequence_estimators.py::test_prediction_inputs_do_not_change_fitting_or_other_rows[cnn]",
+    "test_sequence_estimators.py::test_prediction_inputs_do_not_change_fitting_or_other_rows[lstm]",
+    "test_sequence_estimators.py::test_prediction_inputs_do_not_change_fitting_or_other_rows[ridge]",
+    "test_sequence_estimators.py::test_sequence_models_score_each_row_and_preserve_requested_architecture[cnn]",
+    "test_sequence_estimators.py::test_sequence_models_score_each_row_and_preserve_requested_architecture[lstm]",
+    "test_sequence_estimators.py::test_sequence_models_score_each_row_and_preserve_requested_architecture[ridge]",
+    "test_sequence_estimators.py::test_sequence_models_validate_shape_and_binary_labels",
+    "test_sequence_execution.py::test_missing_exit_even_on_last_fixed_month_blocks_all_economics",
+    "test_sequence_execution.py::test_missing_open_on_any_arm_keeps_both_journals_and_blocks_all_economics",
+    "test_sequence_execution.py::test_rejects_an_incomplete_arm_calendar",
+    "test_sequence_execution.py::test_rejects_price_changes_against_the_frozen_snapshot",
+    "test_sequence_execution.py::test_slot_selection_never_needs_return_columns",
+    "test_sequence_execution.py::test_strict_execution_uses_peer_exit_open_and_terminal_cash",
+    "test_sequence_panel.py::test_a_missing_session_is_masked_instead_of_joining_two_day_returns",
+    "test_sequence_panel.py::test_fold_horizon_and_scaler_reject_future_leaks",
+    "test_sequence_panel.py::test_missing_h6_outcomes_do_not_create_artificial_winners",
+    "test_sequence_panel.py::test_mutating_prices_after_decision_does_not_change_market_sequences",
+    "test_sequence_panel.py::test_realized_test_labels_do_not_change_fitted_scores",
+    "test_sequence_panel.py::test_target_is_pending_during_a_partial_final_month",
     "test_simfin_transport.py::test_simfin_download_retries_ipv4_and_installs_atomically",
     "test_simfin_transport.py::test_simfin_source_records_bounded_transport_failure",
     "test_snapshot_revision_audit.py::test_revision_audit_fails_on_duplicate_natural_keys",
@@ -725,7 +744,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "ab2531cd68ffb134034fadde1f2bf55eea1bef2891149a0231c908eecd9af61c",
+  "node_ids_sha256": "218811452c0746aac7ef334705aff32375b923fa35859d7947c52d0755fe1ac6",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

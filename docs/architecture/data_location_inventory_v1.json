@@ -57,6 +57,7 @@
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/causal_snapshot.py",
         "src/alpharank/replay/common_strategy.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/validation.py"
       ],
       "size_bytes": 49379487694,
@@ -99,6 +100,8 @@
         "src/alpharank/data/warehouse/reader_migration.py",
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_attribution.py",
         "src/alpharank/replay/refresh_compare.py",
@@ -146,6 +149,8 @@
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_compare.py",
         "src/alpharank/reporting/_performance_report_rank_match.py",
@@ -190,6 +195,7 @@
         "src/alpharank/multihorizon/live.py",
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/refresh_compare.py"
       ],
       "size_bytes": 6876614,
@@ -992,7 +998,7 @@
     },
     {
       "location_id": "data_root",
-      "reader_count": "3",
+      "reader_count": "4",
       "reference": "data/price_eligibility.py"
     },
     {
@@ -1086,7 +1092,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 312,
+    "reader_edge_count": 318,
     "static_reference_count": 63
   }
 }

@@ -12,6 +12,9 @@ causal limité à une action par secteur, son journal de couverture et ses hashe
 leurs références, Legacy et SPY sur le calendrier réalisé commun.
 `run_legacy_rank_match.py` compare les choix de titres en conservant les
 places et poids de Legacy par secteur.
+`run_sequence_research.py` entraîne les trois modèles et fige leurs ordres
+avant le passage par le simulateur commun. L'extra Python `sequence-research`
+installe PyTorch pour le CNN et le LSTM.
 
 Dossiers enfants : aucun.
 

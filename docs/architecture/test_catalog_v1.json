@@ -564,8 +564,8 @@
     },
     {
       "domain": "replay_governance",
-      "duration_class": "slow",
-      "duration_seconds": 23.26,
+      "duration_class": "fast",
+      "duration_seconds": 0.208,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
@@ -609,7 +609,7 @@
     {
       "domain": "legacy",
       "duration_class": "fast",
-      "duration_seconds": 0.058,
+      "duration_seconds": 0.036,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
@@ -669,6 +669,39 @@
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/replay/test_refresh_report.py",
+      "suite": "replay",
+      "test_case_count": 6
+    },
+    {
+      "domain": "data",
+      "duration_class": "medium",
+      "duration_seconds": 0.992,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/replay/test_sequence_estimators.py",
+      "suite": "replay",
+      "test_case_count": 7
+    },
+    {
+      "domain": "data",
+      "duration_class": "fast",
+      "duration_seconds": 0.079,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/replay/test_sequence_execution.py",
+      "suite": "replay",
+      "test_case_count": 6
+    },
+    {
+      "domain": "data",
+      "duration_class": "fast",
+      "duration_seconds": 0.026,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/replay/test_sequence_panel.py",
       "suite": "replay",
       "test_case_count": 6
     },
@@ -1686,9 +1719,9 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q tests/replay/test_legacy_rank_match.py tests/unit/reporting/test_performance_report.py tests/unit/test_portfolio_engine.py",
+    "command": ".venv/bin/python -m pytest -q tests/replay/test_sequence_panel.py tests/replay/test_sequence_estimators.py tests/replay/test_sequence_execution.py tests/replay/test_legacy_rank_match.py tests/replay/test_common_v2_replay.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
-    "measured_at": "2026-12-01"
+    "measured_at": "2026-12-03"
   },
   "policy_id": "pytest_suite_classification_v1",
   "schema_version": 1,
@@ -1696,26 +1729,26 @@
     "domain_counts": {
       "backtest": 7,
       "boosting": 5,
-      "data": 71,
+      "data": 74,
       "legacy": 8,
       "portfolio": 13,
       "quality_tooling": 17,
       "replay_governance": 21,
       "reporting": 11
     },
-    "duration_seconds": 286.546,
+    "duration_seconds": 264.569,
     "failure_count": 0,
-    "file_count": 153,
+    "file_count": 156,
     "outcome_counts": {
-      "passed": 153
+      "passed": 156
     },
     "suite_counts": {
       "integration": 43,
       "network": 3,
       "production": 4,
-      "replay": 13,
+      "replay": 16,
       "unit": 90
     },
-    "test_case_count": 722
+    "test_case_count": 741
   }
 }

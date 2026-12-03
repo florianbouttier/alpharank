@@ -44,6 +44,7 @@
     "scripts/experiments/portfolio/run_portfolio_boosting_blend_backtest.py",
     "scripts/experiments/portfolio/run_sector_champion_allocation.py",
     "scripts/experiments/portfolio/run_sector_champion_backtest.py",
+    "scripts/experiments/portfolio/run_sequence_research.py",
     "scripts/experiments/protocols/build_execution_convention_bridge.py",
     "scripts/experiments/protocols/run_residual_init_score_experiment.py",
     "scripts/experiments/render_alpha_shap_portfolio_report.py",
@@ -752,6 +753,11 @@
       "kind": "import",
       "source": "scripts/experiments/portfolio/run_sector_champion_backtest.py",
       "target": "src/alpharank/replay/sector_backtest.py"
+    },
+    {
+      "kind": "import",
+      "source": "scripts/experiments/portfolio/run_sequence_research.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/study.py"
     },
     {
       "kind": "import",
@@ -4505,6 +4511,186 @@
     },
     {
       "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/governance.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/governance_contracts/common.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/attribution.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/comparison.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/contracts.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/lineage.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/opening_orders.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/simulation.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/terminal_event_registry.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/portfolio/terminal_price_registry.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/replay/common.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "target": "src/alpharank/replay/experiments/rank_match.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/panel.py",
+      "target": "src/alpharank/backtest/datasets.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/panel.py",
+      "target": "src/alpharank/data/price_eligibility.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/panel.py",
+      "target": "src/alpharank/portfolio/benchmark.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/panel.py",
+      "target": "src/alpharank/replay/sector_allocation.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "scripts/experiments/portfolio/run_sequence_research.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/data/price_eligibility.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/governance.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/governance_contracts/common.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/multihorizon/splits.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/portfolio/artifacts.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/portfolio/lineage.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/portfolio/opening_orders.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/portfolio/simulation.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/experiments/rank_match.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/experiments/rank_match.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/execution.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/panel.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/walk_forward.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/sector_allocation.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "target": "src/alpharank/replay/sector_allocation.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
+      "target": "src/alpharank/multihorizon/splits.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
+      "target": "src/alpharank/observability.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/estimators.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/panel.py"
+    },
+    {
+      "kind": "import",
       "source": "src/alpharank/replay/legacy.py",
       "target": "src/alpharank/portfolio/contracts.py"
     },
@@ -5863,6 +6049,21 @@
       "module": "scripts.experiments.portfolio.run_sector_champion_backtest",
       "path": "scripts/experiments/portfolio/run_sector_champion_backtest.py",
       "readers": []
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": true,
+      "imports": [
+        "src/alpharank/replay/experiments/sequence_research/study.py"
+      ],
+      "invokes": [],
+      "layer": "script",
+      "lifecycle": "active",
+      "module": "scripts.experiments.portfolio.run_sequence_research",
+      "path": "scripts/experiments/portfolio/run_sequence_research.py",
+      "readers": [
+        "src/alpharank/replay/experiments/sequence_research/study.py"
+      ]
     },
     {
       "declared_public_entrypoint": false,
@@ -7731,7 +7932,8 @@
       "readers": [
         "src/alpharank/backtest/pipeline.py",
         "src/alpharank/multihorizon/data.py",
-        "src/alpharank/replay/common.py"
+        "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/sequence_research/panel.py"
       ]
     },
     {
@@ -8767,7 +8969,9 @@
         "src/alpharank/multihorizon/data.py",
         "src/alpharank/portfolio/lineage.py",
         "src/alpharank/production/legacy_pipeline.py",
-        "src/alpharank/replay/causal_snapshot.py"
+        "src/alpharank/replay/causal_snapshot.py",
+        "src/alpharank/replay/experiments/sequence_research/panel.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py"
       ]
     },
     {
@@ -9812,6 +10016,8 @@
         "src/alpharank/replay/causal_snapshot.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/reconciliation.py"
       ]
     },
@@ -9877,6 +10083,8 @@
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/complementary_allocation.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_attribution.py",
         "src/alpharank/reporting/_performance_report_rank_match.py",
@@ -10319,7 +10527,9 @@
         "scripts/experiments/legacy/run_legacy_ema_risk_heads.py",
         "scripts/experiments/operations/confirm_locked_challenger.py",
         "src/alpharank/multihorizon/pipeline.py",
-        "src/alpharank/multihorizon/tuning.py"
+        "src/alpharank/multihorizon/tuning.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
+        "src/alpharank/replay/experiments/sequence_research/walk_forward.py"
       ]
     },
     {
@@ -10387,6 +10597,7 @@
         "src/alpharank/models/xgboost.py",
         "src/alpharank/multihorizon/explain.py",
         "src/alpharank/production/legacy_pipeline.py",
+        "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
         "src/alpharank/strategy/legacy.py",
         "src/alpharank/strategy/legacy_artifacts.py",
         "src/alpharank/utils/data_utils.py",
@@ -10518,6 +10729,7 @@
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/prediction_universes.py"
       ]
     },
@@ -10535,7 +10747,8 @@
       "path": "src/alpharank/portfolio/attribution.py",
       "readers": [
         "src/alpharank/portfolio/__init__.py",
-        "src/alpharank/replay/common.py"
+        "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py"
       ]
     },
     {
@@ -10553,6 +10766,7 @@
         "src/alpharank/backtest/pipeline.py",
         "src/alpharank/portfolio/__init__.py",
         "src/alpharank/production/legacy_pipeline.py",
+        "src/alpharank/replay/experiments/sequence_research/panel.py",
         "src/alpharank/replay/prediction_universes.py"
       ]
     },
@@ -10596,6 +10810,7 @@
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/reporting/_performance_report_analytics.py",
         "src/alpharank/reporting/performance_report.py"
       ]
@@ -10619,6 +10834,7 @@
         "src/alpharank/portfolio/simulation.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/replay/legacy.py",
         "src/alpharank/reporting/_performance_report_rank_match.py"
       ]
@@ -10831,7 +11047,9 @@
         "scripts/validate_common_portfolio_engine.py",
         "src/alpharank/portfolio/__init__.py",
         "src/alpharank/replay/common_strategy.py",
-        "src/alpharank/replay/experiments/rank_match.py"
+        "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py"
       ]
     },
     {
@@ -10861,7 +11079,9 @@
       "module": "alpharank.portfolio.opening_orders",
       "path": "src/alpharank/portfolio/opening_orders.py",
       "readers": [
-        "src/alpharank/replay/common.py"
+        "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py"
       ]
     },
     {
@@ -10926,6 +11146,8 @@
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/legacy.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/sector_backtest.py",
@@ -10949,6 +11171,7 @@
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/replay/reconciliation.py",
         "src/alpharank/strategy/legacy_selection.py"
       ]
@@ -10966,7 +11189,8 @@
       "path": "src/alpharank/portfolio/terminal_price_registry.py",
       "readers": [
         "scripts/validate_terminal_price_registry.py",
-        "src/alpharank/replay/common.py"
+        "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py"
       ]
     },
     {
@@ -11389,6 +11613,7 @@
       "readers": [
         "src/alpharank/common_v2.py",
         "src/alpharank/data/warehouse/reader_migration.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/replay/reconciliation.py"
       ]
     },
@@ -11485,7 +11710,127 @@
       "module": "alpharank.replay.experiments.rank_match",
       "path": "src/alpharank/replay/experiments/rank_match.py",
       "readers": [
-        "scripts/experiments/portfolio/run_legacy_rank_match.py"
+        "scripts/experiments/portfolio/run_legacy_rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research",
+      "path": "src/alpharank/replay/experiments/sequence_research/__init__.py",
+      "readers": []
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.estimators",
+      "path": "src/alpharank/replay/experiments/sequence_research/estimators.py",
+      "readers": [
+        "src/alpharank/replay/experiments/sequence_research/walk_forward.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/governance.py",
+        "src/alpharank/governance_contracts/common.py",
+        "src/alpharank/portfolio/attribution.py",
+        "src/alpharank/portfolio/comparison.py",
+        "src/alpharank/portfolio/contracts.py",
+        "src/alpharank/portfolio/lineage.py",
+        "src/alpharank/portfolio/opening_orders.py",
+        "src/alpharank/portfolio/simulation.py",
+        "src/alpharank/portfolio/terminal_event_registry.py",
+        "src/alpharank/portfolio/terminal_price_registry.py",
+        "src/alpharank/replay/common.py",
+        "src/alpharank/replay/experiments/rank_match.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.execution",
+      "path": "src/alpharank/replay/experiments/sequence_research/execution.py",
+      "readers": [
+        "src/alpharank/replay/experiments/sequence_research/study.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/backtest/datasets.py",
+        "src/alpharank/data/price_eligibility.py",
+        "src/alpharank/portfolio/benchmark.py",
+        "src/alpharank/replay/sector_allocation.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.panel",
+      "path": "src/alpharank/replay/experiments/sequence_research/panel.py",
+      "readers": [
+        "src/alpharank/replay/experiments/sequence_research/study.py",
+        "src/alpharank/replay/experiments/sequence_research/walk_forward.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/governance.py",
+        "src/alpharank/governance_contracts/common.py",
+        "src/alpharank/portfolio/artifacts.py",
+        "src/alpharank/portfolio/lineage.py",
+        "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/panel.py",
+        "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
+        "src/alpharank/replay/sector_allocation.py"
+      ],
+      "invokes": [
+        "scripts/experiments/portfolio/run_sequence_research.py",
+        "src/alpharank/data/price_eligibility.py",
+        "src/alpharank/multihorizon/splits.py",
+        "src/alpharank/portfolio/opening_orders.py",
+        "src/alpharank/portfolio/simulation.py",
+        "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/sector_allocation.py"
+      ],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.study",
+      "path": "src/alpharank/replay/experiments/sequence_research/study.py",
+      "readers": [
+        "scripts/experiments/portfolio/run_sequence_research.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/multihorizon/splits.py",
+        "src/alpharank/observability.py",
+        "src/alpharank/replay/experiments/sequence_research/estimators.py",
+        "src/alpharank/replay/experiments/sequence_research/panel.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.walk_forward",
+      "path": "src/alpharank/replay/experiments/sequence_research/walk_forward.py",
+      "readers": [
+        "src/alpharank/replay/experiments/sequence_research/study.py"
       ]
     },
     {
@@ -11656,6 +12001,8 @@
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/complementary_allocation.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/sequence_research/panel.py",
+        "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/reporting/_performance_report_sector.py"
       ]
     },
@@ -12560,11 +12907,11 @@
   ],
   "source_policy": "tracked_files_only",
   "summary": {
-    "active_entrypoint_count": 166,
-    "internal_edge_count": 993,
-    "library_count": 268,
-    "python_file_count": 441,
-    "script_count": 173,
-    "unread_node_count": 173
+    "active_entrypoint_count": 167,
+    "internal_edge_count": 1030,
+    "library_count": 274,
+    "python_file_count": 448,
+    "script_count": 174,
+    "unread_node_count": 174
   }
 }

@@ -11,6 +11,24 @@
       "name": "rank_inputs",
       "path": "tests/replay/test_legacy_rank_match.py",
       "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "sequence_data",
+      "path": "tests/replay/test_sequence_estimators.py",
+      "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "intents",
+      "path": "tests/replay/test_sequence_execution.py",
+      "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "snapshot",
+      "path": "tests/replay/test_sequence_execution.py",
+      "scope": "function"
     }
   ],
   "inventory_id": "alpharank_test_fixture_inventory_v1",
