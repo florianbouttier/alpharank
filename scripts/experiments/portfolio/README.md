@@ -15,6 +15,8 @@ places et poids de Legacy par secteur.
 `run_sequence_research.py` entraîne les trois modèles et fige leurs ordres
 avant le passage par le simulateur commun. L'extra Python `sequence-research`
 installe PyTorch pour le CNN et le LSTM.
+`run_sequence_profitability.py` contrôle les faits SEC annuels, leur
+disponibilité à la décision et la couverture de la grille de recherche.
 
 Dossiers enfants : aucun.
 

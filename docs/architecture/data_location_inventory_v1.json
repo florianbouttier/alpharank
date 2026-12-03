@@ -150,6 +150,7 @@
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/rank_match.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
         "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_compare.py",
@@ -1092,7 +1093,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 318,
+    "reader_edge_count": 319,
     "static_reference_count": 63
   }
 }

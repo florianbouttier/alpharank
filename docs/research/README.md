@@ -89,6 +89,8 @@ d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
   (`METH-021`) : 182 mois communs, 906 substitutions et attribution brute et nette.
 - [Comparaison des modèles sur séquences](sequence_research_20261203.md)
   (`METH-022`) : protocole H6, scores et valorisation stricte des ordres appariés.
+- [Couverture de la rentabilité brute SEC](sequence_profitability_20261203.md)
+  (`DATA-074`) : contrat point-in-time et preuve du refus sur l'archive d'octobre.
 
 - `exact_legacy_ema_20260725/` : reproduction exacte du signal EMA Legacy.
 - `legacy_ema_data_integrity_audit_20260726/` : audit d'identité et de prix.

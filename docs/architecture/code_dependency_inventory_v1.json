@@ -44,6 +44,7 @@
     "scripts/experiments/portfolio/run_portfolio_boosting_blend_backtest.py",
     "scripts/experiments/portfolio/run_sector_champion_allocation.py",
     "scripts/experiments/portfolio/run_sector_champion_backtest.py",
+    "scripts/experiments/portfolio/run_sequence_profitability.py",
     "scripts/experiments/portfolio/run_sequence_research.py",
     "scripts/experiments/protocols/build_execution_convention_bridge.py",
     "scripts/experiments/protocols/run_residual_init_score_experiment.py",
@@ -753,6 +754,11 @@
       "kind": "import",
       "source": "scripts/experiments/portfolio/run_sector_champion_backtest.py",
       "target": "src/alpharank/replay/sector_backtest.py"
+    },
+    {
+      "kind": "import",
+      "source": "scripts/experiments/portfolio/run_sequence_profitability.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py"
     },
     {
       "kind": "import",
@@ -4590,6 +4596,41 @@
       "target": "src/alpharank/replay/sector_allocation.py"
     },
     {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability.py",
+      "target": "src/alpharank/data/contracts/feature_availability.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "target": "src/alpharank/data/contracts/feature_availability.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "target": "src/alpharank/data/ingestion/storage.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "target": "src/alpharank/governance_contracts/common.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "target": "src/alpharank/portfolio/lineage.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "target": "src/alpharank/replay/experiments/sequence_research/sec_profitability.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "target": "src/alpharank/replay/sector_allocation.py"
+    },
+    {
       "kind": "command",
       "source": "src/alpharank/replay/experiments/sequence_research/study.py",
       "target": "scripts/experiments/portfolio/run_sequence_research.py"
@@ -6048,6 +6089,19 @@
       "lifecycle": "active",
       "module": "scripts.experiments.portfolio.run_sector_champion_backtest",
       "path": "scripts/experiments/portfolio/run_sector_champion_backtest.py",
+      "readers": []
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": true,
+      "imports": [
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py"
+      ],
+      "invokes": [],
+      "layer": "script",
+      "lifecycle": "active",
+      "module": "scripts.experiments.portfolio.run_sequence_profitability",
+      "path": "scripts/experiments/portfolio/run_sequence_profitability.py",
       "readers": []
     },
     {
@@ -8259,7 +8313,9 @@
       "module": "alpharank.data.contracts.feature_availability",
       "path": "src/alpharank/data/contracts/feature_availability.py",
       "readers": [
-        "src/alpharank/replay/causal_snapshot.py"
+        "src/alpharank/replay/causal_snapshot.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py"
       ]
     },
     {
@@ -8715,7 +8771,8 @@
         "src/alpharank/data/open_source/legacy_export.py",
         "src/alpharank/data/open_source/legacy_share_availability.py",
         "src/alpharank/data/publishing/open_source_package.py",
-        "src/alpharank/data/sources/sec_raw_versions.py"
+        "src/alpharank/data/sources/sec_raw_versions.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py"
       ]
     },
     {
@@ -10084,6 +10141,7 @@
         "src/alpharank/replay/complementary_allocation.py",
         "src/alpharank/replay/experiments/rank_match.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
         "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_attribution.py",
@@ -11049,6 +11107,7 @@
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/rank_match.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
         "src/alpharank/replay/experiments/sequence_research/study.py"
       ]
     },
@@ -11788,6 +11847,41 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
+        "src/alpharank/data/contracts/feature_availability.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.sec_profitability",
+      "path": "src/alpharank/replay/experiments/sequence_research/sec_profitability.py",
+      "readers": [
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/data/contracts/feature_availability.py",
+        "src/alpharank/data/ingestion/storage.py",
+        "src/alpharank/governance_contracts/common.py",
+        "src/alpharank/portfolio/lineage.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability.py",
+        "src/alpharank/replay/sector_allocation.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.sequence_research.sec_profitability_package",
+      "path": "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
+      "readers": [
+        "scripts/experiments/portfolio/run_sequence_profitability.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
         "src/alpharank/governance.py",
         "src/alpharank/governance_contracts/common.py",
         "src/alpharank/portfolio/artifacts.py",
@@ -12002,6 +12096,7 @@
         "src/alpharank/replay/complementary_allocation.py",
         "src/alpharank/replay/experiments/rank_match.py",
         "src/alpharank/replay/experiments/sequence_research/panel.py",
+        "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
         "src/alpharank/replay/experiments/sequence_research/study.py",
         "src/alpharank/reporting/_performance_report_sector.py"
       ]
@@ -12907,11 +13002,11 @@
   ],
   "source_policy": "tracked_files_only",
   "summary": {
-    "active_entrypoint_count": 167,
-    "internal_edge_count": 1030,
-    "library_count": 274,
-    "python_file_count": 448,
-    "script_count": 174,
-    "unread_node_count": 174
+    "active_entrypoint_count": 168,
+    "internal_edge_count": 1038,
+    "library_count": 276,
+    "python_file_count": 451,
+    "script_count": 175,
+    "unread_node_count": 175
   }
 }

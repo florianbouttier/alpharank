@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 741,
+  "node_count": 747,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -673,6 +673,12 @@
     "test_sequence_panel.py::test_mutating_prices_after_decision_does_not_change_market_sequences",
     "test_sequence_panel.py::test_realized_test_labels_do_not_change_fitted_scores",
     "test_sequence_panel.py::test_target_is_pending_during_a_partial_final_month",
+    "test_sequence_profitability.py::test_ambiguity_fails_closed_and_late_issuer_mapping_does_not_change_old_decisions",
+    "test_sequence_profitability.py::test_annual_profitability_uses_latest_available_versions_for_the_same_issuer",
+    "test_sequence_profitability.py::test_blocked_universe_is_typed_nullable_and_preserves_every_key",
+    "test_sequence_profitability.py::test_package_requires_linked_contexts_and_checks_exact_annual_fact_bytes",
+    "test_sequence_profitability.py::test_requires_matching_period_and_conservative_filing_date_availability",
+    "test_sequence_profitability.py::test_zero_profit_is_preserved_and_stale_or_nonpositive_denominators_are_null",
     "test_simfin_transport.py::test_simfin_download_retries_ipv4_and_installs_atomically",
     "test_simfin_transport.py::test_simfin_source_records_bounded_transport_failure",
     "test_snapshot_revision_audit.py::test_revision_audit_fails_on_duplicate_natural_keys",
@@ -744,7 +750,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "218811452c0746aac7ef334705aff32375b923fa35859d7947c52d0755fe1ac6",
+  "node_ids_sha256": "fe8a1ec4f345be94ddf514042f0331333d077509e5583e7e2cac1278ed806e0c",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }
