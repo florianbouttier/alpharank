@@ -1,8 +1,8 @@
 # Ridge, CNN et LSTM sur séquences de marché
 
-**Rôle — preuve datée de recherche (`METH-022`, 3 décembre 2026).**
+**Rôle — preuve datée de recherche (`METH-022` et `METH-024`, 3 décembre 2026).**
 
-## Résultat
+## Résultat historique prix et volume (`METH-022`)
 
 Le CNN et le LSTM classent mieux les cibles H6 identifiées dans cette archive.
 Le backtest économique intégral a rendu le statut `blocked_opening`. Il
@@ -84,6 +84,34 @@ Ses facteurs EMA et sa politique de cible censurée lui sont propres.
 
 ## Pièces de valorisation examinées
 
+### Cours d'entrée manquants
+
+Les 14 refus d'entrée `opening_quote_unavailable` de `METH-022` couvrent
+10 couples titre et date. La table de prix scellée ne contient aucune barre
+sur ces couples et SPY dispose bien de son ouverture à chaque date. Le
+journal n'attribue aucune suspension à ces 14 ordres. Un cours absent ne
+suffit donc pas à établir que le titre était non négociable.
+
+Le 29 juin 2012 à la clôture de référence, COV.US restait éligible sur
+l'historique observé du mois. CNN, LSTM et Ridge le choisissaient pour
+l'ouverture du 2 juillet. SPY ouvre ce jour-là à 136,48 USD brut. La
+dernière barre COV du snapshot date du 15 juin, avec une clôture brute à
+52,93 USD. Les 11 barres de juin et 167,09 M USD de volume médian en
+dollars passent le filtre commun malgré dix séances sans barre avant la
+décision. Les séquences masquent ces séances. Le communiqué de Medtronic
+confirme l'arrêt de cotation de Covidien en janvier 2015. L'archive est
+donc insuffisante pour estimer l'exécution COV en juillet 2012.
+[Communiqué déposé à la SEC](https://www.sec.gov/Archives/edgar/data/1613103/000119312515021837/d859367dex991.htm).
+
+Le replay conserve le poids et le titre prévus. Employer la clôture du
+15 juin simulerait un achat avant la décision. Décaler l'ordre changerait
+la période détenue. Remplacer le titre ou redistribuer son poids à la
+lecture de la cotation réaliserait une autre règle d'allocation. Le moteur
+déclare les rendements et la trajectoire de capital incomplets jusqu'à
+réconciliation des bornes d'entrée et de sortie.
+
+### Valorisation de sortie
+
 L'archive conserve plusieurs opérations terminales hors registre de
 valorisation actif. GMCR dispose d'une preuve de règlement à 92 USD.
 Pour APC, les 59 USD et les 0,2934 actions OXY sont documentés et le snapshot
@@ -101,7 +129,7 @@ juste valeur comptable de niveau 3. Elle ne donne aucun cours d'exécution
 [8-K Abiomed](https://www.sec.gov/Archives/edgar/data/815094/000119312522311074/d353287d8k.htm) ·
 [Déclaration du fonds à la SEC](https://www.sec.gov/Archives/edgar/data/1105446/000175272423049190/NPORT_D8C4_82686027_1222.htm).
 
-## Reproduction
+## Reproduction historique prix et volume
 
 Reçu du run `outputs/sequence_research/METH-022_20261203_qualified_inputs/manifest.json`
 SHA-256 `f4b8971114b92a977265680f95a4edc06db0618afb74746be294e44947df6990`.
@@ -109,7 +137,9 @@ Le reçu d'exécution stricte porte le SHA-256
 `83f98022c0e8b6edcdca96ca407736be945757e782f1456019e7852d52676c47`.
 Les journaux, les poids, les scores et les hashes des paramètres s'y
 retrouvent avec les fichiers `frozen_orders.parquet`, `scores.parquet` et
-`folds.parquet`. La commande écrite signale le blocage par un code retour 1.
+`folds.parquet`. La commande de reproduction ci-dessous utilise la version
+`f1f840eb7f9be899bc5dd552e2c500a4db2b98f0` des modèles prix et volume.
+La commande signale le blocage par un code retour 1.
 
 ```bash
 uv pip install --python .venv/bin/python 'torch==2.10.0'
@@ -118,5 +148,81 @@ OPENBLAS_NUM_THREADS=1 POLARS_MAX_THREADS=1 PYTHONHASHSEED=0 \
   .venv/bin/python scripts/experiments/portfolio/run_sequence_research.py \
   --common-dir outputs/data_refresh_replay_20261031/replay_headc315821/candidate/common_end_2026_09_trend \
   --sector-release-dir data/warehouse/def/sector_history/sector_history_55fbc0c519ea \
-  --output-dir outputs/sequence_research/METH-022_20261203_qualified_inputs
+  --output-dir outputs/sequence_research/METH-022_price_volume_reproduction
+```
+
+## Ablation prix seul (`METH-024`)
+
+Ridge, CNN et LSTM réapprennent sur 63 séances avec trois mesures de prix
+et leurs trois masques. La première mesure est la différence des rendements
+logarithmiques ajustés entre le titre et SPY. Les deux autres sont
+`log(close / open)` et `log(high / low)`. Le filtre d'univers applique
+toujours la liquidité commune connue à la décision. Les étiquettes H6, les
+folds, le poids par secteur, le calendrier d'exécution et le barème de frais
+suivent le protocole précédent. Les facteurs EMA du Boosting archivé lui
+restent propres. Le passage de huit à six canaux réduit aussi la dimension
+des entrées ajustées par les modèles.
+
+Les 16 folds ont produit 89 453 scores par modèle avant le filtre terminal
+commun. Les clés des scores sont identiques à celles du run précédent.
+Le ledger des cibles et les clés candidates sont identiques octet pour octet.
+Les intentions Legacy et Boosting archivées ont été rapprochées ligne par
+ligne. Ridge a convergé sur tous les folds en 181 itérations au maximum.
+Le tableau reprend les 85 679 étiquettes identifiées des mêmes 177 mois.
+
+| Bras | AUC ROC H6 | Précision moyenne H6 | Positions au décile H6 | Substitutions sur 2 645 places |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy Frequency | — | — | 21,52 % | 0 |
+| Boosting H6 archive | 0,6000 | 0,1731 | 22,62 % | 906 |
+| Ridge | 0,6139 | 0,1788 | 21,81 % | 2 019 |
+| CNN | 0,6646 | 0,2040 | 24,34 % | 1 927 |
+| LSTM | 0,6507 | 0,1935 | 22,56 % | 1 972 |
+
+Le CNN reste en tête sur les mesures de classement H6 et sa part de titres
+au décile H6 passe de 22,82 % à 24,34 %. Le résultat utilise les étiquettes
+identifiées des paniers figés sur la même fenêtre rétrospective. La cible à
+six mois et le rendement du portefeuille détenu un mois mesurent deux
+résultats différents.
+
+Le statut `blocked_opening` couvre 13 entrées sur 13 225 intentions, soit
+une pour le CNN, quatre pour le LSTM et huit pour Ridge. Les huit couples
+titre et date sont absents de la table des cours et toutes les ouvertures
+SPY correspondantes sont observées. Les trois ordres COV du 2 juillet 2012
+subsistent. Les dix autres ordres concernent une transition de symbole
+et six acquisitions rendues publiques avant la décision. Le registre
+actif ne couvre pas ces événements. L'ordre du 1er novembre 2023 sur
+Activision en est un exemple. L'acquisition du 13 octobre avait déjà été
+déposée à la SEC.
+[Avis de changement de symbole Yahoo](https://nasdaqtrader.com/TraderNews.aspx?id=ETA2017-128) ·
+[8-K Activision Blizzard](https://www.sec.gov/Archives/edgar/data/718877/000110465923108985/tm2328253d1_8k.htm).
+
+Parmi les 13 212 entrées observées, sept sorties terminales sont résolues et
+18 prix de sortie manquent, dont GMCR, APC, TSS et ABMD chez Legacy. Les
+182 mois et les intentions sont conservés dans le journal complet. Le
+moteur laisse les performances mensuelles indéterminées et sort avec le
+code 1 après écriture du reçu et des journaux.
+
+Le [nouveau test de séquence](../../tests/replay/test_sequence_panel.py)
+vérifie l'identité du tenseur avec ou sans colonne de volume. Les 25 tests
+du panel, des modèles, de la sélection appariée et de l'exécution passent,
+ainsi que les 49 tests CI, Ruff, mypy et les contrôles de documentation et
+d'inventaires.
+
+Le run `outputs/sequence_research/METH-024_20261203_price_only` publie
+localement `manifest.json` de SHA-256
+`fa55a16bdebad6ddd8acfd248c28cd55825f5474fc829577fd9e9f2f4dc5331c`.
+Le reçu `strict_execution/sequence_execution_receipt.json` porte le SHA-256
+`bf7684744b89bd29a51aac0d68b554cac5ae39129a423f7a0ee404434342791d`.
+Tous les hashes des artefacts du manifeste ont été recalculés. La provenance
+inclut le diff de travail et les empreintes des fichiers exécutés.
+
+La recette utilise la même archive avec une destination vierge.
+
+```bash
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+OPENBLAS_NUM_THREADS=1 POLARS_MAX_THREADS=1 PYTHONHASHSEED=0 \
+  .venv/bin/python scripts/experiments/portfolio/run_sequence_research.py \
+  --common-dir outputs/data_refresh_replay_20261031/replay_headc315821/candidate/common_end_2026_09_trend \
+  --sector-release-dir data/warehouse/def/sector_history/sector_history_55fbc0c519ea \
+  --output-dir outputs/sequence_research/METH-024_price_only_reproduction
 ```

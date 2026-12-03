@@ -9,6 +9,7 @@ import pytest
 from alpharank.multihorizon.splits import HorizonWindow
 from alpharank.replay.experiments.sequence_research.panel import (
     CHANNELS,
+    PRICE_FEATURES,
     _identify_top_decile,
     build_identified_targets,
     build_market_sequences,
@@ -58,6 +59,17 @@ def test_mutating_prices_after_decision_does_not_change_market_sequences() -> No
     )
     assert first.metadata.equals(second.metadata)
     np.testing.assert_array_equal(first.inputs, second.inputs)
+
+
+def test_price_sequences_are_identical_without_a_volume_column() -> None:
+    days = [date(2020, 3, 25) + timedelta(days=index) for index in range(7)]
+    stock, spy = _market(days)
+    key = pl.DataFrame({"ticker": ["TEST.US"], "decision_month": [date(2020, 3, 1)]})
+    with_volume = build_market_sequences(key, stock, spy, lookback=3)
+    without_volume = build_market_sequences(key, stock.drop("volume"), spy, lookback=3)
+    assert with_volume.metadata.equals(without_volume.metadata)
+    assert without_volume.inputs.shape == (1, 3, 6)
+    np.testing.assert_array_equal(with_volume.inputs, without_volume.inputs)
 
 
 def test_a_missing_session_is_masked_instead_of_joining_two_day_returns() -> None:
@@ -115,10 +127,11 @@ def test_fold_horizon_and_scaler_reject_future_leaks() -> None:
     with pytest.raises(ValueError, match="unavailable"):
         _identified_until(broken, date(2011, 6, 30))
     values = np.ones((3, 2, len(CHANNELS)), dtype=np.float32)
-    values[0, 0, :4] = 2
+    width = len(PRICE_FEATURES)
+    values[0, 0, :width] = 2
     parts = [np.array([index]) for index in range(3)]
     original = _scaled_fold(values, parts)
-    values[2, :, :4] *= 30
+    values[2, :, :width] *= 30
     changed = _scaled_fold(values, parts)
     np.testing.assert_array_equal(original[0], changed[0])
     np.testing.assert_array_equal(original[1], changed[1])

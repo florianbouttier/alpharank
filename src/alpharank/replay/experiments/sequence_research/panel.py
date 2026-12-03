@@ -21,16 +21,13 @@ KEY = ["decision_month", "ticker"]
 LOOKBACK = 63
 HORIZON = 6
 POSITIVE_QUANTILE = 0.9
-CHANNELS = (
+PRICE_FEATURES = (
     "relative_log_return",
     "intraday_log_return",
     "log_high_low",
-    "change_log_volume",
-    "relative_log_return_available",
-    "intraday_log_return_available",
-    "log_high_low_available",
-    "change_log_volume_available",
 )
+FEATURE_MASKS = tuple(f"{name}_available" for name in PRICE_FEATURES)
+CHANNELS = (*PRICE_FEATURES, *FEATURE_MASKS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,7 +92,7 @@ def build_market_sequences(
     *,
     lookback: int = LOOKBACK,
 ) -> SequencePanel:
-    """Build consecutive SPY-session sequences with explicit per-field masks.
+    """Build consecutive SPY-session price sequences with per-field masks.
 
     No quote is carried forward across a missing day. The input sequence uses
     one extra prior SPY session to establish the first daily change.
@@ -133,7 +130,7 @@ def _daily_features(
     ).select("date", "session_index", "market_log_return")
     joined = (
         prices.filter(pl.col("ticker").is_in(tickers.implode()))
-        .select("ticker", _date("date"), "adjusted_close", "open", "close", "low", "high", "volume")
+        .select("ticker", _date("date"), "adjusted_close", "open", "close", "low", "high")
         .join(market, on="date", how="inner", validate="m:1")
         .sort(["ticker", "session_index"])
     )
@@ -144,27 +141,25 @@ def _daily_features(
         pl.when(_positive("adjusted_close"))
         .then(pl.col("adjusted_close").log())
         .alias("log_close"),
-        pl.when(_positive("volume")).then(pl.col("volume").log()).alias("log_volume"),
     ).select(
         "ticker",
         "session_index",
         pl.when(lag_one)
         .then(pl.col("log_close").diff().over("ticker") - pl.col("market_log_return"))
-        .alias(CHANNELS[0]),
+        .alias(PRICE_FEATURES[0]),
         pl.when(_positive("close") & _positive("open"))
         .then((pl.col("close") / pl.col("open")).log())
-        .alias(CHANNELS[1]),
+        .alias(PRICE_FEATURES[1]),
         pl.when(_positive("low") & _positive("high") & (pl.col("high") >= pl.col("low")))
         .then((pl.col("high") / pl.col("low")).log())
-        .alias(CHANNELS[2]),
-        pl.when(lag_one).then(pl.col("log_volume").diff().over("ticker")).alias(CHANNELS[3]),
+        .alias(PRICE_FEATURES[2]),
     )
     return data.with_columns(
         pl.col(source).is_finite().fill_null(False).cast(pl.Float32).alias(mask)
-        for source, mask in zip(CHANNELS[:4], CHANNELS[4:], strict=True)
+        for source, mask in zip(PRICE_FEATURES, FEATURE_MASKS, strict=True)
     ).with_columns(
         pl.when(pl.col(mask) == 1).then(pl.col(source)).otherwise(0).cast(pl.Float32).alias(source)
-        for source, mask in zip(CHANNELS[:4], CHANNELS[4:], strict=True)
+        for source, mask in zip(PRICE_FEATURES, FEATURE_MASKS, strict=True)
     )
 
 

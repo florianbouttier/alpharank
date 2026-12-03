@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 747,
+  "node_count": 748,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -671,6 +671,7 @@
     "test_sequence_panel.py::test_fold_horizon_and_scaler_reject_future_leaks",
     "test_sequence_panel.py::test_missing_h6_outcomes_do_not_create_artificial_winners",
     "test_sequence_panel.py::test_mutating_prices_after_decision_does_not_change_market_sequences",
+    "test_sequence_panel.py::test_price_sequences_are_identical_without_a_volume_column",
     "test_sequence_panel.py::test_realized_test_labels_do_not_change_fitted_scores",
     "test_sequence_panel.py::test_target_is_pending_during_a_partial_final_month",
     "test_sequence_profitability.py::test_ambiguity_fails_closed_and_late_issuer_mapping_does_not_change_old_decisions",
@@ -750,7 +751,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "fe8a1ec4f345be94ddf514042f0331333d077509e5583e7e2cac1278ed806e0c",
+  "node_ids_sha256": "0ed8fda3b595aa0ec12f17621cfe0f95cb56a3ddc85508e3509fb3e4236c4770",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

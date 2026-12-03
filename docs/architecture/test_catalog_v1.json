@@ -686,7 +686,7 @@
     {
       "domain": "data",
       "duration_class": "fast",
-      "duration_seconds": 0.079,
+      "duration_seconds": 0.053,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
@@ -697,13 +697,13 @@
     {
       "domain": "data",
       "duration_class": "fast",
-      "duration_seconds": 0.026,
+      "duration_seconds": 0.023,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/replay/test_sequence_panel.py",
       "suite": "replay",
-      "test_case_count": 6
+      "test_case_count": 7
     },
     {
       "domain": "data",
@@ -1730,7 +1730,7 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q tests/replay/test_sequence_profitability.py",
+    "command": ".venv/bin/python -m pytest -q tests/replay/test_sequence_panel.py tests/replay/test_sequence_execution.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2026-12-03"
   },
@@ -1747,7 +1747,7 @@
       "replay_governance": 21,
       "reporting": 11
     },
-    "duration_seconds": 264.592,
+    "duration_seconds": 264.563,
     "failure_count": 0,
     "file_count": 157,
     "outcome_counts": {
@@ -1760,6 +1760,6 @@
       "replay": 17,
       "unit": 90
     },
-    "test_case_count": 747
+    "test_case_count": 748
   }
 }

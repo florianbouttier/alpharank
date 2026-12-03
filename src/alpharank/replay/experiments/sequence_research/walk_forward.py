@@ -19,9 +19,9 @@ from alpharank.replay.experiments.sequence_research.estimators import (
     predict_scores,
 )
 from alpharank.replay.experiments.sequence_research.panel import (
-    CHANNELS,
     HORIZON,
     KEY,
+    PRICE_FEATURES,
     SequencePanel,
 )
 
@@ -152,7 +152,7 @@ def _scaled_fold(
     indexes: list[NDArray[np.integer]],
 ) -> tuple[NDArray[np.float32], NDArray[np.float32], NDArray[np.float32]]:
     train, validation, test = (inputs[index] for index in indexes)
-    width = len(CHANNELS) // 2
+    width = len(PRICE_FEATURES)
     observed = train[:, :, width:] == 1
     counts = observed.sum(axis=(0, 1)).clip(min=1)
     measures = train[:, :, :width]

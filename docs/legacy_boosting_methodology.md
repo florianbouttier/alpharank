@@ -217,8 +217,13 @@ paramètres sont ajustés sur le train, et la validation fixe l'arrêt des
 réseaux avant l'échantillon de test. Chaque titre éligible reçoit un score,
 quel que soit son statut de cible. Le moteur commun impose une valorisation
 complète de toutes les positions sélectionnées avant de calculer les
-performances. Le [journal de recherche](research/sequence_research_20261203.md)
-décrit le traitement des cibles dont la fin manque et le statut du replay.
+performances. Le profil de recherche `market_prices_only_v1` (`METH-024`)
+utilise le rendement relatif à SPY, le rendement intrajournalier et l'amplitude
+haut/bas, chacun avec son masque d'observation. Le filtre de liquidité de
+l'univers commun continue d'utiliser le volume à la décision. Le
+[journal de recherche](research/sequence_research_20261203.md) conserve les
+résultats du profil prix et volume, l'ablation prix seul et les motifs de refus
+d'exécution.
 
 ### Complementary Boosting Sleeve
 

@@ -176,6 +176,7 @@ def _record_provenance(
         command_argv=config.command_argv,
         resolved_config={
             "models": MODELS,
+            "feature_policy": "market_prices_only_v1",
             "channels": CHANNELS,
             "lookback_sessions": LOOKBACK,
             "target_horizon_months": HORIZON,
