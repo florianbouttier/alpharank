@@ -226,3 +226,86 @@ OPENBLAS_NUM_THREADS=1 POLARS_MAX_THREADS=1 PYTHONHASHSEED=0 \
   --sector-release-dir data/warehouse/def/sector_history/sector_history_55fbc0c519ea \
   --output-dir outputs/sequence_research/METH-024_price_only_reproduction
 ```
+
+## Rejeu cash et sorties terminales (METH-025)
+
+Le 5 décembre 2026, les 13 225 intentions scellées de l'ablation prix seul
+ont été rejouées sur les mêmes 182 mois de détention, d'août 2011 à septembre
+2026. La dernière sortie utilise l'ouverture du 1er octobre 2026. Les cinq
+bras partagent la composition candidate d'octobre, SPY total return et 10 pb
+par unité de turnover unidirectionnel, déduits avant réinvestissement. Le
+reçu strict de `METH-024` et ses journaux restent consultables séparément.
+
+Les 13 achats refusés se réconcilient avec 11 poches de cash par bras et mois.
+Le cash ne rapporte rien pendant la période et chaque poids investi reste
+celui de l'intention. Les journaux gardent le rendement observé à `null`
+et un rendement de scénario de 0 % sur le cash. À titre d'exemple,
+les deux refus Ridge de juillet 2017 laissent 17,24 % du panier en USD.
+Un refus pour un titre porté depuis le mois précédent bloque ce scénario.
+
+| Sorties manquantes dans le replay strict | Traitement dans la mart | Lignes |
+| --- | --- | ---: |
+| GMCR, CSRA | Cash contractuel en USD | 4 |
+| APC, TSS, RTN, PXD | Actions du successeur à l'ouverture exacte, plus espèces et droits à dividende documentés | 10 |
+| ABMD | 380 USD contractuels. Le scénario crédite zéro au droit non négociable encore soumis à conditions. | 1 |
+| SIVB | Dépréciation de scénario de 100 % à la borne du 3 avril 2023 après le dépôt de bilan. | 3 |
+
+La configuration fixe pour chaque opération les identifiants, dates,
+montants et pièces primaires. Les cours des successeurs viennent des
+ouvertures du snapshot scellé. Pour PXD, la créance de dividende XOM est
+comptée à sa valeur nominale au rééquilibrage,
+sept jours avant son paiement, dans l'hypothèse de cash immédiatement
+réinvestissable. Le cours OTC SIVBQ du 3 avril n'est pas vérifié dans la
+composition. La dépréciation SIVB mesure un scénario de perte totale,
+distinct d'une transaction ou d'une liquidation constatée à cette date.
+Le CVR ABMD est conservé dans les preuves à part du cash contractuel et
+son upside éventuel est exclu. [Hypothèses et sources des huit événements](../../configs/research/sequence_terminal_settlements_v1.json).
+
+| Bras | CAGR net | Sharpe mensuel annualisé | Drawdown sur bornes mensuelles |
+| --- | ---: | ---: | ---: |
+| Legacy Frequency | 25,70 % | 0,86 | −24,04 % |
+| Boosting H6 archive | 24,12 % | 0,78 | −27,94 % |
+| Ridge | 20,29 % | 0,57 | −36,20 % |
+| LSTM | 16,96 % | 0,46 | −34,76 % |
+| CNN | 16,23 % | 0,44 | −38,33 % |
+| SPY | 14,33 % | 0,84 | −23,31 % |
+
+Le bootstrap apparié circulaire sur blocs de douze mois utilise 10 000
+tirages et la seed 42. L'écart de rendement moyen net annualisé vis-à-vis
+de Legacy est de −1,08 point pour Boosting, −3,08 pour Ridge, −5,95 pour
+LSTM et −6,50 pour CNN. Les quatre intervalles à 95 % incluent zéro. Ils
+portent sur une fenêtre rétrospective déjà utilisée en recherche et sur
+les hypothèses de valorisation retenues. Le classement du CNN sur la
+cible H6 ne se retrouve pas sur les portefeuilles détenus un mois.
+
+Les artefacts locaux de `outputs/sequence_research/METH-025_20261205_verified` lient
+le snapshot, les intentions et les journaux stricts par leurs empreintes.
+Le manifeste du rejeu porte le SHA-256
+`96b5d6d467340c0703a8bcc0c60c3ba2b2023ac496a58eaf4dc987b7a6a19cfc`.
+`paired_legacy_bootstrap.parquet` porte le SHA-256
+`991ef7bf7a1d779ba158398438edddbfa837f5a7330b039ee339e4a5995d689f`.
+Les deux exécutions réconcilient les poids et produisent les mêmes fichiers
+économiques octet pour octet. Les artefacts de provenance sont propres à
+chaque exécution.
+
+Le rapport canonique `backtest_performance_report.html` se trouve sous
+`outputs/performance_reports/METH-025_20261205_verified`. Il porte le SHA-256
+`2bebe62bda17c7734dc65855dc6568635d46d583e09a3cb2ea01001de495f017`.
+Le manifeste d'analyse porte le SHA-256
+`d1f6ce45afa822bda041ac9cf1fdddaab9cd93fdc56ef6315cabd33f25f844ad`.
+Le rapport conserve les dates, les positions, les KPI mensuels, les
+combinaisons et les sources de valorisation du scénario.
+Le HTML et la requête mensuelle du service local renvoient HTTP 200. Les
+168 tests portefeuille, replay et reporting passent, ainsi que les 18
+tests JavaScript qui couvrent l'interface canonique.
+
+```bash
+POLARS_MAX_THREADS=1 PYTHONHASHSEED=0 \
+  .venv/bin/python scripts/experiments/portfolio/run_sequence_cash_replay.py \
+  --common-dir outputs/data_refresh_replay_20261031/replay_headc315821/candidate/common_end_2026_09_trend \
+  --sector-release-dir data/warehouse/def/sector_history/sector_history_55fbc0c519ea \
+  --sealed-study outputs/sequence_research/METH-024_20261203_price_only \
+  --settlement-config configs/research/sequence_terminal_settlements_v1.json \
+  --output-dir outputs/sequence_research/METH-025_cash_terminal_reproduction \
+  --report-dir outputs/performance_reports/METH-025_cash_terminal_reproduction
+```

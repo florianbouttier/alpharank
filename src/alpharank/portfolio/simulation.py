@@ -4,6 +4,7 @@ import numpy as np
 import polars as pl
 
 from alpharank.portfolio.allocation import (
+    CASH_WEIGHT_KEY,
     drifted_weights_after_returns,
     portfolio_turnover,
 )
@@ -39,20 +40,18 @@ def simulate_weighted_portfolio(
     return-observation timestamps prove causal ordering. The explicit
     ``legacy_month_only`` escape hatch exists only to reproduce a named audited
     non-causal baseline.
+
+    An explicit cash row represents uninvested capital in the executed weights.
     """
 
     if transaction_cost_bps < 0.0:
         raise ValueError("transaction_cost_bps must be non-negative.")
     if transaction_cost_model is not None and transaction_cost_bps != 0.0:
-        raise ValueError(
-            "Use either transaction_cost_bps or transaction_cost_model, not both."
-        )
+        raise ValueError("Use either transaction_cost_bps or transaction_cost_model, not both.")
     if missing_return_policy not in {"renormalize_available", "raise"}:
         raise ValueError(f"Unsupported missing_return_policy={missing_return_policy!r}.")
     if causal_timing_policy not in {"require_explicit", "legacy_month_only"}:
-        raise ValueError(
-            f"Unsupported causal_timing_policy={causal_timing_policy!r}."
-        )
+        raise ValueError(f"Unsupported causal_timing_policy={causal_timing_policy!r}.")
     if holdings.is_empty():
         return empty_monthly_returns()
     if validate:
@@ -72,10 +71,10 @@ def simulate_weighted_portfolio(
         tickers = month["ticker"].to_list()
         current = dict(zip(tickers, target_weights, strict=True))
         turnover = portfolio_turnover(pretrade_by_strategy.get(strategy, {}), current)
-
+        has_cash = CASH_WEIGHT_KEY in current
         realized = month["realized_return"].to_numpy().astype(float)
         available = np.isfinite(realized)
-        if not np.all(available) and missing_return_policy == "raise":
+        if not np.all(available) and (has_cash or missing_return_policy == "raise"):
             raise ValueError(
                 f"Missing realized return for strategy={strategy}, "
                 f"decision_month={month['decision_month'][0]}."
@@ -85,9 +84,9 @@ def simulate_weighted_portfolio(
                 f"No realized return is available for strategy={strategy}, "
                 f"decision_month={month['decision_month'][0]}."
             )
-        performance_weights = target_weights[available]
-        performance_weights = performance_weights / performance_weights.sum()
-        gross_return = float(np.dot(performance_weights, realized[available]))
+        weights = target_weights[available]
+        weight_sum = 1.0 if has_cash else weights.sum()
+        gross_return = float(np.dot(weights / weight_sum, realized[available]))
 
         benchmark_values = month["benchmark_return"].to_numpy().astype(float)
         finite_benchmark = benchmark_values[np.isfinite(benchmark_values)]
@@ -103,14 +102,15 @@ def simulate_weighted_portfolio(
         )
         cost_components = transaction_cost_components(turnover, active_cost_model)
         transaction_cost = float(cost_components["transaction_cost"])
-        net_return = gross_return * reinvested_capital_fraction(month, transaction_cost) - transaction_cost
+        net_return = (
+            gross_return * reinvested_capital_fraction(month, transaction_cost) - transaction_cost
+        )
         active_return = net_return - benchmark_return
         relative_return = (
             (1.0 + net_return) / (1.0 + benchmark_return) - 1.0
             if abs(1.0 + benchmark_return) > 1e-12
             else float("nan")
         )
-        sector_count, maximum_sector_weight = _sector_summary(month)
         rows.append(
             {
                 "strategy": strategy,
@@ -129,10 +129,7 @@ def simulate_weighted_portfolio(
                 "benchmark_return": benchmark_return,
                 "active_return": active_return,
                 "relative_return": relative_return,
-                "n_positions": month.height,
-                "maximum_position_weight": float(np.max(target_weights)),
-                "maximum_sector_weight": maximum_sector_weight,
-                "sector_count": sector_count,
+                **_position_exposures(month),
             }
         )
         pretrade_by_strategy[strategy] = _pretrade_weights(month, current, realized, available)
@@ -160,13 +157,21 @@ def _pretrade_weights(
         if "ending_cash_fraction" in month
         else None
     )
+    if CASH_WEIGHT_KEY in current:
+        if ending_tickers is not None:
+            ending_tickers[CASH_WEIGHT_KEY] = CASH_WEIGHT_KEY
+        if ending_cash_fractions is not None:
+            ending_cash_fractions[CASH_WEIGHT_KEY] = 0.0
     return drifted_weights_after_returns(
-        current, drift_returns, ending_tickers=ending_tickers, ending_cash_fractions=ending_cash_fractions
+        current,
+        drift_returns,
+        ending_tickers=ending_tickers,
+        ending_cash_fractions=ending_cash_fractions,
     )
 
 
 def _sector_summary(month: pl.DataFrame) -> tuple[int, float]:
-    if "sector" not in month.columns:
+    if month.is_empty() or "sector" not in month.columns:
         return 0, 0.0
     sectors = (
         month.with_columns(pl.col("sector").fill_null("Unknown").cast(pl.Utf8))
@@ -177,3 +182,14 @@ def _sector_summary(month: pl.DataFrame) -> tuple[int, float]:
     if isinstance(maximum_weight, bool) or not isinstance(maximum_weight, (int, float)):
         raise ValueError("Sector weights must contain finite numbers.")
     return sectors.height, float(maximum_weight)
+
+
+def _position_exposures(month: pl.DataFrame) -> dict[str, int | float]:
+    positions = month.filter(pl.col("ticker") != CASH_WEIGHT_KEY)
+    sectors, maximum_sector_weight = _sector_summary(positions)
+    return {
+        "n_positions": positions.height,
+        "maximum_position_weight": float(np.max(positions["target_weight"].to_numpy(), initial=0)),
+        "maximum_sector_weight": maximum_sector_weight,
+        "sector_count": sectors,
+    }

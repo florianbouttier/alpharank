@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "composition_id": "e0e6045a5b9b2702840a4f96c94618aecc708272adacfea8a2c2e843790ef95a",
+  "events": [
+    {
+      "ticker": "GMCR.US",
+      "exit_date": "2016-04-01",
+      "effective_date": "2016-03-03",
+      "known_at": "2016-03-03T23:59:59-05:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/909954/000110465916102088/a16-5728_1ex99d1.htm",
+      "event_id": "GMCR-2016-03-03-JAB",
+      "cash_per_share": 92.0,
+      "successor_ticker": null,
+      "exchange_ratio": null,
+      "basis": "documented_cash",
+      "notes": "The issuer's March 3 completion release gives USD 92 cash per common share. Public time is bounded conservatively by the end of the release date."
+    },
+    {
+      "ticker": "CSRA.US",
+      "exit_date": "2018-05-01",
+      "effective_date": "2018-04-03",
+      "known_at": "2018-04-03T23:59:59-04:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1646383/000119312518106369/d562306d8k.htm",
+      "event_id": "CSRA-2018-04-03-GD",
+      "cash_per_share": 41.25,
+      "successor_ticker": null,
+      "exchange_ratio": null,
+      "basis": "documented_cash",
+      "notes": "The April 2 opening preceded the tender expiration at 23:59 Eastern that day and the April 3 merger. Untendered common shares were converted to USD 41.25 cash. Public time is bounded by the end of the completion filing date.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/40533/000004053318000018/R8.htm",
+        "https://www.sec.gov/Archives/edgar/data/1646383/000119312518088783/d554131dex99a1n.htm",
+        "https://www.prnewswire.com/news-releases/general-dynamics-completes-acquisition-of-csra-300623588.html"
+      ]
+    },
+    {
+      "ticker": "APC.US",
+      "exit_date": "2019-09-03",
+      "effective_date": "2019-08-08",
+      "known_at": "2019-08-09T23:59:59-04:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/773910/000095015719000863/form8k.htm",
+      "event_id": "APC-2019-08-08-OXY",
+      "cash_per_share": 59.0,
+      "successor_ticker": "OXY.US",
+      "exchange_ratio": 0.2934,
+      "basis": "documented_exchange",
+      "notes": "USD 59 cash and 0.2934 Occidental common shares per Anadarko common share. Use the September 3 unadjusted OXY opening in the exchange ratio's share units. The OXY adjustment factor is unchanged from the merger through this exit. The APC symbol was reused by ARKO Petroleum, which listed on February 12, 2026. Its later APC-tagged bars have no role in the conversion. Public time is bounded by the end of the day following completion.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1643753/000114036119014844/form4.xml",
+        "https://www.sec.gov/Archives/edgar/data/2080921/000119312526131747/apc_10k_12312025.htm"
+      ]
+    },
+    {
+      "ticker": "TSS.US",
+      "exit_date": "2019-10-01",
+      "effective_date": "2019-09-18",
+      "known_at": "2019-09-20T17:05:40-04:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/721683/000119312519250774/d803104dex991.htm",
+      "event_id": "TSS-2019-09-18-GPN",
+      "cash_per_share": 0.13,
+      "successor_ticker": "GPN.US",
+      "exchange_ratio": 0.8101,
+      "basis": "documented_exchange",
+      "notes": "0.8101 Global Payments common shares per TSYS common share. The USD 0.13 cash is the TSYS ordinary dividend owing to holders of record September 13 and payable September 27. The separate GPN dividend had the same record date, before ex-TSYS holders received GPN on September 18. The sealed TSS adjustment factor changes on September 12. Use the October 1 unadjusted GPN opening.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/876661/000087666119000970/ruleprovisionnotice.htm",
+        "https://www.sec.gov/Archives/edgar/data/1123360/000119312519199494/d727978ds4a.htm",
+        "https://www.marketscreener.com/quote/stock/TOTAL-SYSTEM-SERVICES-14675/news/TSYS-Announces-Third-Quarter-2019-Dividend-29150867/",
+        "https://www.sec.gov/Archives/edgar/data/1123360/000112336019000020/exhibit99120190630.htm"
+      ]
+    },
+    {
+      "ticker": "RTN.US",
+      "exit_date": "2020-05-01",
+      "effective_date": "2020-04-03",
+      "known_at": "2020-04-03T23:59:59-04:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/876661/000087666120000291/ruleprovisionnotice.htm",
+      "event_id": "RTN-2020-04-03-RTX",
+      "cash_per_share": 0.0,
+      "successor_ticker": "RTX.US",
+      "exchange_ratio": 2.3348,
+      "basis": "documented_exchange",
+      "notes": "NYSE confirms the conversion before opening on April 3. Former RTN holders received 2.3348 shares of post-separation RTX per RTN share. The Carrier and Otis distributions went to antecedent UTX holders. The first RTX ordinary dividend went ex on May 14, after the May 1 exit. Use the unadjusted RTX opening. The effective day public-time bound is corroborated by the parties' advance notice.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/101829/000114036120007476/nc10010458x3_425.htm",
+        "https://www.sec.gov/Archives/edgar/data/101829/000010182920000073/rtx-20201027.htm",
+        "https://investors.rtx.com/node/5931"
+      ]
+    },
+    {
+      "ticker": "ABMD.US",
+      "exit_date": "2023-01-03",
+      "effective_date": "2022-12-22",
+      "known_at": "2022-12-22T16:31:57-05:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/815094/000119312522311074/d353287d8k.htm",
+      "event_id": "ABMD-2022-12-22-JNJ",
+      "cash_per_share": 380.0,
+      "successor_ticker": null,
+      "exchange_ratio": null,
+      "basis": "cash_floor_unpriced_cvr",
+      "notes": "USD 380 contractual cash. The shareholder also received a non-tradable contingent value right with payouts totaling up to USD 35 per share. This scenario gives the retained right no current NAV credit because its January 3 realizable price is unverified. USD 415 is the nominal contractual ceiling including cash, unrelated to an executable January quote. This cash-floor scenario does not simulate a sale of the retained right.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1105446/000175272423049190/NPORT_D8C4_82686027_1222.htm"
+      ]
+    },
+    {
+      "ticker": "SIVB.US",
+      "exit_date": "2023-04-03",
+      "effective_date": "2023-03-17",
+      "known_at": "2023-03-17T13:46:56-04:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/719739/000119312523073665/d485308d8k.htm",
+      "event_id": "SIVB-2023-03-17-COMMON-WRITE-DOWN-SCENARIO",
+      "cash_per_share": 0.0,
+      "successor_ticker": null,
+      "exchange_ratio": null,
+      "basis": "equity_write_down_scenario",
+      "notes": "Stress assumption: give the common stock zero value at the April 3 rebalance after the March 17 Chapter 11 filing. The OCC notice links SIVB to SIVBQ OTC from March 28 with CUSIP 78486Q101. The sealed snapshot contains no SIVBQ April 3 quote. No observed sale or proceeds are assumed. Cancellation without common-equity distribution on November 7, 2024 is retrospective corroboration of eventual recovery only and does not establish a March or April 2023 price.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/719739/000119312523073665/0001193125-23-073665-index.htm",
+        "https://infomemo.theocc.com/infomemos?number=52179",
+        "https://www.sec.gov/Archives/edgar/data/719739/000119312524254186/d904756d8k.htm"
+      ]
+    },
+    {
+      "ticker": "PXD.US",
+      "exit_date": "2024-06-03",
+      "effective_date": "2024-05-03",
+      "known_at": "2024-05-03T08:56:04-04:00",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1038357/000119312524130052/d803313d8k.htm",
+      "event_id": "PXD-2024-05-03-XOM",
+      "cash_per_share": 2.20723,
+      "successor_ticker": "XOM.US",
+      "exchange_ratio": 2.3234,
+      "basis": "documented_exchange",
+      "notes": "2.3234 ExxonMobil common shares per Pioneer common share. Use the unadjusted June 3 XOM opening. The USD 2.20723 cash component recognizes the earned USD 0.95 XOM dividend per successor share multiplied by 2.3234. ExxonMobil declared a May 15 record date with payment due June 10. The June 3 NAV values this short-term receivable at face value (present value factor 1), seven days before payment. Trade cash was not yet received on June 3.",
+      "additional_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1038357/000119312524130052/0001193125-24-130052-index.htm",
+        "https://investor.exxonmobil.com/company-information/press-releases/detail/1162/exxonmobil-announces-first-quarter-2024-results"
+      ]
+    }
+  ]
+}

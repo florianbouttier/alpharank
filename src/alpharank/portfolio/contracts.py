@@ -5,6 +5,8 @@ from typing import Iterable
 import numpy as np
 import polars as pl
 
+from alpharank.portfolio.allocation import CASH_WEIGHT_KEY
+
 REBALANCE_OPEN_POLICY_ID = "rebalance_open_to_rebalance_open_v1"
 
 
@@ -84,6 +86,45 @@ def validate_holdings(frame: pl.DataFrame, *, weight_tolerance: float = 1e-9) ->
     )
     if invalid_timing.height:
         raise ValueError("Every holding_month must equal decision_month + one month.")
+    _validate_cash_positions(frame)
+
+
+def _validate_cash_positions(frame: pl.DataFrame) -> None:
+    cash = frame.filter(pl.col("ticker") == CASH_WEIGHT_KEY)
+    if cash.is_empty():
+        return
+    if cash.filter(
+        (pl.col("realized_return") != 0.0).fill_null(True)
+        | ~pl.col("benchmark_return").is_finite().fill_null(False)
+    ).height:
+        raise ValueError("Cash positions require a zero return and an observed benchmark return.")
+    execution_fields = [
+        column
+        for column in (
+            "execution_at",
+            "execution_price_adjusted",
+            "execution_price_unadjusted",
+            "first_return_observation_at",
+        )
+        if column in cash
+    ]
+    if (
+        execution_fields
+        and cash.filter(pl.any_horizontal(pl.col(*execution_fields).is_not_null())).height
+    ):
+        raise ValueError("Cash positions cannot carry an execution price or observation timestamp.")
+    if (
+        "ending_ticker" in cash
+        and cash.filter(
+            pl.col("ending_ticker").fill_null(CASH_WEIGHT_KEY) != CASH_WEIGHT_KEY
+        ).height
+    ):
+        raise ValueError("Cash positions must end the period in cash.")
+    if (
+        "ending_cash_fraction" in cash
+        and cash.filter(pl.col("ending_cash_fraction").fill_null(0.0) != 0.0).height
+    ):
+        raise ValueError("Cash positions cannot declare a separate settlement cash fraction.")
 
 
 def validate_causal_timing(frame: pl.DataFrame) -> None:
@@ -91,23 +132,19 @@ def validate_causal_timing(frame: pl.DataFrame) -> None:
 
     missing = _missing(CAUSAL_TIMING_REQUIRED_COLUMNS, frame.columns)
     if missing:
-        raise ValueError(
-            "Missing causal timing columns: " + ", ".join(missing)
-        )
+        raise ValueError("Missing causal timing columns: " + ", ".join(missing))
     if frame.is_empty():
         return
-    timing = frame.with_columns(
-        [
-            pl.col(column)
-            .cast(pl.Datetime(time_zone="UTC"), strict=False)
-            .alias(column)
-            for column in CAUSAL_TIMING_REQUIRED_COLUMNS
-        ]
+    timing = _validate_cash_timing(
+        frame.with_columns(
+            [
+                pl.col(column).cast(pl.Datetime(time_zone="UTC"), strict=False).alias(column)
+                for column in CAUSAL_TIMING_REQUIRED_COLUMNS
+            ]
+        )
     )
     null_timing = timing.filter(
-        pl.any_horizontal(
-            [pl.col(column).is_null() for column in CAUSAL_TIMING_REQUIRED_COLUMNS]
-        )
+        pl.any_horizontal([pl.col(column).is_null() for column in CAUSAL_TIMING_REQUIRED_COLUMNS])
     )
     if not null_timing.is_empty():
         raise ValueError("Causal timing columns cannot contain null values.")
@@ -116,10 +153,7 @@ def validate_causal_timing(frame: pl.DataFrame) -> None:
             (pl.col("feature_max_asof_at") <= pl.col("signal_cutoff_at"))
             & (pl.col("signal_cutoff_at") < pl.col("execution_at"))
             & (pl.col("execution_at") < pl.col("first_return_observation_at"))
-            & (
-                pl.col("first_return_observation_at")
-                <= pl.col("holding_return_end_at")
-            )
+            & (pl.col("first_return_observation_at") <= pl.col("holding_return_end_at"))
         )
     )
     if not invalid_order.is_empty():
@@ -128,8 +162,7 @@ def validate_causal_timing(frame: pl.DataFrame) -> None:
             "first return observation <= holding end."
         )
     wrong_signal_month = timing.filter(
-        pl.col("signal_cutoff_at").dt.date().dt.truncate("1mo")
-        != pl.col("decision_month")
+        pl.col("signal_cutoff_at").dt.date().dt.truncate("1mo") != pl.col("decision_month")
     )
     if not wrong_signal_month.is_empty():
         raise ValueError("Signal cutoff must occur inside decision_month.")
@@ -145,46 +178,74 @@ def validate_causal_timing(frame: pl.DataFrame) -> None:
             "Execution and holding-return end must follow the declared holding calendar."
         )
 
-    if "return_resolution" in timing.columns:
-        terminal = timing.filter(
-            pl.col("return_resolution") == "resolved_terminal_event"
+    _validate_terminal_timing(timing)
+
+
+def _validate_cash_timing(timing: pl.DataFrame) -> pl.DataFrame:
+    if "ticker" not in timing:
+        return timing
+    cash = timing.filter(pl.col("ticker") == CASH_WEIGHT_KEY)
+    if cash.is_empty():
+        return timing
+    if (
+        "execution_policy_id" not in cash
+        or cash.filter(
+            ~(
+                (pl.col("execution_policy_id") == REBALANCE_OPEN_POLICY_ID)
+                & (
+                    pl.col("signal_cutoff_at").dt.date().dt.truncate("1mo")
+                    == pl.col("decision_month")
+                )
+                & (
+                    pl.col("holding_return_end_at").dt.date().dt.truncate("1mo")
+                    == pl.col("holding_month").dt.offset_by("1mo")
+                )
+            ).fill_null(False)
+        ).height
+    ):
+        raise ValueError("Cash positions require the signal and next-rebalance valuation calendar.")
+    positions = timing.filter(pl.col("ticker") != CASH_WEIGHT_KEY)
+    keys = ["strategy", "decision_month", "holding_month"]
+    same_period = positions.join(
+        cash.select(*keys, "signal_cutoff_at", "holding_return_end_at"),
+        on=keys,
+        suffix="_cash",
+        validate="m:1",
+    )
+    if same_period.filter(
+        ~(
+            (pl.col("execution_policy_id") == REBALANCE_OPEN_POLICY_ID)
+            & (pl.col("signal_cutoff_at") == pl.col("signal_cutoff_at_cash"))
+            & (pl.col("holding_return_end_at") == pl.col("holding_return_end_at_cash"))
+        ).fill_null(False)
+    ).height:
+        raise ValueError("Cash and securities must use the same rebalance boundaries.")
+    return positions
+
+
+def _validate_terminal_timing(timing: pl.DataFrame) -> None:
+    if "return_resolution" not in timing.columns:
+        return
+    terminal = timing.filter(pl.col("return_resolution") == "resolved_terminal_event")
+    if terminal.is_empty():
+        return
+    required = ("terminal_event_id", "terminal_effective_date", "terminal_event_known_at")
+    missing = _missing(required, timing.columns)
+    if missing:
+        raise ValueError("Resolved terminal returns lack timing lineage: " + ", ".join(missing))
+    terminal = terminal.with_columns(
+        pl.col("terminal_effective_date").cast(pl.Date, strict=False),
+        pl.col("terminal_event_known_at").cast(pl.Datetime(time_zone="UTC"), strict=False),
+    )
+    invalid = terminal.filter(
+        pl.any_horizontal(pl.col(*required).is_null())
+        | (pl.col("terminal_effective_date") < pl.col("execution_at").dt.date())
+        | (pl.col("terminal_effective_date") > pl.col("holding_return_end_at").dt.date())
+    )
+    if invalid.height:
+        raise ValueError(
+            "Resolved terminal event must be sourced and effective during the holding period."
         )
-        if not terminal.is_empty():
-            terminal_required = (
-                "terminal_event_id",
-                "terminal_effective_date",
-                "terminal_event_known_at",
-            )
-            missing_terminal = _missing(terminal_required, timing.columns)
-            if missing_terminal:
-                raise ValueError(
-                    "Resolved terminal returns lack timing lineage: "
-                    + ", ".join(missing_terminal)
-                )
-            terminal = terminal.with_columns(
-                pl.col("terminal_effective_date").cast(pl.Date, strict=False),
-                pl.col("terminal_event_known_at").cast(
-                    pl.Datetime(time_zone="UTC"), strict=False
-                ),
-            )
-            invalid_terminal = terminal.filter(
-                pl.col("terminal_event_id").is_null()
-                | pl.col("terminal_effective_date").is_null()
-                | pl.col("terminal_event_known_at").is_null()
-                | (
-                    pl.col("terminal_effective_date")
-                    < pl.col("execution_at").dt.date()
-                )
-                | (
-                    pl.col("terminal_effective_date")
-                    > pl.col("holding_return_end_at").dt.date()
-                )
-            )
-            if not invalid_terminal.is_empty():
-                raise ValueError(
-                    "Resolved terminal event must be sourced and effective during "
-                    "the holding period."
-                )
 
 
 def _holding_return_end_month(frame: pl.DataFrame) -> pl.Expr:

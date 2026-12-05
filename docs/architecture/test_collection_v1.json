@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 748,
+  "node_count": 754,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -399,6 +399,7 @@
     "test_performance_followup.py::test_writer_delivers_complete_html_and_updates_only_its_owned_index",
     "test_performance_followup.py::test_writer_never_replaces_an_unrelated_index",
     "test_performance_report.py::test_dashboard_shell_keeps_the_complete_information_contract",
+    "test_performance_report.py::test_frozen_order_research_keeps_exact_net_returns_and_displays_cash",
     "test_performance_report.py::test_html_is_self_contained_and_embeds_a_valid_compressed_payload",
     "test_performance_report.py::test_payload_uses_canonical_window_kpi_and_keeps_every_holding",
     "test_performance_report.py::test_rank_match_adds_the_challenger_only_to_the_historical_report",
@@ -408,8 +409,12 @@
     "test_performance_report.py::test_sector_profile_rejects_common_manifest_from_another_vintage",
     "test_persistent_price_history.py::test_resolve_previous_lineage_from_latest_composed_snapshot",
     "test_persistent_price_history.py::test_resolve_previous_lineage_rejects_failed_price_gate",
+    "test_portfolio_attribution.py::test_all_cash_with_no_previous_assets_pays_no_fees",
     "test_portfolio_attribution.py::test_attribution_reconciles_securities_costs_and_cagr",
     "test_portfolio_attribution.py::test_attribution_uses_effective_weights_when_return_is_missing",
+    "test_portfolio_attribution.py::test_cash_rejects_a_made_up_execution_price_and_nonzero_return",
+    "test_portfolio_attribution.py::test_executed_targets_keep_cash_and_charge_only_actual_turnover",
+    "test_portfolio_attribution.py::test_explicit_cash_cannot_absorb_an_unknown_security_return",
     "test_portfolio_attribution.py::test_provisional_return_cagr_impact_is_reconciled_in_log_space",
     "test_portfolio_benchmark.py::test_asset_and_benchmark_return_conventions_match",
     "test_portfolio_benchmark.py::test_benchmark_convention_separates_price_and_total_returns",
@@ -667,6 +672,7 @@
     "test_sequence_execution.py::test_rejects_price_changes_against_the_frozen_snapshot",
     "test_sequence_execution.py::test_slot_selection_never_needs_return_columns",
     "test_sequence_execution.py::test_strict_execution_uses_peer_exit_open_and_terminal_cash",
+    "test_sequence_execution.py::test_terminal_overlay_is_scoped_and_keeps_unobserved_return_null",
     "test_sequence_panel.py::test_a_missing_session_is_masked_instead_of_joining_two_day_returns",
     "test_sequence_panel.py::test_fold_horizon_and_scaler_reject_future_leaks",
     "test_sequence_panel.py::test_missing_h6_outcomes_do_not_create_artificial_winners",
@@ -751,7 +757,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "0ed8fda3b595aa0ec12f17621cfe0f95cb56a3ddc85508e3509fb3e4236c4770",
+  "node_ids_sha256": "0de40328c7bdabc4bbdb0f8e0b0752169b0ae8607c937161dfb93d9fc5db6d71",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

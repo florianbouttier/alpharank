@@ -5,6 +5,7 @@ import math
 import numpy as np
 import polars as pl
 
+from alpharank.portfolio.allocation import CASH_WEIGHT_KEY
 from alpharank.portfolio.contracts import validate_holdings, validate_monthly_returns
 from alpharank.portfolio.costs import reinvested_capital_fraction
 
@@ -32,7 +33,7 @@ def portfolio_return_attribution(
     *,
     tolerance: float = 1e-12,
 ) -> pl.DataFrame:
-    """Allocate exact monthly net log return to securities and trading costs."""
+    """Allocate exact monthly net log return to securities, cash and trading costs."""
 
     validate_holdings(holdings)
     validate_monthly_returns(monthly_returns)
@@ -66,16 +67,17 @@ def portfolio_return_attribution(
         target_weights = month["target_weight"].to_numpy().astype(float)
         realized = month["realized_return"].to_numpy().astype(float)
         available = np.isfinite(realized)
-        if not np.any(available):
-            raise ValueError(f"No realized return is available for {key}.")
+        tickers = month["ticker"].to_list()
+        has_cash = CASH_WEIGHT_KEY in tickers
+        if not np.any(available) or (has_cash and not np.all(available)):
+            raise ValueError(f"Missing realized returns for {key}.")
         effective_weights = np.zeros_like(target_weights)
-        effective_weights[available] = (
-            target_weights[available] / target_weights[available].sum()
-        )
+        weights = target_weights[available]
+        effective_weights[available] = weights if has_cash else weights / weights.sum()
         factor = _log_allocation_factor(net_return)
         capital = reinvested_capital_fraction(month, transaction_cost)
         simple_sum = 0.0
-        for index, ticker in enumerate(month["ticker"].to_list()):
+        for index, ticker in enumerate(tickers):
             if not available[index]:
                 continue
             simple = float(capital * effective_weights[index] * realized[index])
@@ -86,7 +88,7 @@ def portfolio_return_attribution(
                     "decision_month": decision_month,
                     "holding_month": holding_month,
                     "component": str(ticker),
-                    "component_type": "security",
+                    "component_type": "cash" if ticker == CASH_WEIGHT_KEY else "security",
                     "target_weight": float(target_weights[index]),
                     "effective_weight": float(effective_weights[index]),
                     "realized_return": float(realized[index]),

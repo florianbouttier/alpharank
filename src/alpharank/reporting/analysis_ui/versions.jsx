@@ -7,11 +7,18 @@ import {
   shortName,
 } from "./format.js";
 
+const FROZEN_ORDER_VALUATION =
+  "frozen_orders_cash_and_documented_exit_scenario";
+
 export function versionLabel(version) {
   const label = version?.replay_at_utc
     ? `Replay du ${dateLabel(version.replay_at_utc.slice(0, 10))} · ${version.strategies.length} séries`
     : `Version ${version?.id?.slice(-8) || "non renseignée"}`;
-  return `${label} · ${version?.valuation_policy === "last_observed_mark_v1" ? "Repli quotidien (estimé)" : "Strict"}`;
+  const policyLabel = {
+    last_observed_mark_v1: "Repli quotidien (estimé)",
+    [FROZEN_ORDER_VALUATION]: "Scénario mensuel estimé",
+  }[version?.valuation_policy];
+  return `${label} · ${policyLabel || "Strict"}`;
 }
 
 export function versionHref(context, identity, href) {
@@ -188,11 +195,13 @@ export function VersionFacts({ version }) {
           </dd>
         </div>
         <div>
-          <dt>Valorisation quotidienne</dt>
+          <dt>Valorisation</dt>
           <dd>
             {version.valuation_policy === "last_observed_mark_v1"
               ? "Dernier cours conservé · scénario estimé, pas de nouveau signal"
-              : "Stricte · clôtures absentes conservées comme trous"}
+              : version.valuation_policy === FROZEN_ORDER_VALUATION
+                ? "Scénario mensuel estimé · ordres figés et sorties documentées"
+                : "Quotidienne stricte · clôtures absentes conservées comme trous"}
           </dd>
         </div>
         <div>

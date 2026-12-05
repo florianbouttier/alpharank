@@ -128,14 +128,16 @@ test("daily mark fallback is labelled estimated and exposes dated marks without 
 });
 
 test("estimated and strict valuation versions have visibly different labels", () => {
-  const entries = ["observed_only", "last_observed_mark_v1"].map(
-    (policy, i) => ({
-      id: `bt-${i}`,
-      replay_at_utc: "2026-10-31",
-      strategies: ["A"],
-      valuation_policy: policy,
-    }),
-  );
+  const entries = [
+    "observed_only",
+    "last_observed_mark_v1",
+    "frozen_orders_cash_and_documented_exit_scenario",
+  ].map((policy, i) => ({
+    id: `bt-${i}`,
+    replay_at_utc: "2026-10-31",
+    strategies: ["A"],
+    valuation_policy: policy,
+  }));
   const html = renderedModule.exports.versions({
     payload: {
       analysis: {
@@ -149,6 +151,7 @@ test("estimated and strict valuation versions have visibly different labels", ()
   });
   assert.match(html, /Repli quotidien/);
   assert.match(html, /Strict/);
+  assert.match(html, /Scénario mensuel estimé/);
 });
 
 test("KPI rows keep a visible estimated-valuation label on affected series only", () => {

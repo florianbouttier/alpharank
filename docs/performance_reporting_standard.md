@@ -203,6 +203,13 @@ La série appariée n'entre pas dans l'onglet du panier en vigueur.
 Le [journal de recherche](research/legacy_boosting_rank_match_20261201.md)
 documente les substitutions et les écarts de frais.
 
+`METH-025` utilise le même rapport mensuel et son API locale sur une mart
+de scénario séparée. Les filtres, KPI, compositions et combinaisons lisent
+les rendements nets du moteur commun. La vue des sources indique les ordres
+figés, les exceptions de cash et les hypothèses de sortie. La vue des
+versions nomme la valorisation estimée, et le lot ne rejoint pas le catalogue
+publié. [Recette METH-025](research/sequence_research_20261203.md#rejeu-cash-et-sorties-terminales-meth-025).
+
 ## KPI et filtres temporels
 
 Les bornes sont personnalisables au jour près **dans la couverture annoncée

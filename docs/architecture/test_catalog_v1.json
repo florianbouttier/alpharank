@@ -686,13 +686,13 @@
     {
       "domain": "data",
       "duration_class": "fast",
-      "duration_seconds": 0.053,
+      "duration_seconds": 0.163,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/replay/test_sequence_execution.py",
       "suite": "replay",
-      "test_case_count": 6
+      "test_case_count": 7
     },
     {
       "domain": "data",
@@ -1236,13 +1236,13 @@
     {
       "domain": "portfolio",
       "duration_class": "fast",
-      "duration_seconds": 0.01,
+      "duration_seconds": 0.028,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/portfolio/test_portfolio_attribution.py",
       "suite": "unit",
-      "test_case_count": 3
+      "test_case_count": 7
     },
     {
       "domain": "portfolio",
@@ -1599,13 +1599,13 @@
     {
       "domain": "reporting",
       "duration_class": "medium",
-      "duration_seconds": 0.83,
+      "duration_seconds": 1.169,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/reporting/test_performance_report.py",
       "suite": "unit",
-      "test_case_count": 8
+      "test_case_count": 9
     },
     {
       "domain": "reporting",
@@ -1730,9 +1730,9 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q tests/replay/test_sequence_panel.py tests/replay/test_sequence_execution.py",
+    "command": ".venv/bin/python -m pytest -q tests/replay/test_sequence_execution.py tests/unit/portfolio/test_portfolio_attribution.py tests/unit/reporting/test_performance_report.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
-    "measured_at": "2026-12-03"
+    "measured_at": "2026-12-05"
   },
   "policy_id": "pytest_suite_classification_v1",
   "schema_version": 1,
@@ -1747,7 +1747,7 @@
       "replay_governance": 21,
       "reporting": 11
     },
-    "duration_seconds": 264.563,
+    "duration_seconds": 265.03,
     "failure_count": 0,
     "file_count": 157,
     "outcome_counts": {
@@ -1760,6 +1760,6 @@
       "replay": 17,
       "unit": 90
     },
-    "test_case_count": 748
+    "test_case_count": 754
   }
 }

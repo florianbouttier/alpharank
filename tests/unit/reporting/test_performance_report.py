@@ -244,6 +244,125 @@ def test_rank_match_rejects_wrong_evidence(tmp_path: Path, role: str) -> None:
         )
 
 
+def test_frozen_order_research_keeps_exact_net_returns_and_displays_cash(tmp_path: Path) -> None:
+    from alpharank.reporting.frozen_order_research import write_frozen_order_research_report
+
+    monthly, holdings, evidence, snapshot = _frozen_order_report_inputs(tmp_path)
+    arguments = dict(
+        monthly=monthly,
+        holdings=holdings,
+        evidence=evidence,
+        snapshot_manifest=snapshot,
+        output_dir=tmp_path / "rendered",
+    )
+    paths = write_frozen_order_research_report(**arguments)
+    dataset = load_analysis_report(paths["report"].parent)
+    payload = dataset.payload
+    assert len(payload["strategy_order"]) == 6
+    assert len(payload["portfolio_composer"]["combination_masks"]) == 31
+    assert not payload["status"]["publication_eligible"]
+    assert payload["analysis"]["initial_view"]["frequency"] == "monthly"
+    assert len(payload["analysis"]["initial_view"]["series"]) == 6
+    assert payload["analysis"]["versions"]["entries"][0]["valuation_policy"] == (
+        "frozen_orders_cash_and_documented_exit_scenario"
+    )
+    for row in payload["monthly"]:
+        if row["strategy"] == "CNN 1D":
+            expected = monthly.filter(
+                (pl.col("strategy") == "cnn")
+                & (pl.col("holding_month").cast(pl.String) == row["holding_month"])
+            ).row(0, named=True)
+            assert row["net_return"] == expected["net_return"]
+            assert row["n_positions"] == 1
+    [cash] = [row for row in payload["holdings"] if row["ticker"] == "Liquidités USD"]
+    assert cash["target_weight"] == pytest.approx(0.2)
+    assert cash["realized_return"] == 0.0
+    assert payload["data_quality"]["sector_coverage_by_strategy"]["CNN 1D"] == 1.0
+    assert not (tmp_path / "index.json").exists()
+    with pytest.raises(ValueError, match="overwrite"):
+        write_frozen_order_research_report(**arguments)
+    with pytest.raises(ValueError, match="frames differ"):
+        write_frozen_order_research_report(
+            **(
+                arguments
+                | {
+                    "monthly": monthly.with_columns(
+                        pl.when(pl.col("strategy") == "cnn")
+                        .then(pl.col("net_return") + 0.001)
+                        .otherwise(pl.col("net_return"))
+                        .alias("net_return")
+                    )
+                }
+            )
+        )
+
+
+def _frozen_order_report_inputs(
+    tmp_path: Path,
+) -> tuple[pl.DataFrame, pl.DataFrame, Path, Path]:
+    from alpharank.portfolio.comparison import reference_monthly_series
+    from alpharank.portfolio.simulation import simulate_weighted_portfolio
+
+    strategies = ["Legacy", "Boosting H6 archive", "ridge", "cnn", "lstm"]
+    holdings = pl.DataFrame(
+        [
+            {
+                "strategy": strategy,
+                "ticker": "ABC.US",
+                "sector": "Industrials",
+                "decision_month": date(2026, month - 1, 1),
+                "holding_month": date(2026, month, 1),
+                "target_weight": 0.8 if strategy == "cnn" and month == 2 else 1.0,
+                "realized_return": 0.05 + index / 100 if month == 2 else -0.02,
+                "benchmark_return": 0.025 if month == 2 else -0.017,
+            }
+            for index, strategy in enumerate(strategies)
+            for month in (2, 3)
+        ]
+    )
+    cash = holdings.filter(
+        (pl.col("strategy") == "cnn") & (pl.col("holding_month").dt.month() == 2)
+    )
+    cash = cash.with_columns(
+        pl.lit("__CASH__").alias("ticker"),
+        pl.lit(None, dtype=pl.String).alias("sector"),
+        pl.lit(0.2).alias("target_weight"),
+        pl.lit(0.0).alias("realized_return"),
+    )
+    holdings = pl.concat([holdings, cash])
+    monthly = simulate_weighted_portfolio(holdings, causal_timing_policy="legacy_month_only")
+    spy = reference_monthly_series(monthly, strategy="SPY", return_column="benchmark_return")
+    monthly = pl.concat([monthly, spy], how="diagonal_relaxed")
+    prices = tmp_path / "SP500Price.parquet"
+    pl.DataFrame(
+        {"ticker": ["SPY.US"] * 3, "date": ["2026-01-30", "2026-02-27", "2026-03-31"]}
+    ).write_parquet(prices)
+    snapshot = tmp_path / "snapshot_manifest.json"
+    _write_json(
+        snapshot,
+        {"composition_id": "snapshot", "output_sha256": {prices.name: sha256_path(prices)}},
+    )
+    evidence = tmp_path / "manifest.json"
+    artifacts = {
+        "portfolio_common_monthly.parquet": monthly,
+        "portfolio_common_holdings.parquet": holdings,
+        "unfilled_cash_orders.parquet": cash,
+        "terminal_settlement_ledger.parquet": holdings.head(0),
+    }
+    for name, frame in artifacts.items():
+        frame.write_parquet(tmp_path / name)
+    _write_json(
+        evidence,
+        {
+            "composition_id": "snapshot",
+            "status": "complete_research_scenario",
+            "inputs": {"snapshot_manifest": sha256_path(snapshot)},
+            "files": {name: sha256_path(tmp_path / name) for name in artifacts},
+        },
+    )
+    return monthly, holdings, evidence, snapshot
+
+
 def _rank_match_report_inputs(root: Path) -> PerformanceReportInputs:
     inputs = _sector_report_inputs(root)
     destination = root / "rank_match"

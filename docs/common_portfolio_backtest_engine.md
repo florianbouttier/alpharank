@@ -224,6 +224,23 @@ effectifs à une borne dont l'heure reste inconnue bloquent le calcul.
 Le mode précédent conserve sa fenêtre jusqu'à clôture et sa convention de
 frais. Ce candidat de recherche ne change pas le portefeuille de production.
 
+#### Cash des ordres non exécutés en recherche (`METH-025`)
+
+Le scénario `unfilled_new_positions_cash_v1` conserve les intentions et
+laisse en cash la part des nouvelles positions dont l'achat ne peut être
+simulé à l'ouverture. La ligne `__CASH__` est valorisée à 0 % sur les mêmes
+bornes SPY. Elle porte son poids et aucune heure ou cotation de transaction.
+Le moteur calcule le turnover et les frais sur les positions et le cash
+effectifs. Un achat refusé ne génère pas de frais d'achat, les autres poids
+sont conservés et les mesures de concentration excluent le cash.
+
+Une position déjà détenue ne peut entrer dans cette règle de cash. Un cas
+terminal utilise uniquement la preuve ou l'hypothèse versionnée de la mart
+de recherche. L'overlay doit couvrir les clés de sortie indisponibles
+exactement et ne modifie aucun cours. La série de ce scénario porte un
+statut estimé et le moteur strict conserve son verdict.
+[Preuve METH-025](research/sequence_research_20261203.md#rejeu-cash-et-sorties-terminales-meth-025).
+
 #### Contreparties en actions et en cash (`METH-019`)
 
 L'option `--reviewed-successor-openings` s'ajoute à la convention

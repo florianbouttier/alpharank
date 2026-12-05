@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import platform
+from calendar import monthrange
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from typing import Any
 import polars as pl
 
 from alpharank.governance_contracts.common import sha256_path
+from alpharank.portfolio.daily import build_monthly_reference_ledger
 from alpharank.portfolio.daily.contracts import DailyLedgerResult, DailyValuationPolicy
 from alpharank.reporting._performance_report_html import render_performance_report_html
 from alpharank.reporting.strategy_analysis.dataset import (
@@ -61,6 +63,88 @@ def write_daily_analysis_report(
         "analysis_manifest": manifest,
         "index": index,
     }
+
+
+def write_monthly_reference_report(
+    payload: dict[str, Any],
+    *,
+    output_dir: Path,
+    generated_at_utc: datetime,
+    snapshot_manifest: Path,
+    benchmark_strategy: str,
+    selected_strategies: list[str],
+    label: str,
+    warning: str,
+    valuation_policy: str | None = None,
+) -> dict[str, Path]:
+    """Write the complete analysis of sealed monthly returns outside the report index."""
+    report = output_dir / "backtest_performance_report.html"
+    if report.exists() or (output_dir / "analysis_manifest.json").exists():
+        raise ValueError(f"Refusing to overwrite an archived analysis report: {output_dir}")
+    if generated_at_utc.tzinfo is None:
+        raise ValueError("Report generation time must include a timezone.")
+    manifest = json.loads(snapshot_manifest.read_text(encoding="utf-8"))
+    prices = snapshot_manifest.parent / "SP500Price.parquet"
+    price_hash = sha256_path(prices)
+    if manifest.get("output_sha256", {}).get(prices.name) != price_hash:
+        raise ValueError("Monthly reference SPY source hash mismatch.")
+    benchmark_sessions = (
+        pl.read_parquet(prices, columns=["ticker", "date"])
+        .filter(pl.col("ticker") == "SPY.US")
+        .select(
+            pl.col("date").cast(pl.String).str.to_date("%Y-%m-%d").alias("valuation_date"),
+            pl.lit(benchmark_strategy).alias("strategy"),
+        )
+    )
+    monthly = pl.DataFrame(payload["monthly"], infer_schema_length=None).with_columns(
+        pl.col("holding_month").str.to_date()
+    )
+    ledger = build_monthly_reference_ledger(monthly, benchmark_sessions, benchmark_strategy=benchmark_strategy)
+    end = date.fromisoformat(payload["calendar"]["end"])
+    source = {
+        "label": label,
+        "min_date": payload["calendar"]["start"],
+        "max_date": end.replace(day=monthrange(end.year, end.month)[1]).isoformat(),
+        "last_close": str(ledger["valuation_date"].max()),
+        "SP500Price.parquet_sha256": price_hash,
+        "warning": warning,
+    }
+    if valuation_policy is not None:
+        source["valuation_policy"] = valuation_policy
+    dataset = AnalysisDataset(
+        payload, {"monthly_reference": ledger}, {"monthly_reference": source}, benchmark_strategy
+    )
+    initial = query_analysis(
+        dataset,
+        AnalysisQuery(
+            date.fromisoformat(source["min_date"]),
+            date.fromisoformat(source["max_date"]),
+            source="monthly_reference",
+        ),
+    )
+    version = backtest_version(dataset)
+    payload["analysis"] = {
+        "schema_version": 1,
+        "endpoint": "/api/analysis",
+        "default_source": "monthly_reference",
+        "default_start": source["min_date"],
+        "default_end": source["max_date"],
+        "selected_strategies": selected_strategies,
+        "sources": dataset.sources,
+        "versions": {
+            "current_version_id": version["id"],
+            "default_version_id": version["id"],
+            "entries": [version],
+        },
+        "initial_view": initial,
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    ledgers = _write_ledgers(dataset, output_dir)
+    report.write_text(render_performance_report_html(payload), encoding="utf-8")
+    analysis_manifest, report_manifest = _write_manifests(
+        dataset, report, ledgers, generated_at_utc, source_report=None
+    )
+    return {"report": report, "manifest": report_manifest, "analysis_manifest": analysis_manifest}
 
 
 def _daily_payload(

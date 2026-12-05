@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import json
-from calendar import monthrange
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -12,12 +11,7 @@ import polars as pl
 
 from alpharank.governance_contracts.common import sha256_path
 from alpharank.portfolio.contracts import validate_holdings, validate_monthly_returns
-from alpharank.portfolio.daily import build_monthly_reference_ledger
-from alpharank.reporting._performance_report_html import render_performance_report_html
-from alpharank.reporting.strategy_analysis.dataset import AnalysisDataset
-from alpharank.reporting.strategy_analysis.report import _write_ledgers, _write_manifests
-from alpharank.reporting.strategy_analysis.service import AnalysisQuery, query_analysis
-from alpharank.reporting.strategy_analysis.versions import backtest_version
+from alpharank.reporting.strategy_analysis.report import write_monthly_reference_report
 
 RANK_MATCH_SOURCE_STRATEGY = "Boosting | Legacy sector weights"
 RANK_MATCH_LABEL = "Boosting · Poids Legacy par secteur"
@@ -127,81 +121,15 @@ def write_rank_match_report(
     benchmark_strategy: str,
 ) -> dict[str, Path]:
     """Keep the shared analysis UI active with one sealed monthly source."""
-    report = output_dir / "backtest_performance_report.html"
-    if report.exists() or (output_dir / "analysis_manifest.json").exists():
-        raise ValueError(f"Refusing to overwrite an archived analysis report: {output_dir}")
-    dataset = _monthly_dataset(payload, snapshot_manifest, benchmark_strategy)
-    source = dataset.sources["monthly_reference"]
-    initial = query_analysis(
-        dataset,
-        AnalysisQuery(
-            date.fromisoformat(source["min_date"]),
-            date.fromisoformat(source["max_date"]),
-            source="monthly_reference",
-        ),
-    )
-    version = backtest_version(dataset)
-    payload["analysis"] = {
-        "schema_version": 1,
-        "endpoint": "/api/analysis",
-        "default_source": "monthly_reference",
-        "default_start": source["min_date"],
-        "default_end": source["max_date"],
-        "selected_strategies": ["Legacy · Frequency", RANK_MATCH_LABEL],
-        "sources": dataset.sources,
-        "versions": {
-            "current_version_id": version["id"],
-            "default_version_id": version["id"],
-            "entries": [version],
-        },
-        "initial_view": initial,
-    }
-    output_dir.mkdir(parents=True, exist_ok=True)
-    ledgers = _write_ledgers(dataset, output_dir)
-    report.write_text(render_performance_report_html(payload), encoding="utf-8")
-    analysis_manifest, manifest = _write_manifests(
-        dataset, report, ledgers, generated_at_utc, source_report=None
-    )
-    return {"report": report, "manifest": manifest, "analysis_manifest": analysis_manifest}
-
-
-def _monthly_dataset(
-    payload: dict[str, Any],
-    snapshot_manifest: Path,
-    benchmark_strategy: str,
-) -> AnalysisDataset:
-    manifest = json.loads(snapshot_manifest.read_text(encoding="utf-8"))
-    prices = snapshot_manifest.parent / "SP500Price.parquet"
-    _require_hash(prices, manifest.get("output_sha256"), prices.name)
-    benchmark_sessions = (
-        pl.read_parquet(prices, columns=["ticker", "date"])
-        .filter(pl.col("ticker") == "SPY.US")
-        .select(
-            pl.col("date").cast(pl.String).str.to_date("%Y-%m-%d").alias("valuation_date"),
-            pl.lit(benchmark_strategy).alias("strategy"),
-        )
-    )
-    monthly = pl.DataFrame(payload["monthly"], infer_schema_length=None).with_columns(
-        pl.col("holding_month").str.to_date()
-    )
-    ledger = build_monthly_reference_ledger(
-        monthly, benchmark_sessions, benchmark_strategy=benchmark_strategy
-    )
-    end = date.fromisoformat(payload["calendar"]["end"])
-    return AnalysisDataset(
+    return write_monthly_reference_report(
         payload,
-        {"monthly_reference": ledger},
-        {
-            "monthly_reference": {
-                "label": "Historique mensuel scellé",
-                "min_date": payload["calendar"]["start"],
-                "max_date": end.replace(day=monthrange(end.year, end.month)[1]).isoformat(),
-                "last_close": str(ledger["valuation_date"].max()),
-                "SP500Price.parquet_sha256": manifest["output_sha256"][prices.name],
-                "warning": "Rendements mensuels archivés après frais, avec les marques terminales "
-                "de l’archive. Le risque est mesuré aux fins de mois. Convention "
-                "mensuelle historique, hors exécution stricte d’ouverture à ouverture.",
-            }
-        },
-        benchmark_strategy,
+        output_dir=output_dir,
+        generated_at_utc=generated_at_utc,
+        snapshot_manifest=snapshot_manifest,
+        benchmark_strategy=benchmark_strategy,
+        selected_strategies=["Legacy · Frequency", RANK_MATCH_LABEL],
+        label="Historique mensuel scellé",
+        warning="Rendements mensuels archivés après frais, avec les marques terminales "
+        "de l’archive. Le risque est mesuré aux fins de mois. Convention "
+        "mensuelle historique, hors exécution stricte d’ouverture à ouverture.",
     )

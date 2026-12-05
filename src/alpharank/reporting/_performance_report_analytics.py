@@ -41,6 +41,7 @@ def build_report_analytics(
     benchmark_strategy: str,
     performance_metric_fields: Sequence[str],
     composer_metric_fields: Sequence[str],
+    frontier_strategy_order: Sequence[str] = REPORT_FRONTIER_STRATEGY_ORDER,
 ) -> tuple[
     dict[str, pl.DataFrame],
     dict[str, list[list[float | None]]],
@@ -73,7 +74,7 @@ def build_report_analytics(
     frontiers = constrained_strategy_frontier_grid(
         series,
         benchmark_strategy=benchmark_strategy,
-        strategy_order=REPORT_FRONTIER_STRATEGY_ORDER,
+        strategy_order=frontier_strategy_order,
         window_keys=tuple(metric_windows),
     )
     return series, metric_windows, composer, frontiers

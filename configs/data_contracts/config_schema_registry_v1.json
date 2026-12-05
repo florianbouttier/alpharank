@@ -2561,6 +2561,107 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "example_files": [
+        "configs/research/sequence_terminal_settlements_v1.json"
+      ],
+      "family_id": "sequence_terminal_settlements",
+      "patterns": [
+        "configs/research/sequence_terminal_settlements_v1.json"
+      ],
+      "schema": {
+        "additional_properties": false,
+        "properties": {
+          "composition_id": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "additional_properties": false,
+              "properties": {
+                "additional_source_urls": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "cash_per_share": {
+                  "type": "number"
+                },
+                "effective_date": {
+                  "type": "string"
+                },
+                "event_id": {
+                  "type": "string"
+                },
+                "exchange_ratio": {
+                  "any_of": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "exit_date": {
+                  "type": "string"
+                },
+                "known_at": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "source_url": {
+                  "type": "string"
+                },
+                "successor_ticker": {
+                  "any_of": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "ticker": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "basis",
+                "cash_per_share",
+                "effective_date",
+                "event_id",
+                "exchange_ratio",
+                "exit_date",
+                "known_at",
+                "notes",
+                "source_url",
+                "successor_ticker",
+                "ticker"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "composition_id",
+          "events",
+          "schema_version"
+        ],
+        "type": "object"
+      }
     }
   ],
   "registry_id": "alpharank_json_config_schemas_v1",

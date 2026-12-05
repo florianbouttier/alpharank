@@ -119,7 +119,7 @@ def backtest_version(
         "recent_last_close": dataset.sources.get("recent", {}).get("last_close"),
         "source_report_sha256": sha256_path(source_report) if source_report is not None else None,
         "publication_eligible": False,
-        "valuation_policy": daily_valuation_policy(payload),
+        "valuation_policy": history.get("valuation_policy") or daily_valuation_policy(payload),
     }
 
 

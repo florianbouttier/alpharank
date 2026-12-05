@@ -9,8 +9,14 @@ import pytest
 
 from alpharank.governance_contracts.common import sha256_path
 from alpharank.replay.experiments.rank_match import match_legacy_rank_intents
+from alpharank.replay.experiments.sequence_research.cash_replay import value_cash_scenario
 from alpharank.replay.experiments.sequence_research.execution import (
     evaluate_rank_sequence_experiment,
+    freeze_sequence_intents,
+    simulate_sequence_holdings,
+)
+from alpharank.replay.experiments.sequence_research.terminal_settlements import (
+    resolve_terminal_exits,
 )
 
 COMPOSITION_ID = "test-sealed-composition"
@@ -161,6 +167,76 @@ def test_missing_open_on_any_arm_keeps_both_journals_and_blocks_all_economics(
     assert receipt["files"]["rebalance_valuation_journal.parquet"] == sha256_path(
         output / "rebalance_valuation_journal.parquet"
     )
+    empty_settlements = pl.DataFrame(
+        schema={"ticker": pl.String, "exit_date": pl.Date, "scenario_basis": pl.String}
+    )
+    holdings, refused = value_cash_scenario(
+        freeze_sequence_intents(intents, MONTHS), opens, exits, empty_settlements
+    )
+    cash = holdings.filter(pl.col("ticker") == "__CASH__").row(0, named=True)
+    assert cash["execution_at"] is None
+    assert cash["target_weight"] == 1.0
+    assert refused.select("ticker", "executed_weight", "observed_return").row(0) == (
+        "AAA.US",
+        0.0,
+        None,
+    )
+    assert holdings.filter(pl.col("ticker") == "AAA.US").is_empty()
+    monthly, _ = simulate_sequence_holdings(holdings)
+    row = monthly.filter(
+        (pl.col("strategy") == "Legacy") & (pl.col("holding_month") == MONTHS[-1])
+    ).row(0, named=True)
+    assert row["net_return"] == row["transaction_cost"] == 0.0
+
+
+def test_terminal_overlay_is_scoped_and_keeps_unobserved_return_null(
+    intents: pl.DataFrame, snapshot: Path, tmp_path: Path
+) -> None:
+    price_path = snapshot / "US_Finalprice.parquet"
+    prices = pl.read_parquet(price_path).filter(
+        ~((pl.col("ticker") == "BBB.US") & (pl.col("date") == date(2022, 12, 1)))
+    )
+    prices.write_parquet(price_path)
+    _seal_prices(snapshot)
+    strict = evaluate_rank_sequence_experiment(
+        intents, snapshot, tmp_path / "strict", composition_id=COMPOSITION_ID, holding_months=MONTHS
+    )
+    event = {
+        "ticker": "BBB.US",
+        "exit_date": "2022-12-01",
+        "effective_date": "2022-11-15",
+        "known_at": "2022-11-15T17:00:00+00:00",
+        "source_url": "https://example.com/filing",
+        "event_id": "BBB-CASH-FLOOR",
+        "cash_per_share": 6.0,
+        "successor_ticker": None,
+        "exchange_ratio": None,
+        "basis": "cash_floor_unpriced_cvr",
+        "notes": "Fixture cash floor.",
+    }
+    config = tmp_path / "research_overlay.json"
+    payload = {"schema_version": 1, "composition_id": COMPOSITION_ID, "events": [event]}
+    config.write_text(json.dumps(payload), encoding="utf-8")
+    resolved, settlement = resolve_terminal_exits(
+        strict.valuation_journal, prices, config, composition_id=COMPOSITION_ID
+    )
+    holdings, refused = value_cash_scenario(
+        freeze_sequence_intents(intents, MONTHS), strict.opening_journal, resolved, settlement
+    )
+    assert refused.is_empty()
+    row = holdings.filter(
+        (pl.col("ticker") == "BBB.US") & (pl.col("holding_month") == MONTHS[-1])
+    ).row(0, named=True)
+    assert row["observed_return"] is None
+    assert row["realized_return"] == -0.5
+    assert row["scenario_basis"] == "cash_floor_unpriced_cvr"
+    assert strict.status == "blocked_valuation"
+    event["known_at"] = "2022-12-01T22:00:00+00:00"
+    config.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="known before exit"):
+        resolve_terminal_exits(
+            strict.valuation_journal, prices, config, composition_id=COMPOSITION_ID
+        )
 
 
 def test_missing_exit_even_on_last_fixed_month_blocks_all_economics(

@@ -64,7 +64,7 @@ def evaluate_rank_sequence_experiment(
     holding_months: Sequence[date],
 ) -> SequenceExecutionResult:
     """Replay the exact predeclared months for all arms, or record every refusal."""
-    frozen = _freeze_intents(intents, holding_months)
+    frozen = freeze_sequence_intents(intents, holding_months)
     prices, spy = _load_snapshot_prices(snapshot_dir, composition_id)
     destination = reserve_run_directory(output_dir)
     registry = load_terminal_event_registry()
@@ -116,7 +116,8 @@ def evaluate_rank_sequence_experiment(
     return result
 
 
-def _freeze_intents(intents: pl.DataFrame, holding_months: Sequence[date]) -> pl.DataFrame:
+def freeze_sequence_intents(intents: pl.DataFrame, holding_months: Sequence[date]) -> pl.DataFrame:
+    """Validate the comparison calendar and keep only intention data."""
     columns = {*INTENT_COLUMNS, "sector"}
     missing = sorted(columns - set(intents.columns))
     if missing:
@@ -258,13 +259,29 @@ def _record_execution(
 def _value_exact_calendar(
     frozen: pl.DataFrame, result: SequenceExecutionResult
 ) -> SequenceExecutionResult:
+    holdings = value_executed_intents(frozen, result.opening_journal, result.valuation_journal)
+    monthly, attribution = simulate_sequence_holdings(holdings)
+    return SequenceExecutionResult(
+        result.status,
+        result.opening_journal,
+        result.valuation_journal,
+        holdings,
+        monthly,
+        attribution,
+    )
+
+
+def value_executed_intents(
+    frozen: pl.DataFrame, openings: pl.DataFrame, exits: pl.DataFrame
+) -> pl.DataFrame:
+    """Value only invested intentions and reconcile them to the audited fills."""
     supplied_timing = set(_TIMING).issubset(frozen.columns)
     inputs = frozen.drop(*_TIMING) if supplied_timing else frozen
-    holdings = value_rebalance_holdings(inputs, result.valuation_journal)
+    holdings = value_rebalance_holdings(inputs, exits)
     if supplied_timing:
         holdings = (
             holdings.join(
-                result.valuation_journal.select(*_INTENT_KEYS, "feature_max_asof_at_supplied"),
+                exits.select(*_INTENT_KEYS, "feature_max_asof_at_supplied"),
                 on=_INTENT_KEYS,
                 validate="1:1",
             )
@@ -275,18 +292,18 @@ def _value_exact_calendar(
             )
             .drop("feature_max_asof_at_supplied")
         )
-    validate_opening_execution(result.opening_journal, holdings)
+    validate_opening_execution(openings, holdings)
+    return holdings.sort(_INTENT_KEYS)
+
+
+def simulate_sequence_holdings(holdings: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Apply the common cost, benchmark and position attribution contracts."""
     monthly = simulate_weighted_portfolio(holdings, transaction_cost_model=standard_v2_cost_model())
     attribution = portfolio_return_attribution(holdings, monthly)
     spy = reference_monthly_series(monthly, strategy="SPY", return_column="benchmark_return")
-    return SequenceExecutionResult(
-        result.status,
-        result.opening_journal,
-        result.valuation_journal,
-        holdings.sort(_INTENT_KEYS),
-        pl.concat([monthly, spy], how="diagonal_relaxed").sort("strategy", "holding_month"),
-        attribution,
-    )
+    return pl.concat([monthly, spy], how="diagonal_relaxed").sort(
+        "strategy", "holding_month"
+    ), attribution
 
 
 def _attach_signal_clock(exits: pl.DataFrame, frozen: pl.DataFrame) -> pl.DataFrame:

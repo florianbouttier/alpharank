@@ -90,6 +90,10 @@ CONFIG_FAMILY_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "locked_legacy_ema_challenger",
         ("configs/research/locked_legacy_ema_challenger_v1.json",),
     ),
+    (
+        "sequence_terminal_settlements",
+        ("configs/research/sequence_terminal_settlements_v1.json",),
+    ),
 )
 CONFIG_SEARCH_ROOTS = (
     "configs/data_contracts",

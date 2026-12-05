@@ -19,6 +19,7 @@ from alpharank.portfolio.comparison import (
 )
 from alpharank.replay.sector_backtest import SECTOR_NATIVE, SECTOR_TREND
 from alpharank.reporting._performance_report_analytics import (
+    REPORT_FRONTIER_STRATEGY_ORDER,
     build_report_analytics,
     strategy_frontier_payload,
 )
@@ -218,7 +219,7 @@ def build_performance_report_payload(
     ) = _load_report_inputs(source_paths)
 
     sector = None
-    specs = STRATEGY_SPECS
+    specs: tuple[StrategySpec, ...] = STRATEGY_SPECS
     if inputs.sector is not None:
         sector = load_sector_report_data(
             inputs.sector,
@@ -282,7 +283,11 @@ def build_performance_report_payload(
 
 
 def _report_analysis(
-    monthly: pl.DataFrame, holdings: pl.DataFrame, *, specs: tuple[StrategySpec, ...]
+    monthly: pl.DataFrame,
+    holdings: pl.DataFrame,
+    *,
+    specs: tuple[StrategySpec, ...],
+    frontier_strategy_order: tuple[str, ...] = REPORT_FRONTIER_STRATEGY_ORDER,
 ) -> dict[str, Any]:
     sector_coverage = _sector_coverage(holdings)
     if any(spec.source_strategy == SECTOR_NATIVE for spec in specs):
@@ -295,6 +300,7 @@ def _report_analysis(
         benchmark_strategy=BENCHMARK_STRATEGY,
         performance_metric_fields=PERFORMANCE_METRIC_FIELDS,
         composer_metric_fields=COMPOSER_METRIC_FIELDS,
+        frontier_strategy_order=frontier_strategy_order,
     )
     start_month, end_month = _report_bounds(monthly)
     start_year_metrics = performance_by_start_year(

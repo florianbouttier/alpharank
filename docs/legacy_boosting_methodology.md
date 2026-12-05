@@ -225,6 +225,13 @@ l'univers commun continue d'utiliser le volume à la décision. Le
 résultats du profil prix et volume, l'ablation prix seul et les motifs de refus
 d'exécution.
 
+`METH-025` rejoue les intentions `METH-024` dans le moteur commun avec une
+poche de liquidités à 0 % pour les nouveaux achats refusés et une mart
+de valorisation terminale documentée. Il mesure le rendement mensuel
+des cinq bras sur les mêmes 182 mois. Les cibles H6 et les scores figés
+restent les entrées du diagnostic de classement.
+[Preuve et rapport METH-025](research/sequence_research_20261203.md#rejeu-cash-et-sorties-terminales-meth-025).
+
 ### Complementary Boosting Sleeve
 
 Enable the `METH-008` research allocation on the common replay builder.

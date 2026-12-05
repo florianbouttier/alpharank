@@ -36,6 +36,10 @@ const COLORS = {
   "Boosting tendance · Top 20": "#95d2c4",
   "Boosting · Top 5 sectoriel": "#c5742b",
   "Boosting tendance · Top 5 sectoriel": "#c25483",
+  "Boosting · H6 archivé": "#1c7182",
+  Ridge: "#7754ad",
+  "CNN 1D": "#a35236",
+  LSTM: "#436e54",
   [BENCHMARK]: "#8a97ab",
   [COMPOSED]: "#d45436",
 };

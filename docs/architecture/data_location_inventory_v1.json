@@ -155,7 +155,8 @@
         "src/alpharank/replay/prediction_universes.py",
         "src/alpharank/replay/refresh_compare.py",
         "src/alpharank/reporting/_performance_report_rank_match.py",
-        "src/alpharank/reporting/strategy_analysis/dataset.py"
+        "src/alpharank/reporting/strategy_analysis/dataset.py",
+        "src/alpharank/reporting/strategy_analysis/report.py"
       ],
       "size_bytes": 377625,
       "target_role": "warehouse/raw/eodhd then mart"
@@ -1093,7 +1094,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 319,
+    "reader_edge_count": 320,
     "static_reference_count": 63
   }
 }

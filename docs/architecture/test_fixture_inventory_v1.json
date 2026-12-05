@@ -29,6 +29,12 @@
       "name": "snapshot",
       "path": "tests/replay/test_sequence_execution.py",
       "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "executed_cash_holdings",
+      "path": "tests/unit/portfolio/test_portfolio_attribution.py",
+      "scope": "function"
     }
   ],
   "inventory_id": "alpharank_test_fixture_inventory_v1",
