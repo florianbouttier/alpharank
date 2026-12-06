@@ -214,6 +214,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 175 | `METH-024` | isoler les signaux prix des modèles de séquence | 16 folds, 89 453 scores par modèle, clés et cibles identiques, 13 ouvertures et 18 sorties manquantes documentées | fait |
 | 176 | `METH-025` | rejouer les ordres prix seul avec le cash résiduel et des sorties documentées | 182 mois par bras, 13 achats en cash et 18 sorties traitées, double rejeu réconcilié et HTML canonique | fait |
 | 177 | `DATA-076` | sceller les données du rejeu de décembre et les cours du 4 décembre | 503 membres, SPY, 265 cotations historiques restaurées, snapshot réparé validé sur neuf fichiers | fait |
+| 178 | `REPLAY-020` | rejouer les stratégies classiques jusqu’à novembre et préparer l’entrée du 7 décembre | 184 mois, 13 séries, 12 paniers, HTML complet et dernier panier rapproché | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -1318,6 +1319,19 @@ doublons exacts et preuve de récupération.
 | `REPLAY-013` | exécuter les Top 5 Boosting sectoriels natif et tendance | fait | sept décisions calculables depuis mars 2026, 176 mois antérieurs bloqués sans backfill statique ; six rendements réalisés, derniers Top 5 et hashes publiés, aucune promotion |
 | `REPLAY-014` | backtester les Top 5 sectoriels sur l'historique SEC causal reconstruit | fait | 182 mois communs d'août 2011 à septembre 2026, cinq secteurs tous les mois, coûts 10 bps et SPY total return ; CAGR 19,29 % natif sectoriel et 20,94 % tendance sectorielle, aucune promotion |
 | `REPLAY-015` | réapprendre les stratégies classiques sur le nouveau candidat et contrôler les vintages | à faire | Legacy et Boosting recalculés avec paramètres/cadence scellés, calendrier complet et dernier panier précédent rapprochés, tous les écarts attribués ou signalés bloquants |
+| `REPLAY-020` | rejouer le comparatif classique et livrer les paniers du 7 décembre | fait | 184 mois, 12 stratégies plus SPY, 130 lignes de panier et contrôle à date identique de 126 positions |
+
+### Détail de `REPLAY-020`
+
+- **Objectif** : produire le rejeu classique réalisé jusqu’à novembre et son
+  panier de décembre valorisé à la dernière clôture disponible.
+- **Périmètre** : Legacy Frequency/Equal, H6 natif et tendance Top 5/10/15/20,
+  deux sectoriels, SPY total return, coûts communs et preuves inter-vintages.
+- **Acceptation et preuves** : [rejeu du 6 décembre](docs/research/data_refresh_replay_20261206.md#replay-020--rejeu-classique-et-panier-du-7-décembre).
+  Le contrôle du panier du 30 septembre relève 14 substitutions sur huit
+  stratégies. L’attribution des écarts et la promotion restent ouvertes.
+- **Impact et rollback** : nouveau rapport candidat et scénario d’entrée
+  tardive. Les archives restent consultables par version.
 
 ### Détail de `REPLAY-015`
 

@@ -74,3 +74,144 @@ séparées pour évaluer la session du 4 décembre et préparer l’entrée de l
 Le snapshot réparé seul fournit l’historique des modèles. Les fichiers RAW
 et la composition désignée par le pointeur de production conservent leurs
 hashes.
+
+## REPLAY-020 — Rejeu classique et panier du 7 décembre
+
+### Premier essai du rejeu
+
+Le premier Legacy a exécuté ses quatre passes Optuna de 17 fenêtres, 30 essais
+par fenêtre, avec seed et nombre de workers habituels. Son paquet passe le
+validateur en mode strict. Boosting H6 a ensuite produit 502 scores du 30
+novembre sur le même snapshot. Les deux allocations Top 5 sectorielles ont
+produit 185 décisions chacune. Ces décisions incluent le panier de décembre,
+dont le rendement reste immature.
+
+Le moteur commun a arrêté la simulation de ce candidat sur six positions TTD
+de septembre, détenues après le signal du 31 août. Le snapshot d’octobre conserve les cotations
+validées de la position. Le rendement du titre sur ce mois est de −11,2974 % à
+partir des clôtures ajustées de 13,72 USD et 12,17 USD du
+31 août et du 30 septembre. La sortie de TTD de l’indice est effective le
+21 septembre avec annonce du 4 septembre, après la décision. Le refus ne
+déclenche ni exclusion rétrospective, ni changement d’allocation, ni retour
+imputé. Le reçu `models_classiques/common_blocked_receipt.json` conserve le
+rejet et les hashes.
+
+Une anti-jointure des clés de cotation a révélé le même défaut sur d’autres
+titres sortis de l’univers. Le rebuild de décembre démarrait de la référence
+EODHD/août et de l’univers courant. La passerelle de maturité des sortants
+ne retélécharge que les retraits récents. Sans reprise de l’historique
+validé d’octobre, certaines clés précédemment reçues sont ainsi devenues
+inaccessibles alors que les anciennes positions en ont besoin. La correction
+opérationnelle s’appuie sur la composition d’octobre scellée et conserve
+la preuve du premier refus.
+
+Le rejeu repart du snapshot réparé `5d388a9c…8678` et du code
+`df68b8d881a0ba622649776b0eca42c512973f3f`. Legacy relance ses quatre passes
+Optuna réelles (17 fenêtres, 30 essais par fenêtre, un worker). Le validateur
+`validate_legacy_replay_package.py --strict-code` accepte le paquet
+`20261206_013931`. Le profil de comparaison H6 recalcule Boosting et produit
+502 scores de novembre, dont le rendement de détention de décembre reste en
+attente. Les deux allocations sectorielles comptent 185 décisions chacune,
+dont 184 mois valorisés et un panier en attente.
+
+Le moteur commun produit 184 mois réalisés d’août 2011 à novembre 2026 après
+réintégration de TTD au rendement ajusté de −11,2974 % dans les six bras
+auparavant bloqués. Les 5 706 lignes de titres et poids Legacy Frequency/Equal
+du rejeu réparé sont identiques au premier essai. Les 502 scores Boosting de la
+décision du 30 novembre sont également identiques après réapprentissage. Les
+douze paniers du lundi conservent exactement leurs 130 cibles provisoires.
+
+La convention classique utilise les clôtures ajustées de référence et 10 pb
+multipliés par le turnover pour les stratégies. Le benchmark est SPY total
+return. Les paniers d’octobre et de novembre ont tous des titres ou poids
+différents, issus des décisions des 30 septembre et 30 octobre. La valeur
+finale base 100 ci-dessous compose les deux rendements mensuels nets.
+
+| Stratégie | Octobre | Novembre | Fin novembre, base 100 |
+| --- | ---: | ---: | ---: |
+| Legacy · Frequency | −12,82 % | −9,59 % | 78,83 |
+| Legacy · Equal | −14,89 % | −10,97 % | 75,77 |
+| Boosting · Top 5 | +6,19 % | +6,21 % | 112,79 |
+| Boosting · Top 10 | +6,12 % | +10,97 % | 117,76 |
+| Boosting · Top 15 | −1,55 % | +3,72 % | 102,11 |
+| Boosting · Top 20 | +0,65 % | −0,58 % | 100,07 |
+| Boosting tendance · Top 5 | −8,44 % | −15,98 % | 76,93 |
+| Boosting tendance · Top 10 | −10,82 % | −13,06 % | 77,54 |
+| Boosting tendance · Top 15 | −12,73 % | −14,18 % | 74,89 |
+| Boosting tendance · Top 20 | −9,40 % | −12,81 % | 78,99 |
+| Boosting · Top 5 sectoriel | +3,33 % | +3,13 % | 106,56 |
+| Boosting tendance · Top 5 sectoriel | +2,40 % | −9,78 % | 92,39 |
+| SPY · Total return | −0,91 % | −3,02 % | 96,10 |
+
+### Rapport et entrée hypothétique du lundi
+
+Livraison locale sous `outputs/performance_reports/classiques_20261206_candidate/`.
+Le rapport canonique couvre les douze stratégies et SPY avec historiques,
+portefeuilles, méthodes, filtres et sept vues versionnées. Il contient la
+version quotidienne stricte, la version quotidienne
+`last_observed_mark_v1` et cinq anciennes vues conservées. La version estimée
+comptabilise 697 valorisations quotidiennes estimées sur d’anciens trous de
+prix. Le registre publie les dates et titres manquants et rapproche les
+valorisations de la référence mensuelle. La vue quotidienne stricte reste
+accessible par le sélecteur. Le suivi du panier figé du 1er au 4 décembre est
+identifié séparément de la performance réalisée.
+
+Les paniers de décembre sont issus du signal du 30 novembre. Le lundi
+7 décembre est le scénario d’entrée tardive. La dernière clôture disponible
+à la date du 6 décembre est celle du 4 décembre, qui sert uniquement de prix
+de référence. Les douze paniers totalisent chacun 100 % et comprennent 130
+lignes, toutes cotées au 4 décembre et admissibles dans l’univers du lundi.
+Le registre ne signale aucun événement terminal dans ces paniers.
+
+| Reçu ou artefact | SHA-256 |
+| --- | --- |
+| `models_classiques/common_blocked_receipt.json` | `4d11ce8f558d320b952eeead10f3a0da0c7aecc87c0bcca89f5f8511fdff99ea` |
+| `models_classiques_repaired/models_receipt.json` | `2d1f954be361a14029bbf0104a417c70e6a0d135702c2c162797af41abe5e198` |
+| `models_classiques_repaired/common/manifest.json` | `a60640063faa0389b961a37d2896b032612507647654193d5b0358e08fe7ce95` |
+| `canonical/backtest_performance_report.html` | `595c7bd8c37f49e4a6adfe12eb1641b9590cec22a930ab18553178c797a1a1ac` |
+| `canonical/analysis_manifest.json` | `49279e7d7aee2b4dd37fed34ab99aea3e592a2666c525b2e68cf4c7c3a6de8fd` |
+| `canonical/versions_catalog.json` | `16151a06cefaed239da40ca00b2a499719eb2050cd877a1ac5e4ddbcf8c82e4b` |
+| `monday/panier_lundi_20261207.md` | `cf3ea57ac90324a03795c006ce03cfa83399d5b82f23f7974587da4e8856049b` |
+| `monday/positions.parquet` | `c31afadc56d169070b5ea97956f532d680d912e17506ff86e72a704978911d59` |
+| `monday/receipt.json` | `1ee8ba4470cd2f8b95e33e681e90408dfe3e9c6854072ab7380e6830b6ee9499` |
+| `refresh_audit/classical_last_formed_october.json` | `29876f508efc15fe6bad4753055149cc7f7dada13e3c83a00f6a09301d442c7f` |
+| `refresh_audit/classical_last_formed_october.html` | `6cae52522dd3d5e149b72a533961be9bf0da03f8b550579eadb2344601c2b3c0` |
+
+### Contrôle inter-vintages
+
+Le dernier panier formé dans l’archive est celui d’octobre, décidé le
+30 septembre. Le rapprochement compare ses 126 positions aux 126 positions
+d’octobre recalculées. Huit stratégies ont au total 14 substitutions.
+Les poids des titres communs sont identiques. Les deux Legacy, le Top 5
+tendance et le Top 5 sectoriel natif conservent leurs titres et leurs poids.
+
+Le CLI standard `scripts/validation/audit_refresh_replay.py` produit le
+verdict `code_config_runtime_drift` et un code retour 2, sous
+`outputs/data_refresh_replay_20261206/vintage_audit_canonical/`.
+Son reçu JSON porte le SHA-256 `f6dc1473dcd002074203068bbc8ec2814f430bc063840fb7353e56583f4ccdcd`.
+L’audit historique relève 2 383 clés ajoutées, toutes OKTA, et 17 745 clés
+prix communes modifiées sur 175 titres, sans retrait de clé au cutoff du
+30 septembre. Les lignes VMRK, FERG et SKYD concentrent 12 761 différences.
+Dans le Top 5 natif d’octobre, ZTS passe du rang 6 au rang 5 et remplace
+INTU, dont le rang passe de 5 à 7, sur une cible de 20 %. Les hyperparamètres
+H6 sont identiques et son horizon de scoring s’étend de septembre à
+novembre. Le registre terminal Legacy, des modules du moteur et l’inventaire
+du runtime diffèrent entre les deux runs.
+La jointure de positions du replay commun produit 1 375 ajouts, 1 215 retraits
+et 141 variations de poids. Le CLI cherche les anciens titres uniquement
+dans les paniers Boosting encore immatures du nouveau run. Pour la décision
+de septembre, faire référence au rapprochement exact des douze stratégies,
+qui lit les positions d’octobre désormais réalisées. L’attribution causale
+exhaustive des écarts historiques reste ouverte et la promotion est bloquée.
+
+### Validations exécutées
+
+54 tests ciblés de composition, calendrier, replay commun, sectoriel,
+reporting et comparaison inter-vintages. La validation stricte Legacy,
+les gates de lignée du moteur commun et les deux replays sectoriels passent.
+Le serveur local charge les sept vues et répond pour les fenêtres quotidienne
+et mensuelle du 1er octobre au 30 novembre, ancrées à la clôture du 30
+septembre. Le rendu Chrome monte les graphiques sur ordinateur et mobile.
+Les manifestes lient le backtest du 30 novembre et les cibles de décembre aux
+sources respectives. Leur champ `model_replay=not_rerun` qualifie la seule
+étape de rendu quotidien, construite à partir du nouveau rejeu scellé.
