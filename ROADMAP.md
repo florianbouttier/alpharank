@@ -213,6 +213,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 174 | `DATA-075` | sceller les contextes annuels SEC versionnés par accession | GrossProfit, Assets, date de connaissance et identité d'émetteur vérifiables sur la grille | à faire |
 | 175 | `METH-024` | isoler les signaux prix des modèles de séquence | 16 folds, 89 453 scores par modèle, clés et cibles identiques, 13 ouvertures et 18 sorties manquantes documentées | fait |
 | 176 | `METH-025` | rejouer les ordres prix seul avec le cash résiduel et des sorties documentées | 182 mois par bras, 13 achats en cash et 18 sorties traitées, double rejeu réconcilié et HTML canonique | fait |
+| 177 | `DATA-076` | sceller les données du rejeu de décembre et les cours du 4 décembre | 503 membres, SPY, 265 cotations historiques restaurées, snapshot réparé validé sur neuf fichiers | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -596,6 +597,7 @@ change dans ce lot.
 | `DATA-049` | enregistrer le remplacement KVUE par OKTA effectif le 4 novembre | fait | huit tests et 27 configs verts ; 228 559 lignes historiques inchangées, novembre à 503 membres et registre `e5db75f0…c095` ; annonce primaire du 30 octobre |
 | `DATA-050` | acquérir les sources fraîches et composer le candidat du 23 novembre | bloqué | reconstitution au 20 depuis le reçu complet du 25, prix contrôlés, cinq tables SEC refusées, revue DATA-064 |
 | `DATA-051` | remplacer les dictionnaires de lignes RAW par des opérations colonnaires | fait | 60 tests ciblés verts ; 73 vintages et 2 781 482 lignes reconstruits, hash `5eeed64e…9d93` inchangé ; compaction Arrow et recherches bornées au vintage, zéro archive réécrite |
+| `DATA-076` | sceller le candidat mensuel réparé et les cotations du vendredi | fait | 265 cotations d’archive reprises, révision KVUE sourcée, 503 prix membres plus SPY, neuf fichiers validés |
 
 ### Détail de `DATA-051`
 
@@ -616,6 +618,17 @@ Le contrôle réel finit en 385 s, pic RSS de 4 154 802 176 octets sur ce Mac.
 La reprise d'acquisition reste distincte : environ 350 Mio libres ne suffisent
 pas aux nouvelles données et aux apprentissages ; aucun succès n'est revendiqué
 pour `DATA-050`, `REPLAY-015` ou `REPORT-033`.
+
+### Détail de `DATA-076`
+
+- **Objectif** : sceller les données observables de décembre pour le rejeu
+  mensuel et l’évaluation du panier à la dernière clôture.
+- **Périmètre** : univers aux dates effectives, cours du 1er et du 4 décembre,
+  continuité des cours des sortants et qualification du paquet SEC accepté.
+- **Acceptation et preuve** : [sources, refus, hashes et contrôles](docs/research/data_refresh_replay_20261206.md).
+- **Impact** : compositions candidates isolées, éligibilité à la promotion non évaluée.
+- **Rollback** : écarter les nouveaux reçus du rejeu et sélectionner le pointeur
+  scellé antérieur pour reproduire son historique.
 
 ### Détail de `DATA-049`
 

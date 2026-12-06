@@ -65,6 +65,9 @@ d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
 - `data_refresh_replay_20261123.md` : demande de nouvelles données et de tous les
   paniers pour le 24 novembre, univers officiel de novembre et journal des
   acquisitions, apprentissages et contrôles effectivement réalisés.
+- [Refresh classique du 6 décembre](data_refresh_replay_20261206.md)
+  (`DATA-076`) : compositions séparées par calendrier, cotations des sortants
+  reprises depuis l’archive scellée et export SEC récent refusé.
 - `strategy_frontiers_20261025.md` : 168 compositions longues entre Legacy,
   Boosting et Boosting tendance, deux frontières efficientes et profils de
   risque sur cinq horizons jusqu'en septembre 2026.

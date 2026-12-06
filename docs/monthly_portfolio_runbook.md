@@ -35,6 +35,12 @@ through September. Its prices through November 20 value the frozen October
 basket. The acquisition, model replay and actual November decision calendar
 are tracked in the [dated refresh evidence](research/data_refresh_replay_20261123.md).
 
+The December 6 candidate records source admission and archive restoration
+in the [dated December evidence](research/data_refresh_replay_20261206.md).
+The December 1 snapshot supplies model inputs and the separate December 4
+quote receipt supplies the latest observed prices for the December 7
+scenario.
+
 The validated 2026-08-16 reference resolves
 `data/model_inputs/history/alpharank_input_20260816_120458_2a01288bab06`.
 Every future official snapshot must continue to combine:
