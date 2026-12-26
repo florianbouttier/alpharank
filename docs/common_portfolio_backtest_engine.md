@@ -278,6 +278,60 @@ passer les nouvelles entrées de 70 à 44 en Top 10 et de 118 à 99 en Top 20.
 Le comptage exclut la formation du premier panier. Il mesure les entrées
 de titres, indépendamment des poids dérivés et des frais.
 
+## Allocation sur une union de sélections mensuelles (`METH-026`)
+
+`portfolio.optimizers.allocate_union` accepte un dictionnaire de sélections
+nommées et conserve uniquement les trois colonnes de nomination. Les dates
+sont des `Date` au premier du mois. La détention suit la décision d’un mois.
+Une source fournit uniquement ses titres retenus, sur le même calendrier que
+les autres. Une clé dupliquée dans une source est refusée. Une clé commune
+à plusieurs sources produit une seule candidature avec la liste des origines.
+Les identités doivent être résolues en amont sur une même version des données.
+
+```python
+from alpharank.portfolio.optimizers import allocate_union, realize_targets
+
+allocation = allocate_union(
+    {"first": first_selection, "second": second_selection},
+    adjusted_prices,  # date, ticker, adjusted_close
+    market_sessions,  # série Date incluant la séance suivante
+)
+historical = allocation.targets.filter(pl.col("holding_month") <= last_completed_month)
+holdings = realize_targets(historical, observed_outcomes)
+```
+
+Le calendrier officiel fourni fixe la dernière séance de chaque mois. Une
+séance du mois suivant atteste la fin du mois dans le calendrier. La clôture
+du signal est contrôlée, mais l’estimation s’arrête à la séance précédente.
+La fenêtre contient au plus 252 variations quotidiennes simples en devise de
+cotation. Si un cours manque, les deux variations adjacentes sont exclues
+pour tout le panier. Aucune interpolation. Avec moins de 63 observations
+communes, la règle équipondère les titres et inscrit `equal_short_history`.
+
+Le modèle ramène chaque moyenne de rendements à 75 % vers la moyenne des
+titres. La covariance utilise [Ledoit-Wolf](https://scikit-learn.org/stable/modules/generated/sklearn.covariance.LedoitWolf.html).
+Le taux de référence annuel de 2 % est converti en taux composé par séance
+sur 252 séances. Le portefeuille est investi à 100 %, sans vente à découvert
+ni levier, et chaque poids est plafonné à 10 %. Un plafond infaisable bloque.
+Ces paramètres sont explicites dans `SelectionPolicy` et `SharpeConfig`.
+
+Pour une prime estimée positive réalisable, le maximiseur du rapport entre
+prime moyenne et volatilité est obtenu par minimisation quadratique de la
+variance à prime fixée. Les bornes portent sur le poids normalisé de chaque
+titre. Le solveur vérifie les contraintes et la condition d’optimalité du
+premier ordre. Si aucune prime positive n’est réalisable, la règle utilise
+la variance minimale sous les mêmes bornes et inscrit `minimum_variance`.
+Un échec numérique bloque le calcul. Le Sharpe anticipé utilise la moyenne
+arithmétique. Le Sharpe publié conserve la convention du moteur sur le CAGR.
+
+`candidates` conserve aussi les poids nuls. `targets` ne contient que les
+poids investis. `audit` enregistre le nombre de candidats et de positions,
+les bornes de la fenêtre utilisée, son effectif, la règle appliquée et le
+Sharpe anticipé si calculable. Les rendements observés restent séparés de
+la décision. La jointure tardive exige un seul rendement observé par clé
+et refuse tout rendement sélectionné manquant. Les coûts sont calculés
+ensuite par le simulateur commun. La méthode ne modifie aucun signal source.
+
 ## Benchmark Contract
 
 Performance comparisons use one explicit benchmark convention:

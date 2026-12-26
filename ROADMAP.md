@@ -216,6 +216,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 177 | `DATA-076` | sceller les données du rejeu de décembre et les cours du 4 décembre | 503 membres, SPY, 265 cotations historiques restaurées, snapshot réparé validé sur neuf fichiers | fait |
 | 178 | `REPLAY-020` | rejouer les stratégies classiques jusqu’à novembre et préparer l’entrée du 7 décembre | 184 mois, 13 séries, 12 paniers, HTML complet et dernier panier rapproché | fait |
 | 180 | `REPLAY-021` | reconstituer le portefeuille 2026 à la clôture du 24 décembre | contrôle des sources, rejeu des 12 stratégies, comparaison quotidienne à SPY et paniers mensuels | fait |
+| 181 | `METH-026` | optimiser la sélection de plusieurs stratégies au niveau des titres | union dédoublonnée, poids bornés, contrôle temporel, tests et sortie du moteur commun | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -2268,6 +2269,7 @@ une fenêtre nouvelle et mûre, définie avant observation.
 | `DATA-075` | conserver une release SEC des faits annuels directs et des intervalles d'identité avant dédoublonnage des révisions | provenance par accession, contrôles d'identité, de délais et de couverture, mutation du futur sans effet | préparer une source candidate pour `METH-023`. Conserver les exports SEC courants et leur historique. |
 | `METH-024` | retirer le volume des entrées Ridge, CNN et LSTM et conserver le filtre commun de liquidité | séquences invariantes à l'absence de volume, mêmes clés et cibles H6, diagnostic apparié, journal des ouvertures et sorties s'il y a blocage | R&D sur le même snapshot. `METH-022` conserve la preuve antérieure prix et volume. |
 | `METH-025` | tester le cash non rémunéré pour les achats refusés et une valorisation terminale documentée des positions détenues sur les ordres scellés `METH-024` | aucun achat fictif, poids et frais réconciliés, mêmes mois sur cinq bras et SPY, exceptions versionnées, journaux, validation et HTML canonique | scénario R&D. Rejouer `METH-024` pour le contrôle strict. |
+| `METH-026` | allouer une union de signaux mensuels par Sharpe estimé | entrée générique à la décision, poids positifs ou nuls, 10 % maximum, doublons, causalité et schéma testés | recherche uniquement, sans changement des signaux. Retirer cette politique pour revenir aux poids sources. |
 | `METH-017` | coûts dérivés des ordres nets, spread, liquidité et taille | rapprocher ordres/positions/cash et chiffrer des scénarios de coûts et de capacité | nouveaux coûts R&D, conserver la référence 10 pb |
 | `METH-018` | protocole prospectif, variantes et critères figés | sceller le code, la fenêtre, les paramètres, les mesures et le traitement des essais multiples avant première décision | protocole R&D, toute révision ouvre une autre fenêtre |
 | `REPLAY-018` | confirmation sur la période prospective mûre | résultats nets, bootstrap temporel, facteurs, attribution et rapport canonique avec critères de décision | preuve prospective, publication conditionnelle |

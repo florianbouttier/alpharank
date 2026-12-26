@@ -4,6 +4,8 @@ Unique source de vérité après génération des signaux.
 
 ## Dossier enfant
 
+- [`optimizers/`](optimizers/README.md) réunit les titres de plusieurs sélections
+  mensuelles et estime leurs poids avant de rattacher les rendements.
 - `adapters/` : conversion des sorties Legacy et Boosting vers le contrat
   commun.
 - `daily/` : valorisations quotidiennes des mêmes positions/prix, fenêtres
