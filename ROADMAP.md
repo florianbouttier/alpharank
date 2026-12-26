@@ -217,6 +217,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 178 | `REPLAY-020` | rejouer les stratégies classiques jusqu’à novembre et préparer l’entrée du 7 décembre | 184 mois, 13 séries, 12 paniers, HTML complet et dernier panier rapproché | fait |
 | 180 | `REPLAY-021` | reconstituer le portefeuille 2026 à la clôture du 24 décembre | contrôle des sources, rejeu des 12 stratégies, comparaison quotidienne à SPY et paniers mensuels | fait |
 | 181 | `METH-026` | optimiser la sélection de plusieurs stratégies au niveau des titres | union dédoublonnée, poids bornés, contrôle temporel, tests et sortie du moteur commun | fait |
+| 182 | `REPLAY-022` | mesurer l’effet de la pondération sur la sélection Legacy et Boosting | historique aligné, frais, comparaison aux poids sources et égaux, HTML canonique | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -1323,6 +1324,7 @@ doublons exacts et preuve de récupération.
 | `REPLAY-015` | réapprendre les stratégies classiques sur le nouveau candidat et contrôler les vintages | à faire | Legacy et Boosting recalculés avec paramètres/cadence scellés, calendrier complet et dernier panier précédent rapprochés, tous les écarts attribués ou signalés bloquants |
 | `REPLAY-020` | rejouer le comparatif classique et livrer les paniers du 7 décembre | fait | 184 mois, 12 stratégies plus SPY, 130 lignes de panier et contrôle à date identique de 126 positions |
 | `REPLAY-021` | mesurer le portefeuille mixte 2026 à la dernière clôture disponible | fait | 12 paniers, EUR et USD, décembre provisoire, comparaison au panier précédent et refus de promotion documenté |
+| `REPLAY-022` | tester la pondération par Sharpe sur les sélections de `REPLAY-021` | fait | 184 mois communs, comparaison de la poche active et du portefeuille mixte, [preuve](docs/research/selection_sharpe_20261227.md). Aucun changement de production. Conserver le portefeuille initial pour revenir à la référence. |
 
 ### Détail de `REPLAY-021`
 

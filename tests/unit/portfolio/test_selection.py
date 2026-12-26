@@ -48,7 +48,7 @@ def test_any_number_of_sources_can_nominate_the_same_security() -> None:
     assert allocation.candidates["ticker"].to_list() == ["A", "B", "C"]
     assert allocation.candidates["sources"].to_list() == [["x", "z"], ["y"], ["x"]]
     assert allocation.targets["target_weight"].sum() == pytest.approx(1.0)
-    assert allocation.targets["target_weight"].max() <= 0.6 + 1e-12
+    assert (allocation.targets["target_weight"] <= 0.6 + 1e-12).all()
     assert allocation.audit["last_return_date"][0] == DAYS[-3]
     assert allocation.audit["signal_date"][0] == DAYS[-2]
     assert allocation.audit["observations"][0] == 5

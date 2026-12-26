@@ -21,6 +21,9 @@ mensuel canonique de ce scénario.
 `run_sequence_profitability.py` contrôle les faits SEC annuels, leur
 disponibilité à la décision et la couverture de la grille de recherche.
 
+`run_selection_sharpe.py` reproduit le [test des pondérations](../../../docs/research/selection_sharpe_20261227.md)
+sur les sélections Legacy et Boosting et écrit un rapport distinct.
+
 Dossiers enfants : aucun.
 
 Interdit ici : moteur KPI local et ordre réel.

@@ -71,6 +71,9 @@ d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
 - [Portefeuilles 2026 au 24 décembre](data_refresh_replay_20261226.md)
   (`REPLAY-021`). Rejeu classique isolé, contrôle des paniers historiques et
   mesure du portefeuille mixte face à SPY en EUR et USD.
+- [Pondération de l’union Legacy et Boosting](selection_sharpe_20261227.md)
+  (`REPLAY-022`). Comparaison des poids historiques, égaux et optimisés
+  sur 184 mois avec attribution, poche active et portefeuille mixte.
 - `strategy_frontiers_20261025.md` : 168 compositions longues entre Legacy,
   Boosting et Boosting tendance, deux frontières efficientes et profils de
   risque sur cinq horizons jusqu'en septembre 2026.

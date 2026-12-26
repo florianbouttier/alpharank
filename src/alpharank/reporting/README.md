@@ -18,6 +18,9 @@ Dossiers enfants :
 
 Modules maintenus :
 
+- `selection_comparison.py` présente les indicateurs et cibles déjà calculés
+  du comparatif de pondération avec le rapport complet et ses archives.
+
 - `performance_report.py` prépare le profil complet Legacy/Boosting/SPY et ses
   variantes sectorielles ; les formules restent dans `portfolio/`.
 - `_performance_report_analytics.py`, `_performance_report_sector.py` et
