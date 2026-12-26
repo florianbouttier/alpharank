@@ -41,6 +41,12 @@ The December 1 snapshot supplies model inputs and the separate December 4
 quote receipt supplies the latest observed prices for the December 7
 scenario.
 
+The [December 26 research replay](research/data_refresh_replay_20261226.md)
+reuses the sealed monthly model inputs for the November 30 signal. It values
+the December holdings separately through the December 24 close. The new SEC
+export failed the historical revision guard. The independent price checks do
+not authorize a new model input, a January decision or a pointer change.
+
 The validated 2026-08-16 reference resolves
 `data/model_inputs/history/alpharank_input_20260816_120458_2a01288bab06`.
 Every future official snapshot must continue to combine:

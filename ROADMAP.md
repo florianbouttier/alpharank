@@ -215,6 +215,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 176 | `METH-025` | rejouer les ordres prix seul avec le cash résiduel et des sorties documentées | 182 mois par bras, 13 achats en cash et 18 sorties traitées, double rejeu réconcilié et HTML canonique | fait |
 | 177 | `DATA-076` | sceller les données du rejeu de décembre et les cours du 4 décembre | 503 membres, SPY, 265 cotations historiques restaurées, snapshot réparé validé sur neuf fichiers | fait |
 | 178 | `REPLAY-020` | rejouer les stratégies classiques jusqu’à novembre et préparer l’entrée du 7 décembre | 184 mois, 13 séries, 12 paniers, HTML complet et dernier panier rapproché | fait |
+| 180 | `REPLAY-021` | reconstituer le portefeuille 2026 à la clôture du 24 décembre | contrôle des sources, rejeu des 12 stratégies, comparaison quotidienne à SPY et paniers mensuels | fait |
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
@@ -1320,6 +1321,17 @@ doublons exacts et preuve de récupération.
 | `REPLAY-014` | backtester les Top 5 sectoriels sur l'historique SEC causal reconstruit | fait | 182 mois communs d'août 2011 à septembre 2026, cinq secteurs tous les mois, coûts 10 bps et SPY total return ; CAGR 19,29 % natif sectoriel et 20,94 % tendance sectorielle, aucune promotion |
 | `REPLAY-015` | réapprendre les stratégies classiques sur le nouveau candidat et contrôler les vintages | à faire | Legacy et Boosting recalculés avec paramètres/cadence scellés, calendrier complet et dernier panier précédent rapprochés, tous les écarts attribués ou signalés bloquants |
 | `REPLAY-020` | rejouer le comparatif classique et livrer les paniers du 7 décembre | fait | 184 mois, 12 stratégies plus SPY, 130 lignes de panier et contrôle à date identique de 126 positions |
+| `REPLAY-021` | mesurer le portefeuille mixte 2026 à la dernière clôture disponible | fait | 12 paniers, EUR et USD, décembre provisoire, comparaison au panier précédent et refus de promotion documenté |
+
+### Détail de `REPLAY-021`
+
+- Reconstituer les décisions mensuelles de 2026 et valoriser les paniers au
+  24 décembre. Périmètre limité au diagnostic, sans ordre ni publication.
+- Contrôler les sources, rejouer les modèles sur la dernière entrée mensuelle
+  admissible en recherche, rapprocher les titres et poids, vérifier la parité
+  journalière et le [rapport complet](docs/research/data_refresh_replay_20261226.md).
+- Les résultats restent isolés. Revenir au rapport du 6 décembre ne nécessite
+  aucun changement du pointeur de production.
 
 ### Détail de `REPLAY-020`
 

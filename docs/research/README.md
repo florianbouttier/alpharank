@@ -68,6 +68,9 @@ d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
 - [Refresh classique du 6 décembre](data_refresh_replay_20261206.md)
   (`DATA-076`) : compositions séparées par calendrier, cotations des sortants
   reprises depuis l’archive scellée et export SEC récent refusé.
+- [Portefeuilles 2026 au 24 décembre](data_refresh_replay_20261226.md)
+  (`REPLAY-021`). Rejeu classique isolé, contrôle des paniers historiques et
+  mesure du portefeuille mixte face à SPY en EUR et USD.
 - `strategy_frontiers_20261025.md` : 168 compositions longues entre Legacy,
   Boosting et Boosting tendance, deux frontières efficientes et profils de
   risque sur cinq horizons jusqu'en septembre 2026.
