@@ -3,9 +3,9 @@
 Responsabilité : interface React d'analyse des stratégies, graphiques financiers
 Lightweight Charts, tableaux et navigation du rapport canonique.
 
-Entrées : payload source complet, points et KPI calculés dans Python. Le module
-expose `AlphaRankAnalysis.mount(element, payload)` ; les dates libres appellent
-l'API locale explicite décrite dans `../strategy_analysis/`.
+Entrées : payload source complet, ledgers scellés, état initial du moteur Python
+et versions compressées. Le module expose `AlphaRankAnalysis.mount(element,
+payload)` et transmet les fenêtres au moteur navigateur de `portfolio/daily/`.
 
 Sorties : bundle autonome, styles, survol/zoom et filtres. Aucun Plotly, CDN ou
 police distante. `client.jsx`, `charts.jsx`, `tables.jsx`, `audit.jsx` et
@@ -13,7 +13,8 @@ police distante. `client.jsx`, `charts.jsx`, `tables.jsx`, `audit.jsx` et
 `controls.jsx` porte les bornes/fréquences et `coverage.jsx` le diagnostic
 titre/séance et le choix explicite du repli mensuel. `versions.jsx` porte le
 sélecteur global des vrais runs, leurs fiches de provenance, la navigation
-HTTP/fichier et leur comparaison aux mêmes dates via l'API Python. Le suivi
+HTTP/fichier et leur comparaison aux mêmes dates. `offline_versions.js` ouvre
+une version embarquée à la demande. Le suivi
 du panier figé reste explicitement hors backtest ; aucun menu de sources
 techniques ne remplace le choix de version. Le bundle
 construit est versionné pour que le rendu Python et la wheel fonctionnent sans
@@ -25,8 +26,8 @@ notices complètes dans `THIRD_PARTY_LICENSES.txt`, attribution TradingView visi
 
 Dossiers enfants : aucun.
 
-Interdit ici : acquisition, sélection de titres, calcul de rendement, KPI,
-interpolation d'un trou ou changement de données. Jour/semaine/mois ne changent
-que la résolution d'affichage, jamais les statistiques reçues de Python.
+Interdit ici : acquisition, sélection de titres, formules financières dans les
+composants, interpolation d'un trou ou changement de données. Jour/semaine/mois
+ne changent que la résolution d'affichage.
 Une référence mensuelle reçue du moteur reste mensuelle à l'écran : son repli
 ne produit ni des cours quotidiens ni une estimation silencieuse d'un risque.

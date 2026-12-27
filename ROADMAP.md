@@ -215,6 +215,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 176 | `METH-025` | rejouer les ordres prix seul avec le cash résiduel et des sorties documentées | 182 mois par bras, 13 achats en cash et 18 sorties traitées, double rejeu réconcilié et HTML canonique | fait |
 | 177 | `DATA-076` | sceller les données du rejeu de décembre et les cours du 4 décembre | 503 membres, SPY, 265 cotations historiques restaurées, snapshot réparé validé sur neuf fichiers | fait |
 | 178 | `REPLAY-020` | rejouer les stratégies classiques jusqu’à novembre et préparer l’entrée du 7 décembre | 184 mois, 13 séries, 12 paniers, HTML complet et dernier panier rapproché | fait |
+| 179 | `REPORT-035` | rendre le rapport complet autonome et montrer toutes les stratégies par défaut | sept versions dans un HTML, 13 séries par défaut, parité sur 18 fenêtres et QA Chromium hors connexion, intégration validée le 27 décembre | fait |
 | 180 | `REPLAY-021` | reconstituer le portefeuille 2026 à la clôture du 24 décembre | contrôle des sources, rejeu des 12 stratégies, comparaison quotidienne à SPY et paniers mensuels | fait |
 | 181 | `METH-026` | optimiser la sélection de plusieurs stratégies au niveau des titres | union dédoublonnée, poids bornés, contrôle temporel, tests et sortie du moteur commun | fait |
 | 182 | `REPLAY-022` | mesurer l’effet de la pondération sur la sélection Legacy et Boosting | historique aligné, frais, comparaison aux poids sources et égaux, HTML canonique | fait |
@@ -1660,6 +1661,21 @@ doublons exacts et preuve de récupération.
 | `REPORT-031` | remplacer le choix de sources par la navigation entre versions | fait | cinq vintages août–octobre, sélecteur global et comparaison exacte, HTML `f34ac2e6…e247`, 159 tests Python/15 JS et QA desktop/mobile ; sources et ledgers inchangés, preuve canonique datée |
 | `REPORT-032` | intégrer le scénario quotidien dans une nouvelle version complète | fait | HTML `1ee5b9b7…8c09`, six versions/13 stratégies ; 733 NAV estimées, 25 310 positions inchangées, 2 366 mois rapprochés ; 157 tests Python/18 JS et QA réelle desktop/mobile, preuve canonique datée |
 | `REPORT-033` | livrer les paniers actualisés pour le 24 novembre dans le HTML complet | à faire | toutes les stratégies, prix du 20 novembre, dates d'apprentissage/décision/valorisation distinctes, audit inter-vintages visible et anciennes versions conservées |
+| `REPORT-035` | embarquer les séries et le calcul interactif du rapport canonique | fait | 268 tests Python, 23 tests JS, CI 49 tests, 17 ledgers identiques et HTML à sept versions éprouvé hors connexion |
+
+### Détail de `REPORT-035`
+
+- **Objectif** : ouvrir le rapport HTML seul et recalculer les résultats à chaque
+  fenêtre choisie avec toutes les séries disponibles sélectionnées par défaut.
+- **Périmètre** : ledgers scellés compressés, lecteur navigateur, analyse,
+  portefeuilles, composition, frontières et comparaison des versions capturées.
+- **Acceptation** : mêmes dates effectives, résultats et diagnostics que le
+  moteur Python, y compris les trous, au travers de tests de parité et d'une
+  ouverture réelle hors ligne sur le rapport à sept versions.
+- **Preuve** : [rapport de décembre et mesures](docs/research/data_refresh_replay_20261206.md#report-035--rapport-complet-hors-ligne).
+- **Impact** : format de livraison et consultation. Les résultats scellés,
+  conventions et archives existantes conservent leurs identités économiques.
+- **Rollback** : consulter le précédent rapport avec son service de lecture.
 
 ### Détail de `REPORT-033`
 

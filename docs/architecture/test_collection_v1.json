@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 928,
+  "node_count": 931,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -117,8 +117,11 @@
     "test_daily_analysis_service.py::test_monthly_fallback_proposes_only_contained_complete_months",
     "test_daily_analysis_service.py::test_monthly_reference_is_explicit_and_does_not_fabricate_daily_prices",
     "test_daily_analysis_service.py::test_monthly_reference_never_rounds_partial_month_dates_silently",
+    "test_daily_analysis_service.py::test_offline_browser_matches_canonical_windows_frontier_and_gaps",
+    "test_daily_analysis_service.py::test_offline_capture_uses_sealed_recent_and_estimated_endpoint_audit",
     "test_daily_analysis_service.py::test_old_version_without_frontier_policy_does_not_invent_one",
     "test_daily_analysis_service.py::test_preparation_rejects_price_hash_drift_instead_of_using_revised_quotes",
+    "test_daily_analysis_service.py::test_report_defaults_to_all_history_including_prior_years",
     "test_daily_analysis_service.py::test_service_uses_requested_daily_dates_and_preserves_all_source_fields",
     "test_daily_analysis_service.py::test_version_api_binds_each_query_and_comparison_to_exact_captured_versions",
     "test_daily_analysis_service.py::test_version_catalog_keeps_archives_and_rejects_duplicate_economic_versions",
@@ -931,7 +934,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "bb6827fe89434eef36e8b4b2837bfdbdab0082251f8978684941c5e42d5a7eb9",
+  "node_ids_sha256": "804a7052a420f2793312cdddaa93337cf4f41476e7477c4de3f1b81cdcc313ef",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

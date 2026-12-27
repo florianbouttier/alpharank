@@ -5474,6 +5474,16 @@
     },
     {
       "kind": "import",
+      "source": "src/alpharank/reporting/strategy_analysis/offline.py",
+      "target": "src/alpharank/reporting/strategy_analysis/coverage.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/strategy_analysis/offline.py",
+      "target": "src/alpharank/reporting/strategy_analysis/dataset.py"
+    },
+    {
+      "kind": "import",
       "source": "src/alpharank/reporting/strategy_analysis/report.py",
       "target": "src/alpharank/governance_contracts/common.py"
     },
@@ -5501,6 +5511,11 @@
       "kind": "import",
       "source": "src/alpharank/reporting/strategy_analysis/report.py",
       "target": "src/alpharank/reporting/strategy_analysis/index.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/strategy_analysis/report.py",
+      "target": "src/alpharank/reporting/strategy_analysis/offline.py"
     },
     {
       "kind": "import",
@@ -13303,6 +13318,7 @@
       "module": "alpharank.reporting.strategy_analysis.coverage",
       "path": "src/alpharank/reporting/strategy_analysis/coverage.py",
       "readers": [
+        "src/alpharank/reporting/strategy_analysis/offline.py",
         "src/alpharank/reporting/strategy_analysis/service.py"
       ]
     },
@@ -13324,6 +13340,7 @@
         "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/__init__.py",
         "src/alpharank/reporting/strategy_analysis/coverage.py",
+        "src/alpharank/reporting/strategy_analysis/offline.py",
         "src/alpharank/reporting/strategy_analysis/report.py",
         "src/alpharank/reporting/strategy_analysis/server.py",
         "src/alpharank/reporting/strategy_analysis/service.py",
@@ -13352,12 +13369,29 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
+        "src/alpharank/reporting/strategy_analysis/coverage.py",
+        "src/alpharank/reporting/strategy_analysis/dataset.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.reporting.strategy_analysis.offline",
+      "path": "src/alpharank/reporting/strategy_analysis/offline.py",
+      "readers": [
+        "src/alpharank/reporting/strategy_analysis/report.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
         "src/alpharank/governance_contracts/common.py",
         "src/alpharank/portfolio/daily/__init__.py",
         "src/alpharank/portfolio/daily/contracts.py",
         "src/alpharank/reporting/_performance_report_html.py",
         "src/alpharank/reporting/strategy_analysis/dataset.py",
         "src/alpharank/reporting/strategy_analysis/index.py",
+        "src/alpharank/reporting/strategy_analysis/offline.py",
         "src/alpharank/reporting/strategy_analysis/service.py",
         "src/alpharank/reporting/strategy_analysis/versions.py"
       ],
@@ -13878,9 +13912,9 @@
   "source_policy": "tracked_files_only",
   "summary": {
     "active_entrypoint_count": 170,
-    "internal_edge_count": 1117,
-    "library_count": 299,
-    "python_file_count": 476,
+    "internal_edge_count": 1120,
+    "library_count": 300,
+    "python_file_count": 477,
     "script_count": 177,
     "unread_node_count": 179
   }

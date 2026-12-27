@@ -55,8 +55,8 @@ exclude = ["_old*"]
 
 [tool.setuptools.package-data]
 alpharank = ["py.typed"]
-"alpharank.portfolio.daily" = ["sleeve_calendar.mjs"]
-"alpharank.reporting.analysis_ui" = ["client.bundle.js", "layout.css", "*.txt", "package.json", "README.md"]
+"alpharank.portfolio.daily" = ["*.mjs"]
+"alpharank.reporting.analysis_ui" = ["client.bundle.js", "layout.css", "*.txt", "package.json", "package-lock.json", "README.md"]
 
 [tool.ruff]
 target-version = "py310"

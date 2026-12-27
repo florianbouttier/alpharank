@@ -6,13 +6,16 @@ sans définir un deuxième moteur financier.
 Entrées : rapport scellé explicite, manifeste du même snapshot et prix hashés,
 valorisations quotidiennes du moteur `portfolio/daily/`.
 
-Sorties : HTML autonome pour son état initial, datasets et manifeste immuables,
-API locale de fenêtres libres déléguée au moteur Python commun.
+Sorties : HTML autonome avec données de valorisation compactes, datasets et
+manifeste immuables. L'API locale de vérification délègue au moteur Python
+commun. `offline.py` transporte les mêmes valeurs, absences et audits au
+moteur navigateur du portefeuille.
 
 `versions.py` décrit l'identité économique et rapproche les archives à dates
 identiques ; `version_catalog.py` capture les versions explicitement choisies
 et valide leurs chemins, hashes et métadonnées. Une refonte UI ou un suivi prix
-ne crée pas un nouveau run économique. Le catalogue est servi depuis sa racine.
+ne crée pas un nouveau run économique. La racine contient aussi tous les
+payloads de versions, décompressés à la demande en navigation hors ligne.
 
 Le diagnostic joint les séances manquantes capturées aux positions scellées.
 La source `monthly_reference` constitue un repli explicitement demandé, limité

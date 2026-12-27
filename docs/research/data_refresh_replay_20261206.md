@@ -215,3 +215,48 @@ septembre. Le rendu Chrome monte les graphiques sur ordinateur et mobile.
 Les manifestes lient le backtest du 30 novembre et les cibles de décembre aux
 sources respectives. Leur champ `model_replay=not_rerun` qualifie la seule
 étape de rendu quotidien, construite à partir du nouveau rejeu scellé.
+
+## REPORT-035 — Rapport complet hors ligne
+
+Le HTML autonome est généré depuis les sept versions scellées sous
+`outputs/performance_reports/classiques_20261206_hors_ligne/`. Les sept
+identités économiques et les 17 ledgers de la collection conservent leurs
+empreintes. Le rapport ouvre les 13 séries actuelles sur l'historique complet
+et affiche les 130 positions du panier courant dans l'onglet Portefeuilles.
+
+Le bloc de données de la version courante contient 50 141 lignes historiques,
+2 405 lignes de référence mensuelle et 52 lignes de suivi. Il pèse 1 108 279
+octets en gzip. Le HTML complet pèse 88 479 773 octets. L'essentiel de la
+taille provient des tableaux de statistiques et de compositions conservés
+dans les sept archives, décompressées au moment de la consultation.
+
+| Artefact | SHA-256 |
+| --- | --- |
+| `backtest_performance_report.html` | `bac86b399e58fa1b2a7bc6a1068ffe1302be5f5a3141ff0cfccd7a6e4dec1657` |
+| `analysis_manifest.json` | `6bdec1429feeea9a16397f936b9ce3b6f139517a8f7e347186bf0352aaf9a327` |
+| `versions_catalog.json` | `c85d4830bd3e0f56aad737aa13e8c201f362aeb4972572a42458420fc55e1d6f` |
+
+La parité avec Python couvre 18 fenêtres réelles quotidiennes, mensuelles ou
+de suivi, ainsi que compositions, corrélations, frontières et diagnostics,
+au seuil absolu de `1e-10`. Les 145 tests Python et 21 tests JavaScript
+passent. Chromium a ouvert une copie seule du HTML en mode hors connexion,
+aux formats ordinateur et mobile. Les 13 séries, les dates libres du
+1er octobre au 30 novembre, les compositions, frontières, positions, sept
+versions et le suivi de décembre ont été contrôlés sans requête HTTP(S).
+Le comparateur quotidien et mensuel a été vérifié avec les refus explicites
+des mois incomplets et des dates hors couverture.
+
+Le 27 décembre 2026, l'intégration sur `06743f0` a été revérifiée avec
+268 tests Python portefeuille/reporting et 23 tests JavaScript réussis,
+le build React et les contrôles de format. La parité Python/navigateur
+à `1e-10` a également été rejouée sur cinq fenêtres réelles (historique
+complet, dates libres, octobre-novembre, référence mensuelle et suivi),
+avec les compositions et corrélations, ainsi que 168 points de frontière
+pour chaque fenêtre historique ou mensuelle. Les sept identités économiques
+et les empreintes des 17 ledgers historiques correspondent aux archives
+du 6 décembre, dont le HTML et les manifestes restent conservés.
+Le groupe CI a également validé ses 49 tests et le typage de 59 fichiers.
+Les inventaires enregistrent 931 scénarios et les 17 tests du rapport
+remesurés. Un wheel construit depuis l'index a été inspecté puis importé
+depuis son contenu extrait, avec les cinq modules JavaScript de calcul
+et leurs empreintes, le bundle et le fichier de dépendances verrouillées.

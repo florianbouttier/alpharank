@@ -41,9 +41,10 @@ le code, les frais et les exceptions, puis la comparaison de deux archives
 aux mêmes dates. Les chiffres et les fiches restent attachés à la dernière
 comparaison appliquée quand le formulaire est modifié.
 
-La sélection par familles et recherche est explicite ; seules les stratégies
-cochées et SPY apparaissent dans les mesures et graphiques. SPY est fixe.
-Les deux Boosting Top 5 sont la sélection initiale lorsqu'ils existent.
+Toutes les stratégies disponibles et SPY sont visibles par défaut sur tout
+l'historique de la version. La sélection par familles ou recherche permet de
+réduire l'affichage. SPY reste fixe. L'onglet Portefeuilles affiche par défaut
+toutes les positions du mois choisi avec leur stratégie et leurs poids.
 Début et fin sont des champs calendrier au jour près, toujours visibles :
 aucun preset annuel arbitraire ni menu limité aux années. Jour/semaine/mois
 change la résolution visuelle, pas la fenêtre ou les KPI quotidiens.
@@ -54,7 +55,7 @@ pour appliquer ses dates aux KPI. Tant que cette action n'est pas effectuée,
 le zoom n'est qu'une loupe et le filtre reste affiché. Les erreurs de requête
 ne laissent jamais d'anciens chiffres présentés comme ceux des nouvelles dates.
 
-### Frontend partagé et moteur local (`REPORT-024`)
+### Frontend partagé et calcul hors ligne (`REPORT-035`)
 
 `reporting/analysis_ui/` possède les sources React, CSS, bibliothèque financière,
 notices et build verrouillé. Le bundle est embarqué, sans CDN, police distante
@@ -63,20 +64,19 @@ conservés. Les anciens adaptateurs/scripts/styles Python du frontend ont été
 retirés après inventaire des lecteurs ; ils sont récupérables dans Git,
 notamment au commit `b658363`, et dans les anciens HTML autonomes.
 
-`reporting/strategy_analysis/` prépare et sert les vues, sans implémentation de
-KPI. Les requêtes de dates libres appellent le **moteur Python canonique**
-`portfolio/daily/` via un service HTTP local en lecture seule, lié aux seuls
-datasets hashés de ce rapport. Il n'y a ni appel fournisseur, ni entraînement,
-ni ordre, ni parcours libre du disque, ni publication tierce. L'écoute est
-limitée à `127.0.0.1`, avec vérification de l'origine Host.
+`reporting/strategy_analysis/` embarque dans le HTML les ledgers scellés dans
+un format compact, avec un calendrier commun par source. Le navigateur mesure
+les fenêtres de dates libres, les compositions, corrélations et frontières
+à partir de ces seules données. Les modules navigateur vivent sous
+`portfolio/daily/` et leurs résultats sont comparés au moteur Python de référence.
+Les séances sans observation, les clôtures estimées et la référence mensuelle
+restent identifiables dans le calcul et dans l'interface.
 
-Le HTML reste complet et conserve son état initial, les méthodes et les données
-embarquées. **Les nouvelles fenêtres de KPI nécessitent le service local** :
-ouvrir le fichier hors serveur ne prétend pas fournir un calcul Python hors
-ligne. Une indisponibilité est indiquée ; aucun KPI JavaScript ou repli silencieux
-sur une autre période n'est autorisé. L'API calcule aussi compositions,
-corrélations et frontières sur les mêmes dates. Les archives mensuelles de
-référence restent consultables séparément, sans être prises pour du journalier.
+Le fichier HTML suffit au calcul, y compris ouvert directement sans serveur.
+L'API en lecture seule reste disponible pour la vérification et les anciens
+rapports. Elle charge uniquement les ledgers hashés de la version, avec une
+écoute limitée à `127.0.0.1` et un contrôle de l'en-tête Host. L'ouverture du
+HTML et la navigation n'effectuent aucun appel réseau.
 
 Sur mobile, la sélection se replie et les tables défilent localement. La page
 reste complète, sans débordement global. Labels, focus clavier, états de
@@ -104,6 +104,11 @@ métadonnées embarquées avant d'ouvrir son port local. `?version=<identifiant>
 choisit uniquement une version déjà capturée ; chaque requête API porte le
 même identifiant. Le catalogue complet doit être servi depuis son dossier
 racine, pas depuis une de ses archives enfants isolée.
+
+Le HTML racine embarque aussi les versions capturées sous forme compressée.
+Il décompresse une version sur demande, sans charger de fichier voisin. Le
+sélecteur et la comparaison de versions fonctionnent dans ce même fichier.
+Les HTML enfants restent consultables et calculent leurs propres fenêtres.
 
 `/api/version-comparison` appelle le moteur commun sur les **mêmes dates
 demandées et effectives**, avec la même fréquence quotidienne ou mensuelle.
@@ -453,8 +458,8 @@ Une carte Méthodes expose aussi le pseudo-code du suivi prix et ses limites.
 désigne le dernier HTML complet généré par le suivi, sans écraser les rapports
 datés. Seul cet index identifié comme appartenant au générateur est remplacé,
 atomiquement ; une page préexistante étrangère fait échouer sa mise à jour.
-Le lien stable et l'état initial du HTML fonctionnent hors ligne. Les nouvelles
-fenêtres quotidiennes nécessitent le service Python local, pas une API externe.
+Le lien stable renvoie au HTML complet. Une fenêtre quotidienne renseignée
+dans ce fichier se calcule dans le navigateur, même sans connexion.
 
 ## Portefeuilles historiques
 
@@ -488,10 +493,10 @@ définit cette règle et liste les secteurs autorisés.
 
 AlphaRank génère le HTML complet, ses manifestes et ses ledgers hashés sous
 `outputs/performance_reports/<run_id>/`. Le service local charge uniquement ces
-artefacts immuables. Portfolio peut consommer l'archive statique et sa navigation,
-mais une copie du seul HTML ne fournit pas le moteur Python des dates libres.
-Aucun KPI, holding ou statut méthodologique n'est recalculé dans Portfolio ;
-aucune publication distante n'est implicite dans une refonte locale.
+artefacts immuables. Portfolio peut afficher une copie du HTML autonome, qui
+emporte le même lecteur de ledgers et les mêmes règles de dates libres. Le site
+consommateur n'a pas d'implémentation financière propre. La publication distante
+reste une opération distincte.
 
 Commande canonique :
 

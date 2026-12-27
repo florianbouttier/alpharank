@@ -349,7 +349,7 @@
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 9
+      "python_file_count": 10
     },
     {
       "directory": "src/alpharank/strategy",
@@ -531,7 +531,7 @@
   "inventory_id": "alpharank_python_directory_inventory_v1",
   "maximum_files_per_directory": 20,
   "policy_id": "python_directory_policy_v1",
-  "python_file_count": 647,
+  "python_file_count": 648,
   "schema_version": 1,
   "source_policy": "tracked_files_only",
   "violation_count": 0,

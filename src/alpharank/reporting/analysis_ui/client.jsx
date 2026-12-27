@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { analyzeOffline } from "../../portfolio/daily/browser_analysis.mjs";
 import { FinancialCharts, Frontiers } from "./charts.jsx";
 import { AnnualTable, Correlations, KpiTable, ModelCards } from "./tables.jsx";
 import { Holdings, Methods, Sources } from "./audit.jsx";
@@ -7,9 +8,12 @@ import { PeriodControls } from "./controls.jsx";
 import { CoverageNotice } from "./coverage.jsx";
 import { VersionBar, VersionComparison, versionHref } from "./versions.jsx";
 import {
+  decodeReportPayload,
+  resolveReportVersion,
+} from "./offline_versions.js";
+import {
   BENCHMARK,
   COMPOSED,
-  DEFAULT_STRATEGIES,
   colorFor,
   dateLabel,
   format,
@@ -48,6 +52,20 @@ function useAnalysis(payload, query) {
       setError(null);
       setBusy(false);
       return;
+    }
+    if (settings.offline) {
+      setBusy(true);
+      setError(null);
+      const handle = setTimeout(() => {
+        try {
+          setData(analyzeOffline(payload, query));
+        } catch (reason) {
+          setError(reason.message);
+        } finally {
+          setBusy(false);
+        }
+      }, 0);
+      return () => clearTimeout(handle);
     }
     if (location.protocol === "file:") {
       setError(
@@ -287,10 +305,8 @@ function Analysis({ payload, dark, followup = false }) {
   const [draft, setDraft] = useState(period),
     [formError, setFormError] = useState(null),
     [retry, setRetry] = useState(0);
-  const [selected, setSelected] = useState(
-    (settings?.selected_strategies || DEFAULT_STRATEGIES).filter(
-      (name) => name !== BENCHMARK && payload.strategy_order.includes(name),
-    ),
+  const [selected, setSelected] = useState(() =>
+    payload.strategy_order.filter((name) => name !== BENCHMARK),
   );
   const [sleeves, setSleeves] = useState(
     ["Boosting · Top 5", "Boosting tendance · Top 5"].filter((name) =>
@@ -349,7 +365,7 @@ function Analysis({ payload, dark, followup = false }) {
         ? sleeves
         : names;
   const missing = !settings;
-  const ready = data && names.every((name) => data.series?.[name]);
+  const ready = data && names.some((name) => data.series?.[name]);
   return (
     <section className="analysis-view">
       <div className="analysis-heading">
@@ -464,7 +480,7 @@ function Analysis({ payload, dark, followup = false }) {
                 </span>
                 <span>
                   {busy
-                    ? "Actualisation du moteur Python…"
+                    ? "Calcul de la fenêtre…"
                     : data
                       ? `Base 1 à la clôture du ${dateLabel(data.anchor_date)}`
                       : ""}
@@ -580,7 +596,11 @@ function Analysis({ payload, dark, followup = false }) {
   );
 }
 
-function App({ payload }) {
+function App({ payload: catalogPayload }) {
+  const [payload, setPayload] = useState(catalogPayload);
+  const [versionError, setVersionError] = useState(null);
+  const [switchingVersion, setSwitchingVersion] = useState(false);
+  const versionRequest = useRef(0);
   const [page, setPage] = useState(() => {
       const selected = location.hash.slice(1);
       return [
@@ -604,6 +624,31 @@ function App({ payload }) {
     }
   }, [dark]);
   const historyClose = payload.analysis?.sources?.history?.last_close;
+  const versionId = payload.analysis?.versions?.current_version_id;
+  const openVersion = async (identity) => {
+    if (!Array.isArray(catalogPayload.analysis?.offline_versions)) {
+      const url = new URL(
+        versionHref(payload.analysis.versions, identity, location.href),
+      );
+      url.hash = page;
+      location.assign(url.href);
+      return;
+    }
+    const request = ++versionRequest.current;
+    setVersionError(null);
+    setSwitchingVersion(true);
+    try {
+      const next = await resolveReportVersion(catalogPayload, identity);
+      if (request === versionRequest.current) {
+        setPayload(next);
+        setFollowup(false);
+      }
+    } catch (error) {
+      if (request === versionRequest.current) setVersionError(error.message);
+    } finally {
+      if (request === versionRequest.current) setSwitchingVersion(false);
+    }
+  };
   return (
     <div className="ar-app" data-theme={dark ? "dark" : "light"}>
       <a className="skip-link" href="#analysis-main">
@@ -659,29 +704,29 @@ function App({ payload }) {
         <VersionBar
           payload={payload}
           followup={followup}
-          onVersion={(identity) => {
-            const url = new URL(
-              versionHref(payload.analysis.versions, identity, location.href),
-            );
-            url.hash = page;
-            location.assign(url.href);
-          }}
+          onVersion={openVersion}
           onCompare={() => setPage("versions")}
           onFollowup={() => {
             setFollowup(!followup);
             setPage("analyse");
           }}
         />
+        {switchingVersion && <p role="status">Chargement de la version…</p>}
+        {versionError && (
+          <p className="analysis-error" role="alert">
+            {versionError}
+          </p>
+        )}
         <div hidden={page !== "analyse"}>
           <Analysis
-            key={followup ? "followup" : "history"}
+            key={`${versionId}:${followup ? "followup" : "history"}`}
             payload={payload}
             dark={dark}
             followup={followup}
           />
         </div>
         <div hidden={page !== "portefeuilles"}>
-          <Holdings payload={payload} />
+          <Holdings key={versionId} payload={payload} />
         </div>
         <div hidden={page !== "methodes"}>
           <Methods payload={payload} />
@@ -689,7 +734,13 @@ function App({ payload }) {
         <div hidden={page !== "sources"}>
           <Sources payload={payload} />
         </div>
-        {page === "versions" && <VersionComparison payload={payload} />}
+        {page === "versions" && (
+          <VersionComparison
+            key={versionId}
+            payload={payload}
+            catalogPayload={catalogPayload}
+          />
+        )}
       </main>
       <footer className="app-footer">
         <span>
@@ -705,6 +756,7 @@ function App({ payload }) {
 }
 
 globalThis.AlphaRankAnalysis = Object.freeze({
+  decodeReportPayload,
   mount(element, payload) {
     const root = createRoot(element);
     root.render(<App payload={payload} />);

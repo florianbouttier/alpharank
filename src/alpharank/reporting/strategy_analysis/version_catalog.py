@@ -14,6 +14,7 @@ from alpharank.reporting.strategy_analysis.dataset import (
     AnalysisDataset,
     apply_valuation_policy,
     prepare_analysis_dataset,
+    read_packed_performance_payload,
     read_performance_payload,
 )
 from alpharank.reporting.strategy_analysis.report import (
@@ -57,6 +58,7 @@ def write_analysis_collection(
         raise ValueError("Duplicate economic backtest version; a UI render is not another run.")
     default = identities[0]
     captured: dict[str, dict[str, Path]] = {}
+    offline_versions: dict[str, str] = {}
     for index in [*range(1, len(entries)), 0]:
         entry = entries[index]
         directory = output_dir if index == 0 else output_dir / "versions" / entry["id"]
@@ -70,7 +72,12 @@ def write_analysis_collection(
                 "default_version_id": default,
                 "entries": entries,
             },
+            offline_versions=offline_versions if index == 0 else None,
         )
+        if index != 0:
+            offline_versions[entry["id"]] = read_packed_performance_payload(
+                captured[entry["id"]]["report"]
+            )
     catalog = {
         "schema_version": 1,
         "default_version_id": default,

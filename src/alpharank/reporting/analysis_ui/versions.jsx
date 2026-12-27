@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { analyzeOffline } from "../../portfolio/daily/browser_analysis.mjs";
+import { compareOfflineVersions } from "../../portfolio/daily/browser_version_comparison.mjs";
 import {
   dateLabel,
   format,
@@ -6,6 +8,7 @@ import {
   METRICS,
   shortName,
 } from "./format.js";
+import { resolveReportVersion } from "./offline_versions.js";
 
 const FROZEN_ORDER_VALUATION =
   "frozen_orders_cash_and_documented_exit_scenario";
@@ -224,7 +227,44 @@ export function comparisonMatches(result, query) {
   );
 }
 
-function useVersionComparison(query, enabled, attempt) {
+async function requestComparison(query, catalogPayload, signal) {
+  if (Array.isArray(catalogPayload.analysis?.offline_versions)) {
+    const [left, right] = await Promise.all([
+      resolveReportVersion(catalogPayload, query.left),
+      resolveReportVersion(catalogPayload, query.right),
+    ]);
+    const source =
+      query.frequency === "monthly" ? "monthly_reference" : "history";
+    return {
+      ...compareOfflineVersions(
+        left,
+        right,
+        { start: query.start, end: query.end, source },
+        analyzeOffline,
+      ),
+      left_version_id: query.left,
+      right_version_id: query.right,
+    };
+  }
+  const url = new URL("/api/version-comparison", location.href);
+  Object.entries(query).forEach(([key, value]) =>
+    url.searchParams.set(key, value),
+  );
+  const response = await fetch(url, {
+    signal,
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.headers.get("content-type")?.includes("application/json"))
+    throw new Error("Le serveur local de comparaison n’est pas disponible.");
+  const data = await response.json();
+  if (!response.ok || data.error)
+    throw new Error(data.error || "Comparaison indisponible.");
+  return data;
+}
+
+function useVersionComparison(query, enabled, attempt, catalogPayload) {
   const [result, setResult] = useState(null),
     [error, setError] = useState(null),
     [busy, setBusy] = useState(false);
@@ -233,39 +273,22 @@ function useVersionComparison(query, enabled, attempt) {
     if (!enabled) return;
     setResult(null);
     setError(null);
-    if (location.protocol === "file:") {
-      setError(
-        "La comparaison à dates libres nécessite le serveur local AlphaRank. Les versions et leurs archives restent consultables séparément.",
-      );
+    if (
+      !Array.isArray(catalogPayload.analysis?.offline_versions) &&
+      location.protocol === "file:"
+    ) {
+      setError("Ce fichier ne contient pas les données des autres versions.");
+      setBusy(false);
       return;
     }
     const abort = new AbortController();
-    const url = new URL("/api/version-comparison", location.href);
-    Object.entries(query).forEach(([key, value]) =>
-      url.searchParams.set(key, value),
-    );
     setBusy(true);
-    fetch(url, {
-      signal: abort.signal,
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    })
-      .then(async (response) => {
-        if (!response.headers.get("content-type")?.includes("application/json"))
-          throw new Error(
-            "Le serveur local de comparaison n’est pas disponible.",
-          );
-        const data = await response.json();
-        if (!response.ok || data.error)
-          throw new Error(data.error || "Comparaison indisponible.");
+    requestComparison(query, catalogPayload, abort.signal)
+      .then((data) => {
         if (!comparisonMatches(data, query))
           throw new Error(
             "La réponse ne correspond pas aux versions, dates et fréquence demandées.",
           );
-        return data;
-      })
-      .then((data) => {
         if (!abort.signal.aborted) setResult(data);
       })
       .catch((reason) => {
@@ -275,7 +298,7 @@ function useVersionComparison(query, enabled, attempt) {
         if (!abort.signal.aborted) setBusy(false);
       });
     return () => abort.abort();
-  }, [signature, enabled, attempt]);
+  }, [signature, enabled, attempt, catalogPayload]);
   const ready = comparisonMatches(result, query);
   return {
     result: ready ? result : null,
@@ -377,7 +400,7 @@ export function VersionMetrics({ result, field, left, right }) {
   );
 }
 
-export function VersionComparison({ payload }) {
+export function VersionComparison({ payload, catalogPayload = payload }) {
   const context = payload.analysis?.versions;
   const entries = context?.entries || [];
   const current = entries.find(
@@ -402,7 +425,14 @@ export function VersionComparison({ payload }) {
     applied,
     entries.length > 1,
     attempt,
+    catalogPayload,
   );
+  const useCollectionFile =
+    !Array.isArray(catalogPayload.analysis?.offline_versions) &&
+    typeof location !== "undefined" &&
+    location.protocol === "file:" &&
+    current?.id &&
+    current.id !== context.default_version_id;
   const left = entries.find((entry) => entry.id === applied.left),
     right = entries.find((entry) => entry.id === applied.right);
   const pending = JSON.stringify(draft) !== JSON.stringify(applied);
@@ -521,6 +551,17 @@ export function VersionComparison({ payload }) {
             <div className="analysis-error" role="alert">
               <h2>Cette comparaison n’est pas calculée</h2>
               <p>{formError || error}</p>
+              {useCollectionFile && (
+                <a
+                  href={versionHref(
+                    context,
+                    context.default_version_id,
+                    location.href,
+                  )}
+                >
+                  Comparer depuis le rapport principal
+                </a>
+              )}
             </div>
           ) : busy ? (
             <p className="calculation-indicator" role="status">

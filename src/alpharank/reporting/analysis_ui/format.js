@@ -17,11 +17,6 @@ export function sourcePolicy(source) {
       };
 }
 export const COMPOSED = "Portefeuille composé";
-export const DEFAULT_STRATEGIES = [
-  "Boosting · Top 5",
-  "Boosting tendance · Top 5",
-  BENCHMARK,
-];
 
 const COLORS = {
   "Legacy · Frequency": "#8053c5",

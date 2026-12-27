@@ -9,6 +9,10 @@ snapshot et calendrier SPY explicite. Aucun pointeur mutable ni réseau.
 Sorties : ledger quotidien, rapprochement mensuel, trous de couverture et KPI
 calculés sur les dates demandées ; combinaisons rééquilibrées mensuellement.
 
+Les modules `browser_*.mjs` calculent ces vues dans le rapport autonome à partir
+des ledgers scellés. Les tests comparent les résultats, la couverture et les
+dates effectives au moteur Python sur les mêmes entrées.
+
 `ledger.py` conserve le mode strict par défaut. La politique explicite
 `last_observed_mark_v1` porte le dernier cours ajusté connu depuis l'ancre
 du mois pour le seul titre sans clôture. Les dates/valeurs conservées, les

@@ -22,6 +22,7 @@ from alpharank.reporting.strategy_analysis.dataset import (
     read_performance_payload,
 )
 from alpharank.reporting.strategy_analysis.index import publish_report_index
+from alpharank.reporting.strategy_analysis.offline import attach_offline_inputs
 from alpharank.reporting.strategy_analysis.service import AnalysisQuery, query_analysis
 from alpharank.reporting.strategy_analysis.versions import backtest_version
 
@@ -34,6 +35,7 @@ def write_daily_analysis_report(
     source_report: Path | None = None,
     version_context: dict[str, Any] | None = None,
     valuation_policy: DailyValuationPolicy | None = None,
+    offline_versions: dict[str, str] | None = None,
 ) -> dict[str, Path]:
     """Preserve the full historical payload and add source-backed daily capabilities."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -51,8 +53,13 @@ def write_daily_analysis_report(
             "entries": [version],
         }
     combined = _daily_payload(dataset, generated_at_utc, version_context)
+    if offline_versions is not None:
+        combined["analysis"]["offline_versions"] = list(offline_versions)
     artifacts = _write_ledgers(dataset, output_dir)
-    report.write_text(render_performance_report_html(combined), encoding="utf-8")
+    report.write_text(
+        render_performance_report_html(combined, offline_versions=offline_versions),
+        encoding="utf-8",
+    )
     manifest, report_manifest = _write_manifests(
         dataset, report, artifacts, generated_at_utc, source_report
     )
@@ -114,16 +121,10 @@ def write_monthly_reference_report(
     dataset = AnalysisDataset(
         payload, {"monthly_reference": ledger}, {"monthly_reference": source}, benchmark_strategy
     )
-    initial = query_analysis(
-        dataset,
-        AnalysisQuery(
-            date.fromisoformat(source["min_date"]),
-            date.fromisoformat(source["max_date"]),
-            source="monthly_reference",
-        ),
-    )
+    start_day = date.fromisoformat(source["min_date"])
+    end_day = date.fromisoformat(source["max_date"])
     version = backtest_version(dataset)
-    payload["analysis"] = {
+    analysis = {
         "schema_version": 1,
         "endpoint": "/api/analysis",
         "default_source": "monthly_reference",
@@ -136,11 +137,14 @@ def write_monthly_reference_report(
             "default_version_id": version["id"],
             "entries": [version],
         },
-        "initial_view": initial,
+        "initial_view": query_analysis(
+            dataset, AnalysisQuery(start_day, end_day, source="monthly_reference")
+        ),
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     ledgers = _write_ledgers(dataset, output_dir)
-    report.write_text(render_performance_report_html(payload), encoding="utf-8")
+    combined = attach_offline_inputs(dataset, analysis=analysis)
+    report.write_text(render_performance_report_html(combined), encoding="utf-8")
     analysis_manifest, report_manifest = _write_manifests(
         dataset, report, ledgers, generated_at_utc, source_report=None
     )
@@ -152,34 +156,21 @@ def _daily_payload(
 ) -> dict[str, Any]:
     source = dataset.sources["history"]
     end = date.fromisoformat(source["max_date"])
-    start = max(date.fromisoformat(source["min_date"]), date(end.year, 1, 1))
+    start = date.fromisoformat(source["min_date"])
     initial = query_analysis(dataset, AnalysisQuery(start, end))
-    return dataset.payload | {
-        "generated_at_utc": generated_at_utc.isoformat(),
-        "analysis": {
-            "schema_version": 1,
-            "endpoint": "/api/analysis",
-            "default_source": "history",
-            "default_start": start.isoformat(),
-            "default_end": end.isoformat(),
-            "sources": dataset.sources,
-            "versions": version_context,
-            "initial_view": initial,
-            "coverage": dataset.history.coverage if dataset.history is not None else {},
-            "price_gaps": [
-                {
-                    "ticker": row["ticker"],
-                    "valuation_date": row["valuation_date"].isoformat(),
-                    "holding_month": row["holding_month"].isoformat(),
-                    "mark_date": row["mark_date"].isoformat() if row.get("mark_date") else None,
-                    "mark_value": row.get("mark_value"),
-                }
-                for row in dataset.history.gaps.iter_rows(named=True)
-            ]
-            if dataset.history is not None
-            else [],
-            "runtime": "Read-only local Python engine; custom KPI require the local service.",
-        },
+    analysis = {
+        "schema_version": 1,
+        "endpoint": "/api/analysis",
+        "default_source": "history",
+        "default_start": start.isoformat(),
+        "default_end": end.isoformat(),
+        "sources": dataset.sources,
+        "versions": version_context,
+        "initial_view": initial,
+        "coverage": dataset.history.coverage if dataset.history is not None else {},
+    }
+    return attach_offline_inputs(dataset, analysis=analysis) | {
+        "generated_at_utc": generated_at_utc.isoformat()
     }
 
 
@@ -269,6 +260,7 @@ def _code_proof() -> dict[str, str]:
         "portfolio/daily", "portfolio/composition", "portfolio/risk", "reporting/strategy_analysis"
     ]:
         paths.extend(sorted((package_root / name).glob("*.py")))
+    paths.extend(sorted((package_root / "portfolio/daily").glob("browser_*.mjs")))
     return {
         "alpharank/" + path.relative_to(package_root).as_posix(): sha256_path(path)
         for path in paths

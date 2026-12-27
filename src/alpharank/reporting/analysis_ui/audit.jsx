@@ -15,13 +15,9 @@ const monthlyLabel = (field) =>
 
 export function Holdings({ payload }) {
   const [current, setCurrent] = useState(true),
-    [strategy, setStrategy] = useState(
-      payload.strategy_order.find((name) => name === "Boosting · Top 5") ||
-        payload.strategy_order[0],
-    );
+    [strategy, setStrategy] = useState("");
   const [month, setMonth] = useState(payload.calendar.end),
-    [query, setQuery] = useState(""),
-    [page, setPage] = useState(0);
+    [query, setQuery] = useState("");
   const source = current
     ? payload.current_portfolio?.holdings || []
     : payload.holdings || [];
@@ -30,21 +26,19 @@ export function Holdings({ payload }) {
       source
         .filter(
           (row) =>
-            row.strategy === strategy &&
+            (!strategy || row.strategy === strategy) &&
             (current || row.holding_month === month) &&
             row.ticker.toLowerCase().includes(query.trim().toLowerCase()),
         )
         .sort(
           (a, b) =>
+            payload.strategy_order.indexOf(a.strategy) -
+              payload.strategy_order.indexOf(b.strategy) ||
             (a.selection_rank ?? 999) - (b.selection_rank ?? 999) ||
             a.ticker.localeCompare(b.ticker),
         ),
-    [source, strategy, current, month, query],
+    [source, strategy, current, month, query, payload.strategy_order],
   );
-  const update = (setter, value) => {
-    setter(value);
-    setPage(0);
-  };
   return (
     <section className="audit-view">
       <header className="section-heading">
@@ -60,13 +54,13 @@ export function Holdings({ payload }) {
         <div className="inline-tabs">
           <button
             className={current ? "active" : ""}
-            onClick={() => update(setCurrent, true)}
+            onClick={() => setCurrent(true)}
           >
             Dernier panier archivé
           </button>
           <button
             className={!current ? "active" : ""}
-            onClick={() => update(setCurrent, false)}
+            onClick={() => setCurrent(false)}
           >
             Historique complet
           </button>
@@ -76,8 +70,9 @@ export function Holdings({ payload }) {
           <select
             id="portfolio-strategy"
             value={strategy}
-            onChange={(e) => update(setStrategy, e.target.value)}
+            onChange={(e) => setStrategy(e.target.value)}
           >
+            <option value="">Toutes les stratégies</option>
             {payload.strategy_order
               .filter((name) => name !== BENCHMARK)
               .map((name) => (
@@ -91,7 +86,7 @@ export function Holdings({ payload }) {
             <select
               id="portfolio-month"
               value={month}
-              onChange={(e) => update(setMonth, e.target.value)}
+              onChange={(e) => setMonth(e.target.value)}
             >
               {payload.calendar.available_months.map((value) => (
                 <option key={value} value={value}>
@@ -108,7 +103,7 @@ export function Holdings({ payload }) {
             type="search"
             placeholder="SATS, DELL…"
             value={query}
-            onChange={(e) => update(setQuery, e.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
           />
         </label>
         <button
@@ -140,12 +135,14 @@ export function Holdings({ payload }) {
         </div>
       )}
       <div className="holdings-summary">
-        {rows.length} position{rows.length > 1 ? "s" : ""} · {strategy}
+        {rows.length} position{rows.length > 1 ? "s" : ""} ·{" "}
+        {strategy || "Toutes les stratégies"}
       </div>
       <div className="table-scroll">
         <table id="holdings-table">
           <thead>
             <tr>
+              <th>Stratégie</th>
               <th>Titre</th>
               <th>Rang</th>
               <th>Poids cible</th>
@@ -158,8 +155,9 @@ export function Holdings({ payload }) {
             </tr>
           </thead>
           <tbody id="holdings-body">
-            {rows.slice(page * 20, (page + 1) * 20).map((row) => (
-              <tr key={row.ticker}>
+            {rows.map((row) => (
+              <tr key={`${row.strategy}:${row.ticker}`}>
+                <td>{shortName(row.strategy)}</td>
                 <th>{row.ticker}</th>
                 <td>{format(row.selection_rank, "int")}</td>
                 <td>{format(row.target_weight, "pct")}</td>
@@ -185,20 +183,6 @@ export function Holdings({ payload }) {
           Aucune position ne correspond à ces filtres.
         </div>
       )}
-      <div className="pagination">
-        <button disabled={!page} onClick={() => setPage(page - 1)}>
-          Précédent
-        </button>
-        <span>
-          Page {page + 1} / {Math.max(1, Math.ceil(rows.length / 20))}
-        </span>
-        <button
-          disabled={(page + 1) * 20 >= rows.length}
-          onClick={() => setPage(page + 1)}
-        >
-          Suivant
-        </button>
-      </div>
     </section>
   );
 }

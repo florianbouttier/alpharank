@@ -1675,14 +1675,14 @@
     },
     {
       "domain": "reporting",
-      "duration_class": "medium",
-      "duration_seconds": 1.423,
+      "duration_class": "slow",
+      "duration_seconds": 2.032,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/reporting/test_daily_analysis_service.py",
       "suite": "unit",
-      "test_case_count": 14
+      "test_case_count": 17
     },
     {
       "domain": "reporting",
@@ -1851,7 +1851,7 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=targeted.xml tests/unit/replay/test_selection_replay.py tests/unit/reporting/test_selection_comparison.py",
+    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=targeted.xml tests/unit/reporting/test_daily_analysis_service.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2026-12-27"
   },
@@ -1868,7 +1868,7 @@
       "replay_governance": 24,
       "reporting": 12
     },
-    "duration_seconds": 266.757,
+    "duration_seconds": 267.366,
     "failure_count": 0,
     "file_count": 168,
     "outcome_counts": {
@@ -1881,6 +1881,6 @@
       "replay": 17,
       "unit": 101
     },
-    "test_case_count": 928
+    "test_case_count": 931
   }
 }

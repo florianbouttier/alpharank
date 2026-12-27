@@ -9,7 +9,9 @@ from typing import Any
 from alpharank.reporting.analysis_ui import load_analysis_ui_assets
 
 
-def render_performance_report_html(payload: dict[str, Any]) -> str:
+def render_performance_report_html(
+    payload: dict[str, Any], *, offline_versions: dict[str, str] | None = None
+) -> str:
     """Render the shared React analysis and its complete frozen source payload."""
     encoded = base64.b64encode(
         gzip.compress(
@@ -24,16 +26,18 @@ def render_performance_report_html(payload: dict[str, Any]) -> str:
     boot = r"""
 const PAYLOAD_GZIP_BASE64=__PACKED__;
 async function openReport() {
-  const bytes = Uint8Array.from(atob(PAYLOAD_GZIP_BASE64), value => value.charCodeAt(0));
-  if (!("DecompressionStream" in window)) throw new Error("Ce navigateur ne prend pas en charge la décompression du rapport.");
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const payload = JSON.parse(await new Response(stream).text());
+  const payload = await AlphaRankAnalysis.decodeReportPayload(PAYLOAD_GZIP_BASE64);
   AlphaRankAnalysis.mount(document.getElementById("app"), payload);
 }
 openReport().catch(error => {
   document.getElementById("app").textContent = "Chargement impossible : " + error.message;
 });
 """.replace("__PACKED__", json.dumps(encoded))
+    archived = "".join(
+        f'<script type="application/octet-stream" id="archive-{escape(identity)}">'
+        f"{escape(data)}</script>"
+        for identity, data in (offline_versions or {}).items()
+    )
     return (
         '<!doctype html>\n<html lang="fr"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -44,7 +48,7 @@ openReport().catch(error => {
         '<div id="app"><p class="initial-loading" role="status">Chargement de l’analyse…</p></div>'
         f"<noscript>{_static_summary(payload)}</noscript>"
         f"<script>/*\n{assets.licenses}\n*/\n{assets.bundle}</script>"
-        f"<script>{boot}</script></body></html>\n"
+        f"{archived}<script>{boot}</script></body></html>\n"
     )
 
 
@@ -58,6 +62,4 @@ def _static_summary(payload: dict[str, Any]) -> str:
         f"<p>Stratégies conservées : {escape(labels)}.</p>"
         f"<p>Historique réalisé : {escape(str(calendar.get('start', '')))}"
         f" au {escape(str(calendar.get('end', '')))}.</p>"
-        "<p>Les fenêtres quotidiennes personnalisées utilisent le service local Python "
-        "en lecture seule ; aucun calcul de KPI n’est dupliqué dans le navigateur.</p>"
     )

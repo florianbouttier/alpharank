@@ -68,12 +68,17 @@ def apply_valuation_policy(
     return payload | {"contracts": contracts}
 
 
-def read_performance_payload(path: Path) -> dict[str, Any]:
-    """Decode the embedded source payload, independent of its historical UI library."""
+def read_packed_performance_payload(path: Path) -> str:
+    """Read the reusable compressed payload from a generated report."""
     match = re.search(r'const PAYLOAD_GZIP_BASE64="([^"]+)"', path.read_text(encoding="utf-8"))
     if match is None:
         raise ValueError("The selected report has no sealed AlphaRank performance payload.")
-    payload = json.loads(gzip.decompress(base64.b64decode(match.group(1))))
+    return match.group(1)
+
+
+def read_performance_payload(path: Path) -> dict[str, Any]:
+    """Decode the embedded source payload, independent of its historical UI library."""
+    payload = json.loads(gzip.decompress(base64.b64decode(read_packed_performance_payload(path))))
     if not isinstance(payload, dict) or not {
         "monthly",
         "holdings",
