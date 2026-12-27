@@ -14,8 +14,9 @@ when the caller supplies an output path; they do not alter source files.
 - `run_ci_checks.py` runs the exact static, documentation and logical Pytest
   groups. `--group ci` reproduces the clean-checkout CI gate; `--group all` is
   the artifact-aware local pre-publication gate.
-- `check_roadmap.py` vérifie le message et le passage à `fait` dans le
-  tableau des priorités, sur l’index ou un commit. Les [hooks Git](hooks/README.md)
+- `check_roadmap.py` vérifie le message et la clôture dans le
+  [journal](../../docs/activity.md) sur l’index ou un commit. Il sait aussi lire
+  les versions antérieures à la séparation des tableaux. Les [hooks Git](hooks/README.md)
   utilisent le même contrôle.
   L’option `--range BASE TIP` contrôle les commits absents de la base,
   y compris ceux qui précèdent le dernier commit de la plage.

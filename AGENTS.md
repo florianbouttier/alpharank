@@ -67,7 +67,7 @@ Lire `docs/standards/git.md` avant tout commit.
   de blocage réel ou de demande de conserver le travail local, expliquer le
   motif, le statut et les fichiers concernés. Distinguer les travaux tiers.
 - Une demande d'exécuter un refresh, un replay, un backtest ou un run de
-  production important exige une preuve suivie dans la roadmap et le document
+  production important exige une preuve dans le journal et le document
   canonique concerné, puis son commit et son push, même lorsque les données,
   sorties et journaux générés restent volontairement ignorés par Git.
 - Relation stricte **1 tâche de roadmap = 1 commit = 1 identifiant**.
@@ -76,7 +76,8 @@ Lire `docs/standards/git.md` avant tout commit.
 - Message : `<type>(<TASK-ID>): <résumé impératif>`. Un seul champ
   `Roadmap-Task: <TASK-ID>` dans le bloc final, sans ligne vide entre champs.
 - Le même commit contient l'implémentation, les tests, la documentation et le
-  passage de la tâche à `fait`.
+  transfert de la ligne ouverte de `ROADMAP.md` vers `docs/activity.md`
+  avec le statut `fait`, la date et un lien vers la preuve.
 - Le corps du commit documente pourquoi, quoi, preuves exécutées, impact
   économique/data et risques restants.
 - Ne jamais mélanger reformatage, déplacement et changement métier.
@@ -100,8 +101,8 @@ Lire `docs/standards/git.md` avant tout commit.
   correction ultérieure reçoit une nouvelle tâche et un nouveau commit.
 
 Le hash du commit n'est pas recopié dans ce même commit, car son hash n'existe
-qu'après création. Le lien durable est le `TASK-ID`, présent dans la roadmap et
-dans le trailer `Roadmap-Task`; le hash se résout avec Git.
+qu'après création. Le lien durable est le `TASK-ID`, présent dans le journal
+et dans le trailer `Roadmap-Task`. Le hash se résout avec Git.
 
 ## 6. Standards de code et de données
 
@@ -128,8 +129,8 @@ dans le trailer `Roadmap-Task`; le hash se résout avec Git.
   un CSV sont des compléments, jamais le remplacement de ce livrable.
 - Ne pas créer de note isolée si un contrat, catalogue ou runbook existe.
 - Les preuves datées vont sous `docs/research/` ou `docs/archive/`.
-- `METHODOLOGY_AUDIT_ROADMAP.md` conserve le détail historique ; les tâches
-  actives et leur ordre vivent dans `ROADMAP.md`.
+- `ROADMAP.md` ordonne les tâches ouvertes. `docs/activity.md` recense les
+  réalisations. `METHODOLOGY_AUDIT_ROADMAP.md` conserve le détail des audits.
 - Chaque dossier maintenu possède un README court : responsabilité, entrées,
   sorties, enfants et contenu interdit.
 - Après changement documentaire ou structurel, exécuter

@@ -253,8 +253,9 @@ Le contrat complet est dans [`docs/standards/git.md`](docs/standards/git.md).
   coder.
 - Un commit référence la tâche :
   `refactor(CODE-003): remove runtime path injection`.
-- Le commit inclut implémentation, test ou preuve, documentation et passage de
-  la tâche à `fait`.
+- Le commit inclut implémentation, test ou preuve et documentation. Transférer
+  la ligne de la [roadmap](ROADMAP.md) vers le [journal](docs/activity.md) avec
+  l’état `fait`, la date et un lien vers la preuve dans ce même commit.
 - Le dépôt étant maintenu par une seule personne, la branche normale de travail
   et de publication est `main`. Une tâche autorisée est committée sur `main`,
   puis poussée immédiatement avec `git push origin main` ; aucune confirmation

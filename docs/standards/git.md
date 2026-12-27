@@ -24,6 +24,10 @@ cases ne sont pas des tâches indépendantes. Si une case peut être livrée,
 testée ou annulée séparément, elle doit devenir une ligne de roadmap avec son
 propre identifiant.
 
+La [roadmap](../../ROADMAP.md) contient les tâches ouvertes et le
+[journal d’activité](../activity.md) les clôtures. Chercher dans les deux
+tableaux avant d’attribuer un numéro ou un identifiant.
+
 ## 2. Une bonne tâche de roadmap
 
 Avant de coder, chaque ligne possède :
@@ -38,7 +42,7 @@ Avant de coder, chaque ligne possède :
 | validations | tests, replays, hashes ou contrôles attendus |
 | impact | code, data, économique, historique ou aucun |
 | rollback | manière de revenir au comportement précédent |
-| statut | `à faire`, `en cours`, `bloqué` ou `fait` |
+| statut | `à faire`, `en cours`, `bloqué`, `prêt à committer` ou `fait` dans le journal |
 
 Une tâche qui contient « et » entre deux résultats indépendants doit
 probablement être découpée.
@@ -67,8 +71,11 @@ CODE-003 — Nettoyer l'ingestion, corriger les données et refaire le dashboard
 5. Réaliser uniquement le périmètre annoncé.
 6. Exécuter les validations prévues.
 7. Relire le diff complet et le diff qui sera indexé.
-8. Mettre la tâche à `fait` dans le même ensemble indexé que le code, les tests
-   et la documentation.
+8. Transférer la ligne en tête du journal avec le même numéro et `TASK-ID`,
+   la date, un lien vers la preuve et l’état `fait`. Indexer ensemble les deux
+   tableaux modifiés, le code, les tests et la documentation. Si une tâche a
+   été créée puis terminée dans le même commit, seule sa clôture est visible
+   dans le diff. Conserver les critères durables dans le document canonique.
 9. Créer l'unique commit.
 10. Vérifier le commit créé avec `git show --stat` et `git show`.
 11. Pousser immédiatement avec `git push origin main`.
@@ -78,8 +85,8 @@ CODE-003 — Nettoyer l'ingestion, corriger les données et refaire le dashboard
 Un refresh, replay, backtest ou run de production important demandé par le
 propriétaire ne se termine pas seulement par des artefacts ignorés sous
 `data/`, `outputs/` ou `logs/`. Il crée une tâche atomique et met à jour une
-preuve suivie dans le document canonique du run ; cette preuve, son statut
-roadmap et ses hashes sont commités puis poussés selon le cycle ci-dessus.
+preuve suivie dans le document canonique du run. Cette preuve, la ligne du
+journal et les hashes du run sont commités puis poussés selon le cycle ci-dessus.
 
 Une tâche n'est `fait` que lorsque le commit existe et que ses validations sont
 documentées. Pour le suivi visible à distance, elle n'est publiée comme `faite`
@@ -160,7 +167,7 @@ Types autorisés :
 
 Règles du sujet :
 
-- `TASK-ID` en majuscules et identique à la roadmap ;
+- `TASK-ID` en majuscules et identique à celui du journal ;
 - verbe impératif, formulation précise ;
 - maximum 72 caractères recommandé ;
 - pas de point final ;
@@ -230,12 +237,12 @@ Le même commit contient :
 
 Le hash exact d'un commit ne peut pas être écrit à l'intérieur de ce même
 commit : son contenu participe au calcul du hash. Le lien canonique est donc le
-`TASK-ID`, présent dans le sujet, le trailer et la roadmap.
+`TASK-ID`, présent dans le sujet, le trailer et le journal.
 
 Résolution :
 
 ```bash
-git log --all --grep='Roadmap-Task: CODE-003' --format='%H %s'
+git log --fixed-strings --grep='Roadmap-Task: GIT-007' --format='%H %s'
 ```
 
 Un registre de release peut recopier les hashes après coup, mais ce registre est
@@ -367,7 +374,7 @@ exige une demande explicite nommant la branche et une revue de l'impact distant.
 - [ ] son identifiant apparaît dans le sujet et dans un unique champ final `Roadmap-Task` ;
 - [ ] critères d'acceptation remplis ;
 - [ ] un seul objectif atomique ;
-- [ ] code, tests, docs et statut roadmap réunis ;
+- [ ] code, tests, docs et clôture dans le journal réunis ;
 - [ ] message et corps complets ;
 - [ ] validations réellement exécutées ;
 - [ ] impact économique/data déclaré ;

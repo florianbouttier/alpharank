@@ -23,7 +23,7 @@ Le premier candidat mensuel `ec28cdeb…fd3` avait passé le validateur de
 composition mais perdait 266 clés présentes dans l’archive d’octobre
 `e0e6045a…ef95a`. Le moteur commun a ensuite refusé six positions TTD détenues
 en septembre. La passerelle de maturité des sortants de
-[`DATA-039`](../../ROADMAP.md#détail-de-data-039) limite le retéléchargement aux
+[`DATA-039`](../archive/roadmap_20261227.md#détail-de-data-039) limite le retéléchargement aux
 retraits récents. Pour conserver les cours validés après cette fenêtre, la
 composition suivante reprend la lignée prix exacte de l’archive d’octobre.
 
