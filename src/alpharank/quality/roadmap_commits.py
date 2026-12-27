@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import subprocess
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 _TASK = r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[0-9]+"
@@ -13,6 +14,15 @@ _SUBJECT = re.compile(
 )
 _TRAILER = re.compile(r"^\s*Roadmap-Task\s*:", re.IGNORECASE | re.MULTILINE)
 _MASTER = "## 2. Priorités actives"
+_JOURNAL = "docs/activity.md"
+_CLOSED = "## Tâches terminées"
+
+
+@dataclass(frozen=True, slots=True)
+class _Register:
+    tasks: frozenset[str]
+    done: frozenset[str]
+    split: bool
 
 
 def _git(root: Path, *args: str, stdin: str | None = None) -> str:
@@ -38,43 +48,64 @@ def _message_task(root: Path, message: str) -> str:
     return task
 
 
-def _master_rows(markdown: str) -> list[str]:
-    """Read only the first table in the active section, ignoring historical detail rows."""
+def _master_rows(markdown: str, heading: str) -> list[str]:
+    """Keep the header even when there are no open tasks left."""
     lines = markdown.splitlines()
-    if lines.count(_MASTER) != 1:
-        raise ValueError(f"ROADMAP.md : section unique attendue « {_MASTER} ».")
-    section = lines[lines.index(_MASTER) + 1 :]
+    if lines.count(heading) != 1:
+        raise ValueError(f"ROADMAP.md / {_JOURNAL} : section unique attendue « {heading} ».")
+    section = lines[lines.index(heading) + 1 :]
     rows = []
     for line in section:
         if line.startswith("|"):
             rows.append(line)
         elif rows or line.startswith("#"):
             break
-    if len(rows) < 3 or "TASK-ID" not in rows[0] or "Statut" not in rows[0]:
-        raise ValueError("ROADMAP.md : tableau des priorités absent ou invalide.")
+    if len(rows) < 2 or "TASK-ID" not in rows[0] or "Statut" not in rows[0]:
+        raise ValueError(f"ROADMAP.md / {_JOURNAL} : tableau invalide sous « {heading} ».")
     return rows[2:]
 
 
-def _completed(markdown: str) -> set[str]:
-    seen = set()
-    done = set()
-    for row in _master_rows(markdown):
+def _table(root: Path, revision: str, path: str, heading: str) -> dict[str, str]:
+    markdown = _git(root, "cat-file", "blob", f"{revision}:{path}")
+    statuses = {}
+    for row in _master_rows(markdown, heading):
         cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", row.strip().strip("|"))]
         if len(cells) != 5 or not cells[0].isdigit() or not re.fullmatch(rf"`{_TASK}`", cells[1]):
-            raise ValueError(f"ROADMAP.md : ligne de tâche invalide : {row[:90]}")
+            raise ValueError(f"{path} : ligne de tâche invalide : {row[:90]}")
         task = cells[1][1:-1]
-        if task in seen:
-            raise ValueError(f"ROADMAP.md : identifiant en double : {task}.")
-        seen.add(task)
-        if cells[-1] == "fait":
-            done.add(task)
-    return done
+        if task in statuses:
+            raise ValueError(f"{path} : identifiant en double : {task}.")
+        statuses[task] = cells[-1]
+    return statuses
+
+
+def _register(root: Path, revision: str) -> _Register:
+    """Resolve both tables from the same commit, or both from the actual Git index."""
+    roadmap = _table(root, revision, "ROADMAP.md", _MASTER)
+    listing = ("ls-tree", "--name-only", revision) if revision else ("ls-files", "--cached")
+    if not _git(root, *listing, "--", _JOURNAL):
+        done = frozenset(task for task, status in roadmap.items() if status == "fait")
+        return _Register(frozenset(roadmap), done, False)
+    journal = _table(root, revision, _JOURNAL, _CLOSED)
+    overlap = roadmap.keys() & journal.keys()
+    if overlap:
+        raise ValueError(f"ROADMAP.md et {_JOURNAL} : doublons {sorted(overlap)}.")
+    if not set(roadmap.values()) <= {"à faire", "en cours", "bloqué", "prêt à committer"}:
+        raise ValueError("ROADMAP.md : seules les tâches ouvertes sont admises.")
+    if set(journal.values()) != {"fait"}:
+        raise ValueError(f"{_JOURNAL} doit contenir uniquement des tâches faites.")
+    return _Register(frozenset(roadmap.keys() | journal.keys()), frozenset(journal), True)
 
 
 def _check_transition(root: Path, message: str, parent: str, target: str) -> str:
     task = _message_task(root, message)
-    previous = _completed(_git(root, "cat-file", "blob", f"{parent}:ROADMAP.md"))
-    current = _completed(_git(root, "cat-file", "blob", f"{target}:ROADMAP.md"))
+    before = _register(root, parent)
+    after = _register(root, target)
+    if before.split and not after.split:
+        raise ValueError(f"Journal retiré : {_JOURNAL}.")
+    if after.split and before.tasks - after.tasks:
+        raise ValueError(f"ROADMAP.md : tâches perdues : {sorted(before.tasks - after.tasks)}.")
+    previous, current = before.done, after.done
     if previous - current:
         raise ValueError(f"ROADMAP.md : tâches faites retirées : {sorted(previous - current)}.")
     if current - previous != {task}:
@@ -143,7 +174,7 @@ def validate_handoff(root: Path, tasks: Sequence[str]) -> dict[str, str]:
     if pending:
         raise ValueError(f"Fichiers locaux à examiner avant clôture :\n{pending.rstrip()}")
     head = _published_head(root)
-    completed = _completed(_git(root, "cat-file", "blob", f"{head}:ROADMAP.md"))
+    completed = _register(root, head).done
     confirmed = {}
     for task in tasks:
         if task not in completed:

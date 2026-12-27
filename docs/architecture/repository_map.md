@@ -2,11 +2,11 @@
 
 **Rôle : document canonique d'architecture du dépôt.**
 
-**Révision du 27 décembre 2026 (GIT-006).**
+**Révision du 27 décembre 2026 (GIT-007).**
 
 L’inventaire contient 301 fichiers Python de bibliothèque et 178 scripts.
 Aucun dossier ne dépasse la limite de 20 fichiers Python directs. Le catalogue
-recense 955 cas dans 169 fichiers de tests. La mise à jour a remesuré 24 cas
+recense 962 cas dans 169 fichiers de tests. La mise à jour a remesuré 31 cas
 dans un fichier. Les durées et résultats des autres fichiers proviennent
 du précédent catalogue. Le nombre recensé ne vaut pas exécution intégrale.
 

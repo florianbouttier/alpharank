@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 955,
+  "node_count": 962,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -671,6 +671,12 @@
     "test_roadmap_commits.py::test_handoff_reports_local_work_without_touching_it[staged]",
     "test_roadmap_commits.py::test_handoff_reports_local_work_without_touching_it[unstaged]",
     "test_roadmap_commits.py::test_handoff_reports_local_work_without_touching_it[untracked]",
+    "test_roadmap_commits.py::test_invalid_split_fails_closed[done-active]",
+    "test_roadmap_commits.py::test_invalid_split_fails_closed[duplicate-id]",
+    "test_roadmap_commits.py::test_invalid_split_fails_closed[lost-history]",
+    "test_roadmap_commits.py::test_invalid_split_fails_closed[lost-open]",
+    "test_roadmap_commits.py::test_invalid_split_fails_closed[pending-journal]",
+    "test_roadmap_commits.py::test_invalid_split_fails_closed[repeat]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[detached]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[duplicate]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[extra]",
@@ -681,6 +687,7 @@
     "test_roadmap_commits.py::test_pre_push_checks_intermediate_changes_before_updating_main[False]",
     "test_roadmap_commits.py::test_pre_push_checks_intermediate_changes_before_updating_main[True]",
     "test_roadmap_commits.py::test_range_checks_every_commit_but_excludes_historical_base",
+    "test_roadmap_commits.py::test_split_keeps_index_history_and_handoff_in_sync",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[duplicate]",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[missing]",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[multiple]",
@@ -958,7 +965,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "6d30392fe12713bb02a94474d1da66487245998d8cdf425efc5981d6c306b78a",
+  "node_ids_sha256": "3a89eeebf2a8a5008ba086eef1c21e183c0359d07eaaf606ec817e742a51be5f",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

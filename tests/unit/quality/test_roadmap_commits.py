@@ -254,3 +254,55 @@ def test_handoff_detects_unpushed_commit_and_wrong_branch(tmp_path: Path) -> Non
     _git(root, "switch", "-qc", "experiment")
     with pytest.raises(ValueError, match="branche"):
         validate_handoff(root, ["GIT-005"])
+
+
+def _journal(root: Path, rows: str) -> None:
+    path = root / "docs/activity.md"
+    path.parent.mkdir(exist_ok=True)
+    header = _HEADER.replace("## 2. Priorités actives", "## Tâches terminées")
+    path.write_text(header + rows, encoding="utf-8")
+    _git(root, "add", "docs/activity.md")
+
+
+def test_split_keeps_index_history_and_handoff_in_sync(tmp_path: Path) -> None:
+    from alpharank.quality.roadmap_commits import validate_handoff
+
+    root = _published(tmp_path)
+    current = _OLD + _NEW + _NEW.replace("3 | `GIT-004", "4 | `GIT-005")
+    task = _NEW.replace("3 | `GIT-004", "5 | `GIT-006")
+    _stage(root, task.replace("GIT-006", "GIT-007").replace("fait", "à faire"))
+    _journal(root, current + task)
+    (root / "docs/activity.md").write_text("draft", encoding="utf-8")
+    message = _MESSAGE.replace("GIT-004", "GIT-006")
+    assert validate_staged(root, message) == "GIT-006"
+    _journal(root, current + task)
+    _git(root, "commit", "-qm", message)
+    _stage(root, "")
+    _journal(root, current + task + task.replace("GIT-006", "GIT-007"))
+    _git(root, "commit", "-qm", message.replace("GIT-006", "GIT-007"))
+    _git(root, "push", "-q", "origin", "main")
+    assert validate_commit(root, "HEAD^^") == "GIT-005"
+    assert validate_commit(root, "HEAD^") == "GIT-006"
+    assert validate_commit(root, "HEAD") == "GIT-007"
+    tasks = ["GIT-004", "GIT-005", "GIT-006", "GIT-007"]
+    assert list(validate_handoff(root, tasks)) == tasks
+
+
+@pytest.mark.parametrize(
+    ("active", "journal"),
+    [
+        ("", _NEW),
+        (_NEW.replace("fait", "à faire"), _OLD + _NEW),
+        ("", _OLD + _NEW.replace("fait", "en cours")),
+        (_NEW, _OLD),
+        ("", _OLD + _NEW.replace("GIT-004", "GIT-005")),
+        ("", _OLD + _NEW + _NEW),
+    ],
+    ids=["lost-history", "duplicate-id", "pending-journal", "done-active", "lost-open", "repeat"],
+)
+def test_invalid_split_fails_closed(tmp_path: Path, active: str, journal: str) -> None:
+    _repository(tmp_path)
+    _stage(tmp_path, active)
+    _journal(tmp_path, journal)
+    with pytest.raises(ValueError, match="ROADMAP|activity"):
+        validate_staged(tmp_path, _MESSAGE)

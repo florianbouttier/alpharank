@@ -1,6 +1,6 @@
 # Roadmap maître AlphaRank
 
-**Dernière mise à jour : 2026-11-24.**
+**Dernière mise à jour : 2026-12-27.**
 
 **Statut : seule source des priorités actives.**
 
@@ -236,6 +236,28 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 197 | `GIT-004` | bloquer localement un commit sans tâche unique | comparer le sujet et le trailer Git à la transition indexée vers fait | fait |
 | 198 | `GIT-005` | contrôler chaque commit transmis à GitHub | vérifier les plages poussées et proposées, sans requalifier le passé | fait |
 | 199 | `GIT-006` | vérifier la publication avant le compte rendu | signaler tâche absente, modifications locales et écart de publication | fait |
+| 200 | `GIT-007` | adapter le contrôle Git au journal des tâches terminées | couverture des deux formats, index, migrations, doublons et clôture distante | fait |
+| 201 | `DOC-025` | séparer les priorités ouvertes du journal d’activité | 16 tâches ouvertes préservées, archive réversible et correspondance des commits vérifiée | à faire |
+| 202 | `DOC-026` | retracer les grandes étapes techniques | lier chaque étape aux tâches et aux sources suivies | à faire |
+| 203 | `DOC-027` | expliquer les décisions structurantes | relier chaque choix à sa raison et aux conséquences pour le code | à faire |
+| 204 | `DOC-028` | guider la reprise sur un clone ou un poste configuré | tester la procédure sans données et détailler les prérequis locaux | à faire |
+| 205 | `DOC-029` | aligner la procédure mensuelle sur la résolution de la source officielle | vérifier le chemin par défaut, isoler les exemples historiques SEC et les replays | à faire |
+| 206 | `DOC-030` | aligner les contrats du rapport et du moteur de portefeuille | contrôler les chemins actifs et la frontière entre le navigateur et Python | à faire |
+| 207 | `DOC-031` | organiser la prise en main en quinze minutes | contrôler la navigation, les liens et la reprise sur un clone propre | à faire |
+
+### Passation et suivi d’activité
+
+Les vérifications portent sur Git, les liens et les contrats. Ce lot ne change
+aucune méthode économique, donnée ni priorité métier.
+
+- `GIT-007` — Contrôle de publication et tests Git. Aucun changement de priorité. Retour au lecteur historique avant migration.
+- `DOC-025` — Roadmap, journal, archive et guide Git. Aucun changement de statut métier. Reconstituer la vue depuis le cliché et le journal.
+- `DOC-026` — Architecture et index. Vérifier la chronologie par Git. Retour à la carte seule.
+- `DOC-027` — Architecture et index. Comparer les contrats au code. Retour aux contrats individuels.
+- `DOC-028` — Procédures et liens, sans exécution de production. Retour aux commandes existantes.
+- `DOC-029` — Runbook et index des données. Revue du code et tests ciblés. Retour à la procédure précédente.
+- `DOC-030` — Documentation portefeuille et reporting. Vérifier les lecteurs, sans changer le moteur. Retour aux documents précédents.
+- `DOC-031` — Entrées du dépôt et README de tests. Retour au parcours antérieur.
 
 ### Moteur de portefeuille et diversification
 

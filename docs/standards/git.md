@@ -363,7 +363,7 @@ exige une demande explicite nommant la branche et une revue de l'impact distant.
 
 ## 15. Checklist finale
 
-- [ ] une seule tâche passe à `fait` dans le tableau des priorités actives ;
+- [ ] une seule tâche passe à `fait` dans le registre suivi ;
 - [ ] son identifiant apparaît dans le sujet et dans un unique champ final `Roadmap-Task` ;
 - [ ] critères d'acceptation remplis ;
 - [ ] un seul objectif atomique ;
@@ -388,11 +388,19 @@ pour ce seul dépôt.
 git config --local core.hooksPath scripts/quality/hooks
 ```
 
-Le hook `commit-msg` lit le message et la version **indexée** de `ROADMAP.md`.
-Dans le tableau « Priorités actives », une seule tâche doit être ajoutée à
-l’état `fait` ou passer à cet état. Les tâches déjà faites sont conservées.
-Le sujet, le champ final reconnu par Git et la tâche clôturée doivent porter
-le même identifiant. Les lignes du journal détaillé peuvent le reprendre.
+Le hook `commit-msg` compare le message et les fichiers **indexés** à la
+version du parent. Chaque révision est lue selon son propre format.
+
+- Sans `docs/activity.md`, le tableau « Priorités actives » de `ROADMAP.md`
+  contient les tâches ouvertes et terminées.
+- Dès que le journal existe, ce tableau ne contient que les tâches ouvertes.
+  Seul le tableau « Tâches terminées » de `docs/activity.md` porte l’état
+  `fait`. Un identifiant ne peut figurer dans les deux tableaux. Conserver
+  tous les identifiants pendant la migration puis dans chaque commit.
+
+Une seule tâche supplémentaire doit être terminée. Les tâches déjà faites
+le restent. Le sujet, le champ final reconnu par Git et la tâche clôturée
+doivent porter le même identifiant.
 
 Pour diagnostiquer un message avant le commit ou vérifier un commit existant,
 utiliser le même contrôle en lecture seule.
@@ -439,7 +447,7 @@ python scripts/quality/check_roadmap.py --handoff GIT-003 GIT-004
 Le contrôle examine les fichiers indexés, modifiés et non suivis, hors fichiers
 ignorés. Il exige ensuite la branche `main`, compare son hash à `origin/main`
 et à la référence lue directement sur le serveur. Il vérifie que chaque tâche
-est faite dans la roadmap publiée et retrouve son unique commit conforme.
+est faite dans le registre publié et retrouve son unique commit conforme.
 Un résultat positif indique les hashes des tâches vérifiées.
 
 En cas d’écart, traiter les fichiers de la tâche et vérifier la publication.

@@ -29,4 +29,6 @@ This package is the first strict Mypy scope. A later package may join the
 `files` list only after its own strict check is green without broad ignores.
 
 `roadmap_commits.py` compare le sujet, le champ final lu par Git et la seule
-tâche clôturée dans la version de la roadmap propre au commit.
+tâche clôturée. Il lit la roadmap et son éventuel journal dans la même
+révision ou dans l’index. Il refuse les doublons et les pertes de tâches
+au passage du tableau unique aux deux registres.
