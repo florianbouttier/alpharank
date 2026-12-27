@@ -222,6 +222,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 184 | `DOC-024` | cartographier les dépendances du moteur | lecteurs, anciennes interfaces et limites vérifiés sur les sources | fait |
 | 185 | `CODE-024` | regrouper les compositions de poches | interfaces historiques conservées, parité des grilles et du mix | fait |
 | 186 | `METH-029` | partager les corrélations brutes et actives | calcul commun sur rendements alignés, matrices contrôlées et parité des diagnostics | fait |
+| 187 | `METH-027` | rendre interchangeables les règles de pondération | aucun poids Max Sharpe modifié, calendrier et bornes vérifiés | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -232,6 +233,7 @@ production, sans modification des sélections historiques ni des données publi�
 - `DOC-024` — carte d’architecture. Parité sur entrées valides. Retour possible en choisissant de consulter la carte antérieure.
 - `CODE-024` — portfolio/composition et façades. Parité sur entrées valides. Retour possible en choisissant de reprendre les implémentations avant extraction.
 - `METH-029` — portfolio/risk, composition et tests. Parité sur entrées valides. Retour possible en choisissant de reprendre le calcul local.
+- `METH-027` — optimizers et contrat de décision. Parité sur entrées valides. Retour possible en choisissant de conserver la règle Max Sharpe.
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

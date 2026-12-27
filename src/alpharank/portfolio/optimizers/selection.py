@@ -12,7 +12,13 @@ from numpy.typing import NDArray
 
 from alpharank.portfolio.allocation import CASH_WEIGHT_KEY, equal_weights
 from alpharank.portfolio.contracts import validate_holdings
-from alpharank.portfolio.optimizers.max_sharpe import SharpeConfig, maximize_sharpe
+from alpharank.portfolio.optimizers.max_sharpe import SharpeConfig
+from alpharank.portfolio.optimizers.policy import (
+    AllocationSample,
+    SharpeRule,
+    WeightDecision,
+    WeightRule,
+)
 
 KEY = ("decision_month", "holding_month", "ticker")
 
@@ -79,7 +85,7 @@ def nomination_union(signals: Mapping[str, pl.DataFrame]) -> pl.DataFrame:
 
 
 def _prepare_market(
-    nominations: pl.DataFrame, prices: pl.DataFrame, sessions: pl.Series
+    nominations: pl.DataFrame, prices: pl.DataFrame, sessions: pl.Series, benchmark: str | None
 ) -> _Market:
     if sessions.dtype != pl.Date or sessions.null_count() or sessions.n_unique() != len(sessions):
         raise ValueError("Market sessions must be distinct non-null dates.")
@@ -92,6 +98,8 @@ def _prepare_market(
     if missing:
         raise ValueError(f"Missing completed market month: {min(missing)}.")
     names = sorted(nominations["ticker"].unique().to_list())
+    if benchmark is not None and benchmark not in names:
+        names.append(benchmark)
     last = max(ends[k] for k in nominations["decision_month"].unique())
     quotes = prices.select("date", "ticker", "adjusted_close").filter(
         pl.col("ticker").is_in(names), pl.col("date") <= days[last]
@@ -109,8 +117,8 @@ def _prepare_market(
 
 
 def _trailing_sample(
-    market: _Market, month: date, names: list[str], lookback: int
-) -> tuple[NDArray[np.float64], list[date]]:
+    market: _Market, month: date, names: list[str], lookback: int, benchmark: str | None
+) -> tuple[AllocationSample, list[date]]:
     end = market.ends[month]
     columns = [market.columns[n] for n in names]
     current = market.prices[end, columns]
@@ -124,23 +132,33 @@ def _trailing_sample(
     observed = np.asarray(np.isfinite(window).all(axis=1), dtype=np.bool_)
     indices = np.flatnonzero(observed[:-1] & observed[1:])
     returns = window[indices + 1] / window[indices] - 1.0
-    return returns, [market.days[start + int(i) + 1] for i in indices]
+    returns.setflags(write=False)
+    reference = None
+    if benchmark is not None:
+        levels = market.prices[start:end, market.columns[benchmark]]
+        pairs = levels[np.column_stack((indices, indices + 1))]
+        if not np.isfinite(pairs).all() or np.any(pairs <= 0):
+            raise ValueError(f"Missing or invalid benchmark observation for {month}.")
+        reference = pairs[:, 1] / pairs[:, 0] - 1.0
+        reference.setflags(write=False)
+    dates = [market.days[start + int(i) + 1] for i in indices]
+    return AllocationSample(returns, reference), dates
 
 
 def _allocate_month(
-    candidates: pl.DataFrame, market: _Market, policy: SelectionPolicy
+    candidates: pl.DataFrame, market: _Market, policy: SelectionPolicy, rule: WeightRule
 ) -> tuple[pl.DataFrame, dict[str, object]]:
     month = candidates["decision_month"][0]
     names = candidates["ticker"].to_list()
-    if policy.optimizer.max_weight < 1 / len(names):
+    if not 1 / len(names) <= rule.max_weight <= 1:
         raise ValueError(f"Infeasible position cap for {len(names)} nominations at {month}.")
-    sample, dates = _trailing_sample(market, month, names, policy.lookback)
+    sample, dates = _trailing_sample(market, month, names, policy.lookback, rule.benchmark_ticker)
     if len(dates) < policy.minimum:
-        weights = equal_weights(len(names))
-        status, expected = "equal_short_history", None
+        solution = WeightDecision(equal_weights(len(names)), "equal_short_history")
     else:
-        solution = maximize_sharpe(sample, policy.optimizer)
-        weights, status, expected = solution.weights, solution.status, solution.expected_sharpe
+        solution = rule.solve(sample)
+    solution.validate(len(names), rule.max_weight)
+    weights = solution.weights
     signal_date = market.days[market.ends[month]]
     rows = candidates.with_columns(
         pl.lit(policy.strategy).alias("strategy"),
@@ -155,10 +173,10 @@ def _allocate_month(
         "first_return_date": dates[0] if dates else None,
         "last_return_date": dates[-1] if dates else None,
         "observations": len(dates),
-        "status": status,
+        "status": solution.status,
         "candidate_count": len(names),
         "selected_count": int(np.count_nonzero(weights)),
-        "expected_sharpe": expected,
+        "expected_sharpe": solution.expected_sharpe,
     }
     return rows, audit
 
@@ -168,19 +186,24 @@ def allocate_union(
     prices: pl.DataFrame,
     sessions: pl.Series,
     policy: SelectionPolicy = SelectionPolicy(),
+    *,
+    rule: WeightRule | None = None,
 ) -> SelectionAllocation:
     """Consume any number of monthly selectors on an authoritative trading calendar.
 
     Signals must use canonical instrument keys for each decision. Feed only nominated
     rows. The caller supplies adjusted closes for the same instruments and vintage.
     The separate price calendar must include at least the following month's first
-    session. Outcome fields are not read and no training or valuation is performed.
+    session. By default SharpeRule uses policy.optimizer. An explicit rule
+    owns its position cap and declares its optional benchmark by ticker.
+    Outcome fields are not read and no training or valuation is performed.
     """
     union = nomination_union(signals)
-    market = _prepare_market(union, prices, sessions)
+    selected_rule = SharpeRule(policy.optimizer) if rule is None else rule
+    market = _prepare_market(union, prices, sessions, selected_rule.benchmark_ticker)
     rows, audit = zip(
         *(
-            _allocate_month(group, market, policy)
+            _allocate_month(group, market, policy, selected_rule)
             for group in union.partition_by("decision_month", maintain_order=True)
         ),
         strict=True,

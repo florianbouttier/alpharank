@@ -1,7 +1,9 @@
 """Contract tests for composable, chronological portfolio selection."""
 
+from dataclasses import dataclass
 from datetime import date
 
+import numpy as np
 import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
@@ -13,6 +15,7 @@ from alpharank.portfolio.optimizers import (
     nomination_union,
     realize_targets,
 )
+from alpharank.portfolio.optimizers.policy import AllocationSample, SharpeRule, WeightDecision
 from alpharank.portfolio.simulation import simulate_weighted_portfolio
 
 DAYS = [date(2024, 1, i) for i in [23, 24, 25, 26, 29, 30, 31]] + [date(2024, 2, 1)]
@@ -137,3 +140,62 @@ def test_reusing_targets_and_extending_the_calendar_preserves_the_past() -> None
     )
     composed = allocate_union({"x": single.targets, "all": base}, _prices(), SESSIONS, POLICY)
     assert_frame_equal(composed.targets, single.targets)
+
+
+@dataclass(frozen=True)
+class _SampleRule:
+    max_weight: float = 0.8
+    benchmark_ticker: str | None = "C"
+    weights: tuple[float, ...] = (0.25, 0.75)
+
+    def solve(self, sample: AllocationSample) -> WeightDecision:
+        assert sample.anchor is None
+        assert sample.returns.shape == (5, 2)
+        assert not sample.returns.flags.writeable
+        assert sample.returns[0] == pytest.approx([92 / 90 - 1, 0.1])
+        assert sample.benchmark is not None
+        assert not sample.benchmark.flags.writeable
+        assert sample.benchmark == pytest.approx([-0.1, 10 / 9 - 1, 0.1, 14 / 11 - 1, 0])
+        return WeightDecision(np.array(self.weights), "custom")
+
+
+def test_rules_share_the_calendar_and_never_see_the_signal_close() -> None:
+    sources = {"s": _nominations("B", "A")}
+    altered = _prices().with_columns(
+        pl.when(pl.col("date") >= DAYS[-2])
+        .then(200)
+        .otherwise(pl.col("adjusted_close"))
+        .alias("adjusted_close")
+    )
+    allocation = allocate_union(sources, altered.reverse(), SESSIONS, POLICY, rule=_SampleRule())
+    assert allocation.targets["target_weight"].to_list() == [0.25, 0.75]
+    assert allocation.audit["expected_sharpe"][0] is None
+    assert allocation.audit["status"][0] == "custom"
+    missing = altered.filter(~((pl.col("ticker") == "C") & (pl.col("date") == DAYS[2])))
+    with pytest.raises(ValueError, match="benchmark"):
+        allocate_union(sources, missing, SESSIONS, POLICY, rule=_SampleRule())
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [(0.8,), (0.15, 0.85), (0.1, 0.2), (-0.1, 1.1), (float("nan"), 0.5)],
+)
+def test_invalid_decisions_never_reach_the_simulator(weights: tuple[float, ...]) -> None:
+    with pytest.raises(ValueError, match="weights"):
+        allocate_union(
+            {"s": _nominations("A", "B")},
+            _prices(),
+            SESSIONS,
+            POLICY,
+            rule=_SampleRule(weights=weights),
+        )
+
+
+def test_sharpe_policy_is_interchangeable_and_reproduces_the_default_exactly() -> None:
+    signals = {"s": _nominations("A", "B", "C")}
+    baseline = allocate_union(signals, _prices(), SESSIONS, POLICY)
+    explicit = allocate_union(
+        signals, _prices(), SESSIONS, POLICY, rule=SharpeRule(POLICY.optimizer)
+    )
+    assert_frame_equal(explicit.targets, baseline.targets, check_exact=True)
+    assert_frame_equal(explicit.audit, baseline.audit, check_exact=True)
