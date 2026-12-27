@@ -424,3 +424,26 @@ vérification porte sur le dernier commit.
 Sur GitHub, une erreur est signalée après réception. Seul le contrôle local
 peut interrompre l’envoi avant ce point. Ne pas réécrire un commit déjà créé
 pour faire disparaître une erreur. Identifier le commit et signaler le blocage.
+
+## 18. Clôture d’une réalisation
+
+Le hook de push avertit si des fichiers locaux restent à examiner. Il ne peut
+pas détecter une session dans laquelle aucun push n’est tenté. Avant de rendre
+compte du travail, lancer le contrôle de clôture avec chaque identifiant du lot.
+
+```bash
+git fetch origin --prune
+python scripts/quality/check_roadmap.py --handoff GIT-003 GIT-004
+```
+
+Le contrôle examine les fichiers indexés, modifiés et non suivis, hors fichiers
+ignorés. Il exige ensuite la branche `main`, compare son hash à `origin/main`
+et à la référence lue directement sur le serveur. Il vérifie que chaque tâche
+est faite dans la roadmap publiée et retrouve son unique commit conforme.
+Un résultat positif indique les hashes des tâches vérifiées.
+
+En cas d’écart, traiter les fichiers de la tâche et vérifier la publication.
+Pour du travail tiers ou explicitement gardé local, conserver les fichiers,
+signaler leur présence et distinguer le résultat du contrôle global des
+tâches dont la publication est confirmée. Ne jamais nettoyer le dépôt ni
+publier le travail d’un tiers pour obtenir un résultat positif.

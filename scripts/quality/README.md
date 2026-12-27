@@ -19,3 +19,5 @@ when the caller supplies an output path; they do not alter source files.
   utilisent le même contrôle.
   L’option `--range BASE TIP` contrôle les commits absents de la base,
   y compris ceux qui précèdent le dernier commit de la plage.
+  Après le push, `--handoff TASK-ID [TASK-ID ...]` vérifie la publication
+  sur le serveur et signale les fichiers locaux restant à examiner.

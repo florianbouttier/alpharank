@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
 _TASK = r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[0-9]+"
@@ -119,3 +120,43 @@ def validate_range(root: Path, base: str, tip: str) -> list[str]:
             raise ValueError(f"Plusieurs commits pour {task}.")
         tasks.append(task)
     return tasks
+
+
+def _published_head(root: Path) -> str:
+    if _git(root, "branch", "--show-current").strip() != "main":
+        raise ValueError("Clôture attendue sur la branche main.")
+    head = _resolve(root, "HEAD")
+    tracking = _resolve(root, "refs/remotes/origin/main")
+    remote = _git(root, "ls-remote", "--exit-code", "origin", "refs/heads/main").split()[0]
+    if not head == tracking == remote:
+        raise ValueError(
+            f"Publication non confirmée. main={head}, origin/main={tracking}, serveur={remote}."
+        )
+    return head
+
+
+def validate_handoff(root: Path, tasks: Sequence[str]) -> dict[str, str]:
+    """Confirm a clean local tree and the actual published commits, without changing refs."""
+    if not tasks or any(not re.fullmatch(_TASK, task) for task in tasks):
+        raise ValueError("Fournir au moins un identifiant de tâche valide.")
+    pending = _git(root, "status", "--porcelain", "--untracked-files=normal")
+    if pending:
+        raise ValueError(f"Fichiers locaux à examiner avant clôture :\n{pending.rstrip()}")
+    head = _published_head(root)
+    completed = _completed(_git(root, "cat-file", "blob", f"{head}:ROADMAP.md"))
+    confirmed = {}
+    for task in tasks:
+        if task not in completed:
+            raise ValueError(f"{task} ne figure pas comme faite dans la roadmap publiée.")
+        commits = _git(
+            root,
+            "log",
+            "--format=%H",
+            "--extended-regexp",
+            f"--grep=^Roadmap-Task:[[:space:]]+{task}[[:space:]]*$",
+            head,
+        ).splitlines()
+        if len(commits) != 1 or validate_commit(root, commits[0]) != task:
+            raise ValueError(f"Commit unique introuvable pour {task}.")
+        confirmed[task] = commits[0]
+    return confirmed

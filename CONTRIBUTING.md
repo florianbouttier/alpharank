@@ -265,6 +265,8 @@ Le contrat complet est dans [`docs/standards/git.md`](docs/standards/git.md).
 - Avant le commit, vérifier les références distantes. Après le push, vérifier
   que les hashes de `main` et `origin/main` sont identiques. En cas de
   divergence, ne jamais utiliser un force-push pour la masquer.
+- À la clôture, lancer `python scripts/quality/check_roadmap.py --handoff TASK-ID`
+  avec les identifiants publiés. Justifier tout écart restant.
 - Une remise en forme globale, un déplacement et un changement métier ne sont
   jamais mélangés dans le même commit.
 - Les artefacts générés, données brutes, secrets, caches et gros résultats ne

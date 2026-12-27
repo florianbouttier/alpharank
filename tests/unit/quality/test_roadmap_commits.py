@@ -164,6 +164,8 @@ def test_pre_push_checks_intermediate_changes_before_updating_main(
     assert (result.returncode == 0) == valid, result.stderr
     if not valid:
         assert "Roadmap-Task" in result.stderr
+    else:
+        assert "Fichiers locaux hors du push" in result.stderr
     expected = _git(root, "rev-parse", "main").stdout.strip() if valid else base
     assert _git(remote, "rev-parse", "main").stdout.strip() == expected
 
@@ -175,3 +177,80 @@ def test_ci_checks_real_pr_head_and_push_range() -> None:
     assert "github.event.pull_request.base.sha || github.event.before" in job
     assert "github.event.pull_request.head.sha || github.sha" in job
     assert 'check_roadmap.py --range "$BASE" "$TIP"' in job
+
+
+def _published(tmp_path: Path) -> Path:
+    root = tmp_path / "work"
+    root.mkdir()
+    _two_commits(root)
+    remote = tmp_path / "origin.git"
+    _git(tmp_path, "init", "--bare", "-q", "-b", "main", str(remote))
+    _git(root, "remote", "add", "origin", str(remote))
+    _git(root, "push", "-q", "origin", "main")
+    return root
+
+
+def test_handoff_matches_requested_tasks_to_published_commits(tmp_path: Path) -> None:
+    from alpharank.quality.roadmap_commits import validate_handoff
+
+    root = _published(tmp_path)
+    assert validate_handoff(root, ["GIT-004", "GIT-005"]) == {
+        "GIT-004": _git(root, "rev-parse", "HEAD^").stdout.strip(),
+        "GIT-005": _git(root, "rev-parse", "HEAD").stdout.strip(),
+    }
+    with pytest.raises(ValueError, match="GIT-006"):
+        validate_handoff(root, ["GIT-006"])
+    with pytest.raises(ValueError, match="Commit unique"):
+        validate_handoff(root, ["DOC-001"])
+
+
+@pytest.mark.parametrize("kind", ["staged", "unstaged", "untracked"])
+def test_handoff_reports_local_work_without_touching_it(tmp_path: Path, kind: str) -> None:
+    from alpharank.quality.roadmap_commits import validate_handoff
+
+    root = _published(tmp_path)
+    filename = "other.txt" if kind == "untracked" else "ROADMAP.md"
+    (root / filename).write_text("work in progress", encoding="utf-8")
+    if kind == "staged":
+        _git(root, "add", filename)
+    before = _git(root, "status", "--short").stdout
+    with pytest.raises(ValueError, match=filename):
+        validate_handoff(root, ["GIT-005"])
+    assert _git(root, "status", "--short").stdout == before
+    assert (root / filename).read_text(encoding="utf-8") == "work in progress"
+
+
+def test_handoff_checks_live_origin_even_when_tracking_ref_matches(tmp_path: Path) -> None:
+    from alpharank.quality.roadmap_commits import validate_handoff
+
+    root = _published(tmp_path)
+    other = tmp_path / "other"
+    _git(tmp_path, "clone", "-q", str(tmp_path / "origin.git"), str(other))
+    _git(
+        other,
+        "-c",
+        "user.name=Other",
+        "-c",
+        "user.email=other@example.invalid",
+        "commit",
+        "--allow-empty",
+        "--no-gpg-sign",
+        "-qm",
+        "concurrent work",
+    )
+    _git(other, "push", "-q", "origin", "main")
+    assert _git(root, "rev-parse", "HEAD").stdout == _git(root, "rev-parse", "origin/main").stdout
+    with pytest.raises(ValueError, match="origin/main"):
+        validate_handoff(root, ["GIT-004"])
+
+
+def test_handoff_detects_unpushed_commit_and_wrong_branch(tmp_path: Path) -> None:
+    from alpharank.quality.roadmap_commits import validate_handoff
+
+    root = _published(tmp_path)
+    _git(root, "commit", "--allow-empty", "-qm", "unpublished")
+    with pytest.raises(ValueError, match="origin/main"):
+        validate_handoff(root, ["GIT-005"])
+    _git(root, "switch", "-qc", "experiment")
+    with pytest.raises(ValueError, match="branche"):
+        validate_handoff(root, ["GIT-005"])

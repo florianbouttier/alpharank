@@ -7,5 +7,9 @@ fi
 while read -r local_ref tip remote_ref base; do
     if [ "$remote_ref" = refs/heads/main ]; then
         "$python" scripts/quality/check_roadmap.py --range "$base" "$tip" </dev/null
+        pending=$(git status --porcelain --untracked-files=normal)
+        if [ -n "$pending" ]; then
+            printf 'Fichiers locaux hors du push, à examiner avant clôture.\n%s\n' "$pending" >&2
+        fi
     fi
 done

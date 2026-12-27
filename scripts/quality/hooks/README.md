@@ -8,4 +8,5 @@ sinon `python3` de l’environnement actif. AlphaRank doit être installé en mo
 création de commit ou publication automatique. Aucun sous-dossier.
 
 Le hook `pre-push` relit chaque commit proposé pour `main` avec les bornes
-communiquées par Git. Il ne modifie aucune référence.
+communiquées par Git. Il signale les fichiers locaux hors du push sans
+bloquer la publication d’une tâche distincte ni modifier de référence.

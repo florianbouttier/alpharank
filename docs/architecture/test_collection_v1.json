@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 949,
+  "node_count": 955,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -665,6 +665,12 @@
     "test_returns.py::test_return_calculations_accept_iso_dates_under_polars_two",
     "test_roadmap_commits.py::test_ci_checks_real_pr_head_and_push_range",
     "test_roadmap_commits.py::test_commit_hook_blocks_an_invalid_message_then_accepts_a_new_task",
+    "test_roadmap_commits.py::test_handoff_checks_live_origin_even_when_tracking_ref_matches",
+    "test_roadmap_commits.py::test_handoff_detects_unpushed_commit_and_wrong_branch",
+    "test_roadmap_commits.py::test_handoff_matches_requested_tasks_to_published_commits",
+    "test_roadmap_commits.py::test_handoff_reports_local_work_without_touching_it[staged]",
+    "test_roadmap_commits.py::test_handoff_reports_local_work_without_touching_it[unstaged]",
+    "test_roadmap_commits.py::test_handoff_reports_local_work_without_touching_it[untracked]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[detached]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[duplicate]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[extra]",
@@ -952,7 +958,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "690ab5f93f8e52398e422e3bfa4420fc485308643ddb40a0032f0f44a336d4e9",
+  "node_ids_sha256": "6d30392fe12713bb02a94474d1da66487245998d8cdf425efc5981d6c306b78a",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

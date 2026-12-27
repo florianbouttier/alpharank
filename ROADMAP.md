@@ -235,7 +235,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 196 | `GIT-003` | formaliser la publication de chaque demande de réalisation | règle commune aux agents, au guide et au standard, liens vérifiés | fait |
 | 197 | `GIT-004` | bloquer localement un commit sans tâche unique | comparer le sujet et le trailer Git à la transition indexée vers fait | fait |
 | 198 | `GIT-005` | contrôler chaque commit transmis à GitHub | vérifier les plages poussées et proposées, sans requalifier le passé | fait |
-| 199 | `GIT-006` | vérifier la publication avant le compte rendu | signaler tâche absente, modifications locales et écart de publication | à faire |
+| 199 | `GIT-006` | vérifier la publication avant le compte rendu | signaler tâche absente, modifications locales et écart de publication | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -391,7 +391,7 @@ un classement ultérieur exigera son propre inventaire de lecteurs.
 | `GIT-003` | formaliser la publication de chaque demande de réalisation | fait | Docs Git et accueil. Contrôler les consignes et les liens, y compris les exceptions de lecture seule. Revenir au texte précédent en cas d’ambiguïté. |
 | `GIT-004` | bloquer localement un commit sans tâche unique | fait | Contrôle commit-msg, tests sur dépôts temporaires et inventaires. Vérifier les doublons et les messages mal formés. Le chemin local des hooks peut être rétabli. |
 | `GIT-005` | contrôler chaque commit transmis à GitHub | fait | Hook pre-push et CI du dépôt. Tester un lot mixte, les bornes et les événements GitHub. Retirer les appels de contrôle de plage pour revenir au contrôle local seul. |
-| `GIT-006` | vérifier la publication avant le compte rendu | à faire | Contrôle de clôture en lecture seule. Simuler un dépôt distant et des fichiers oubliés. Retour au contrôle manuel par Git si nécessaire. |
+| `GIT-006` | vérifier la publication avant le compte rendu | fait | Contrôle de clôture en lecture seule. Simuler un dépôt distant et des fichiers oubliés. Retour au contrôle manuel par Git si nécessaire. |
 
 Le lot de publication ne touche ni aux méthodes de portefeuille ni aux données.
 Les travaux tiers, les sorties locales et l’historique existant sont préservés.

@@ -216,6 +216,13 @@ dans le trailer `Roadmap-Task`; le hash se résout avec Git.
 
 ## 12. Handoff obligatoire
 
+Pour chaque réalisation publiée, exécuter avant le compte rendu
+`python scripts/quality/check_roadmap.py --handoff TASK-ID` avec les identifiants
+du lot. Ce contrôle interroge le serveur et signale aussi les fichiers locaux.
+Si le contrôle échoue, résoudre les écarts de la tâche ou indiquer le blocage.
+Si seuls des travaux tiers subsistent, les identifier dans le compte rendu
+sans les indexer ni les supprimer. Voir le [standard Git](docs/standards/git.md).
+
 Le compte rendu final indique :
 
 - tâche de roadmap et commit éventuel ;

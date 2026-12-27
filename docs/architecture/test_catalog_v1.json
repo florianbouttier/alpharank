@@ -1522,13 +1522,13 @@
     {
       "domain": "quality_tooling",
       "duration_class": "slow",
-      "duration_seconds": 3.845,
+      "duration_seconds": 6.631,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/quality/test_roadmap_commits.py",
       "suite": "unit",
-      "test_case_count": 18
+      "test_case_count": 24
     },
     {
       "domain": "quality_tooling",
@@ -1879,7 +1879,7 @@
       "replay_governance": 24,
       "reporting": 12
     },
-    "duration_seconds": 271.211,
+    "duration_seconds": 273.997,
     "failure_count": 0,
     "file_count": 169,
     "outcome_counts": {
@@ -1892,6 +1892,6 @@
       "replay": 17,
       "unit": 102
     },
-    "test_case_count": 949
+    "test_case_count": 955
   }
 }
