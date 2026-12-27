@@ -404,3 +404,23 @@ python scripts/quality/check_roadmap.py --commit HEAD
 
 Ce contrôle ne choisit aucun fichier et ne publie rien. Relire le diff pour
 vérifier le périmètre et les preuves. Les anciens messages restent inchangés.
+
+## 17. Contrôle avant push et sur GitHub
+
+Le hook `pre-push` vérifie chaque commit destiné à `main` entre la référence
+annoncée par le serveur et le commit proposé. Une erreur sur un commit
+intermédiaire bloque l’envoi même si le dernier commit est valide. Reproduire
+ce contrôle après avoir récupéré les références distantes avec
+`python scripts/quality/check_roadmap.py --range origin/main HEAD` lorsqu’il
+reste des commits à publier.
+
+Le job `alpharank` de la [CI](../../.github/workflows/methodology-validation.yml)
+vérifie indépendamment les commits de chaque push suivi et de chaque proposition
+de changement. Il utilise les deux extrémités de la proposition, sans inclure
+la fusion de test générée par GitHub. Les ancêtres de la base restent hors
+contrôle. Pour une nouvelle référence sans base ou un lancement manuel, la
+vérification porte sur le dernier commit.
+
+Sur GitHub, une erreur est signalée après réception. Seul le contrôle local
+peut interrompre l’envoi avant ce point. Ne pas réécrire un commit déjà créé
+pour faire disparaître une erreur. Identifier le commit et signaler le blocage.

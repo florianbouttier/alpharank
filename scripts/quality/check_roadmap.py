@@ -7,7 +7,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from alpharank.quality.roadmap_commits import validate_commit, validate_staged
+from alpharank.quality.roadmap_commits import validate_commit, validate_range, validate_staged
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,10 +17,13 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--message-file", type=Path, help="Message for the current Git index")
     mode.add_argument("--commit", help="Existing commit to check")
+    mode.add_argument("--range", nargs=2, metavar=("BASE", "TIP"), help="New commits in BASE..TIP")
     args = parser.parse_args()
     try:
         if args.message_file is not None:
             task = validate_staged(ROOT, args.message_file.read_text(encoding="utf-8"))
+        elif args.range is not None:
+            task = ", ".join(validate_range(ROOT, *args.range))
         else:
             task = validate_commit(ROOT, args.commit)
     except (OSError, ValueError) as exc:

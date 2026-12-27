@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 945,
+  "node_count": 949,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -663,6 +663,7 @@
     "test_replay_package_api.py::test_historical_replay_modules_expose_characterized_api[alpharank.reconciliation_v2-public_names4]",
     "test_replay_package_api.py::test_historical_replay_modules_expose_characterized_api[alpharank.replay_validation-public_names5]",
     "test_returns.py::test_return_calculations_accept_iso_dates_under_polars_two",
+    "test_roadmap_commits.py::test_ci_checks_real_pr_head_and_push_range",
     "test_roadmap_commits.py::test_commit_hook_blocks_an_invalid_message_then_accepts_a_new_task",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[detached]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[duplicate]",
@@ -671,6 +672,9 @@
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[missing]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[type]",
     "test_roadmap_commits.py::test_only_the_staged_master_table_counts",
+    "test_roadmap_commits.py::test_pre_push_checks_intermediate_changes_before_updating_main[False]",
+    "test_roadmap_commits.py::test_pre_push_checks_intermediate_changes_before_updating_main[True]",
+    "test_roadmap_commits.py::test_range_checks_every_commit_but_excludes_historical_base",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[duplicate]",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[missing]",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[multiple]",
@@ -948,7 +952,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "da4d18316d1d65d45550c9c59cba6a65504e114ed5e583984091770aee90ed35",
+  "node_ids_sha256": "690ab5f93f8e52398e422e3bfa4420fc485308643ddb40a0032f0f44a336d4e9",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

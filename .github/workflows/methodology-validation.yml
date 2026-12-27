@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout AlphaRank
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,6 +28,17 @@ jobs:
 
       - name: Install AlphaRank
         run: python -m pip install -e '.[dev]'
+
+      - name: Check roadmap tasks on each incoming commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python scripts/quality/check_roadmap.py --commit "$TIP"
+          else
+            python scripts/quality/check_roadmap.py --range "$BASE" "$TIP"
+          fi
 
       - name: Validate AlphaRank quality and targeted causal contracts
         run: python scripts/quality/run_ci_checks.py --group ci

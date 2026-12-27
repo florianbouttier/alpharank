@@ -123,3 +123,55 @@ def test_commit_hook_blocks_an_invalid_message_then_accepts_a_new_task(
     assert failed.returncode != 0 and "Roadmap-Task" in failed.stderr
     _git(tmp_path, "commit", "-qm", _MESSAGE)
     assert _git(tmp_path, "rev-list", "--count", "HEAD").stdout.strip() == "2"
+
+
+def _two_commits(root: Path, first: str = _MESSAGE) -> str:
+    _repository(root)
+    base = _git(root, "rev-parse", "HEAD").stdout.strip()
+    _stage(root, _OLD + _NEW)
+    _git(root, "commit", "-qm", first)
+    _stage(root, _OLD + _NEW + _NEW.replace("3 | `GIT-004", "4 | `GIT-005"))
+    _git(root, "commit", "-qm", _MESSAGE.replace("GIT-004", "GIT-005"))
+    return base
+
+
+def test_range_checks_every_commit_but_excludes_historical_base(tmp_path: Path) -> None:
+    from alpharank.quality.roadmap_commits import validate_range
+
+    base = _two_commits(tmp_path)
+    assert validate_range(tmp_path, base, "HEAD") == ["GIT-004", "GIT-005"]
+    assert validate_range(tmp_path, "HEAD^", "HEAD") == ["GIT-005"]
+    assert validate_range(tmp_path, "0" * 40, "HEAD") == ["GIT-005"]
+    with pytest.raises(ValueError):
+        validate_range(tmp_path, "missing-reference", "HEAD")
+
+
+@pytest.mark.parametrize("valid", [False, True])
+def test_pre_push_checks_intermediate_changes_before_updating_main(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, valid: bool
+) -> None:
+    root = tmp_path / "work"
+    root.mkdir()
+    remote = tmp_path / "remote.git"
+    _git(tmp_path, "init", "--bare", "-q", "-b", "main", str(remote))
+    first = _MESSAGE if valid else _MESSAGE.replace("Data-Impact", "\nData-Impact")
+    base = _two_commits(root, first)
+    _git(root, "remote", "add", "origin", str(remote))
+    _git(root, "push", "-q", "origin", f"{base}:refs/heads/main")
+    _install_hooks(root)
+    monkeypatch.setenv("PYTHONPATH", str(_ROOT / "src"))
+    result = _git(root, "push", "origin", "main", check=False)
+    assert (result.returncode == 0) == valid, result.stderr
+    if not valid:
+        assert "Roadmap-Task" in result.stderr
+    expected = _git(root, "rev-parse", "main").stdout.strip() if valid else base
+    assert _git(remote, "rev-parse", "main").stdout.strip() == expected
+
+
+def test_ci_checks_real_pr_head_and_push_range() -> None:
+    workflow = (_ROOT / ".github/workflows/methodology-validation.yml").read_text(encoding="utf-8")
+    job = workflow.split("  portfolio-integration:", 1)[0]
+    assert "fetch-depth: 0" in job
+    assert "github.event.pull_request.base.sha || github.event.before" in job
+    assert "github.event.pull_request.head.sha || github.sha" in job
+    assert 'check_roadmap.py --range "$BASE" "$TIP"' in job

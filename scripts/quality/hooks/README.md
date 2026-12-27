@@ -6,3 +6,6 @@ sinon `python3` de l’environnement actif. AlphaRank doit être installé en mo
 
 [Activation et portée](../../../docs/standards/git.md). Aucune indexation,
 création de commit ou publication automatique. Aucun sous-dossier.
+
+Le hook `pre-push` relit chaque commit proposé pour `main` avec les bornes
+communiquées par Git. Il ne modifie aucune référence.

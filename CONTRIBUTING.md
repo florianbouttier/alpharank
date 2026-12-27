@@ -387,6 +387,9 @@ python scripts/quality/check_config_schemas.py
 Une nouvelle famille doit recevoir un identifiant, un motif de chemin et un
 schéma versionné strict. Une clé inconnue, même imbriquée, est refusée.
 
+Le [contrôle Git](docs/standards/git.md) s’applique avant le push vers
+`main`. Le job `alpharank` répète la vérification sur chaque commit reçu.
+
 La CI possède deux jobs sans matrice implicite : `alpharank` valide ce dépôt
 depuis son seul checkout ; `portfolio-integration` récupère explicitement le
 dépôt consommateur et porte seul ses permissions, caches et builds.

@@ -89,8 +89,33 @@ def validate_staged(root: Path, message: str) -> str:
     return _check_transition(root, cleaned, "HEAD", "")
 
 
+def _resolve(root: Path, revision: str) -> str:
+    return _git(root, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
+
+
 def validate_commit(root: Path, revision: str) -> str:
     """Check a recorded commit independently of the current files or index."""
-    sha = _git(root, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
+    sha = _resolve(root, revision)
     message = _git(root, "log", "-1", "--format=%B", sha)
     return _check_transition(root, message, f"{sha}^", sha)
+
+
+def validate_range(root: Path, base: str, tip: str) -> list[str]:
+    """Check every introduced commit, excluding all ancestors of the previous tip."""
+    end = _resolve(root, tip)
+    if base == "0" * len(end):
+        return [validate_commit(root, end)]
+    start = _resolve(root, base)
+    commits = _git(root, "rev-list", "--reverse", f"{start}..{end}").splitlines()
+    if not commits:
+        raise ValueError("Aucun nouveau commit dans la plage demandée.")
+    tasks: list[str] = []
+    for sha in commits:
+        try:
+            task = validate_commit(root, sha)
+        except ValueError as exc:
+            raise ValueError(f"{sha[:12]} : {exc}") from exc
+        if task in tasks:
+            raise ValueError(f"Plusieurs commits pour {task}.")
+        tasks.append(task)
+    return tasks

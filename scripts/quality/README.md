@@ -17,3 +17,5 @@ when the caller supplies an output path; they do not alter source files.
 - `check_roadmap.py` vérifie le message et le passage à `fait` dans le
   tableau des priorités, sur l’index ou un commit. Les [hooks Git](hooks/README.md)
   utilisent le même contrôle.
+  L’option `--range BASE TIP` contrôle les commits absents de la base,
+  y compris ceux qui précèdent le dernier commit de la plage.
