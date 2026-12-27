@@ -218,6 +218,14 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 180 | `REPLAY-021` | reconstituer le portefeuille 2026 à la clôture du 24 décembre | contrôle des sources, rejeu des 12 stratégies, comparaison quotidienne à SPY et paniers mensuels | fait |
 | 181 | `METH-026` | optimiser la sélection de plusieurs stratégies au niveau des titres | union dédoublonnée, poids bornés, contrôle temporel, tests et sortie du moteur commun | fait |
 | 182 | `REPLAY-022` | mesurer l’effet de la pondération sur la sélection Legacy et Boosting | historique aligné, frais, comparaison aux poids sources et égaux, HTML canonique | fait |
+| 183 | `CODE-023` | sécuriser les corrélations des poches | dates identiques, benchmark nommé et tests de régression | fait |
+
+### Moteur de portefeuille et diversification
+
+Les critères et validations sont ceux du tableau. Les changements restent hors
+production, sans modification des sélections historiques ni des données publiées.
+
+- `CODE-023` — portfolio/daily et ses tests. Parité sur entrées valides. Retour possible en choisissant de restaurer le calcul pour les seuls calendriers déjà validés.
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

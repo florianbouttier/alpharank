@@ -11,6 +11,21 @@ import polars as pl
 from numpy.typing import NDArray
 
 
+def _aligned_frames(ledger: pl.DataFrame, names: tuple[str, ...]) -> list[pl.DataFrame]:
+    frames = [ledger.filter(pl.col("strategy") == name).sort("valuation_date") for name in names]
+    days = frames[0]["valuation_date"]
+    if (
+        days.is_empty()
+        or days.null_count()
+        or days.n_unique() != len(days)
+        or any(not days.equals(frame["valuation_date"]) for frame in frames[1:])
+    ):
+        raise ValueError(
+            "Every selected sleeve must share the full daily calendar, including gaps."
+        )
+    return frames
+
+
 def _sleeve_frames(
     ledger: pl.DataFrame, allocations: Mapping[str, float]
 ) -> tuple[list[pl.DataFrame], NDArray[np.float64]]:
@@ -19,13 +34,7 @@ def _sleeve_frames(
     if not math.isclose(sum(allocations.values()), 1.0, rel_tol=0, abs_tol=1e-12):
         raise ValueError("Strategy sleeve allocations must sum to one.")
     positive = {name: weight for name, weight in allocations.items() if weight > 0}
-    frames = [ledger.filter(pl.col("strategy") == name).sort("valuation_date") for name in positive]
-    if frames[0].is_empty() or any(
-        f["valuation_date"].to_list() != frames[0]["valuation_date"].to_list() for f in frames
-    ):
-        raise ValueError(
-            "Every selected sleeve must share the full daily calendar, including gaps."
-        )
+    frames = _aligned_frames(ledger, tuple(positive))
     return frames, np.asarray(list(positive.values()), dtype=float)
 
 
@@ -115,12 +124,10 @@ def daily_correlations(
 ) -> dict[str, object]:
     """Pearson on same-date daily returns and active returns; no pairwise gap deletion."""
     names = tuple(dict.fromkeys((*strategies, benchmark_strategy)))
-    frames = [ledger.filter(pl.col("strategy") == name).sort("valuation_date") for name in names]
-    if not frames or any(frame.height != frames[0].height for frame in frames):
-        raise ValueError("Correlations require a complete shared date calendar.")
+    frames = _aligned_frames(ledger, names)
     wealth = np.column_stack([frame["wealth"].to_numpy() for frame in frames]).astype(float)
     returns = wealth[1:] / wealth[:-1] - 1
-    active = returns - returns[:, [-1]]
+    active = returns - returns[:, [names.index(benchmark_strategy)]]
 
     def correlation_matrix(values: NDArray[np.float64]) -> list[list[float | None]]:
         matrix = []
