@@ -5,6 +5,8 @@ runs ni redécrire les deux modèles.
 
 - [`repository_map.md`](repository_map.md) : où se trouve chaque responsabilité,
   aujourd'hui et dans la cible.
+- [Décisions d’architecture](decisions.md) pour comprendre chaque choix et
+  ses conséquences sur le code.
 - [Évolution technique](evolution.md) pour retrouver le contexte et les commits
   des migrations.
 - [`data_lifecycle.md`](data_lifecycle.md) : rôle précis de `raw`, `stg`, `def`,

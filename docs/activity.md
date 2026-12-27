@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 203 | `DOC-027` | expliquer les décisions structurantes | 2026-12-27 · [Décisions d’architecture](architecture/decisions.md) | fait |
 | 202 | `DOC-026` | retracer les grandes étapes techniques | 2026-12-27 · [Évolution technique](architecture/evolution.md) | fait |
 | 201 | `DOC-025` | séparer les priorités ouvertes du journal d’activité | 2026-12-27 · [Priorités](../ROADMAP.md) et [archive](archive/roadmap_20261227.md) | fait |
 | 200 | `GIT-007` | adapter le contrôle Git au journal des tâches terminées | [2026-12-27 · `75f4638`](https://github.com/florianbouttier/alpharank/commit/75f4638898e312b4565e2949ca75dd5ded195af6) | fait |
