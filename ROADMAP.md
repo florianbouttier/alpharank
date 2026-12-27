@@ -227,6 +227,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 189 | `METH-030` | mesurer et pénaliser la concentration par titre | HHI, nombre effectif et pénalité quadratique testés | fait |
 | 190 | `METH-031` | pénaliser les paires fortement corrélées | seuil positif, diagonale exclue et convexité testés | fait |
 | 191 | `METH-032` | mesurer la redondance des écarts au SPY | référence explicite et séparation des deux pénalités vérifiées | fait |
+| 192 | `METH-033` | pondérer la sélection en limitant les risques de concentration | optimisation proche des poids sources, plafond, causalité et replis testés | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -242,6 +243,7 @@ production, sans modification des sélections historiques ni des données publi�
 - `METH-030` — portfolio/risk. Règle de recherche. Retour possible en choisissant de désactiver la pénalité.
 - `METH-031` — portfolio/risk. Règle de recherche. Retour possible en choisissant de mettre le coefficient brut à zéro.
 - `METH-032` — portfolio/risk. Règle de recherche. Retour possible en choisissant de mettre le coefficient actif à zéro.
+- `METH-033` — portfolio/optimizers. Règle de recherche. Retour possible en choisissant de utiliser la pondération initiale.
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

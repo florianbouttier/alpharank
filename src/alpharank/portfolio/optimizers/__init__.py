@@ -1,5 +1,6 @@
 """Monthly security allocation policies independent of upstream model families."""
 
+from alpharank.portfolio.optimizers.diversification import DiversificationRule
 from alpharank.portfolio.optimizers.max_sharpe import SharpeConfig, SharpeSolution, maximize_sharpe
 from alpharank.portfolio.optimizers.policy import (
     AllocationSample,
@@ -18,6 +19,7 @@ from alpharank.portfolio.optimizers.selection import (
 
 __all__ = [
     "AllocationSample",
+    "DiversificationRule",
     "SharpeRule",
     "WeightDecision",
     "WeightRule",

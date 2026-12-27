@@ -35,3 +35,19 @@ dans `sample.anchor`. Un jeu de sources ou de mois incomplet est refusé.
 Le moteur de rejeu et l’analyse acceptent le même mélange explicite avec
 ses séries de référence. Le lecteur de l’expérience de décembre continue de
 vérifier les deux sources de son reçu et le mix par défaut reste 50/50.
+
+## Diversification autour de l’ancre (METH-033)
+
+`DiversificationRule` minimise la distance euclidienne au carré à l’ancre
+plus les trois [pénalités de risque](../risk/README.md). La projection
+longue sans levier conserve un budget de 100 %. Elle ne prévoit pas les
+rendements moyens. Le solveur vérifie le budget et les bornes à 10⁻¹²
+près, puis borne l’écart à l’optimum par la minimisation du gradient
+sur le simplexe plafonné (tolérance 10⁻⁶). Un échec arrête la décision.
+
+Le protocole expérimental retient avant mesure une limite de 10 % par
+titre, un seuil de corrélation positive de 0,60, des coefficients de 0,25
+sur le HHI, 0,50 sur les corrélations brutes et 0,50 sur les corrélations
+actives contre SPY. Les 252 variations précédant la séance du signal
+sont éligibles. Moins de 63 observations communes entraînent le repli
+équipondéré de toutes les variantes. Les coûts sont mesurés après décision.
