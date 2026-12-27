@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 204 | `DOC-028` | guider la reprise sur un clone ou un poste configuré | 2026-12-27 · [Procédure de reprise](runbooks/reprise.md) | fait |
 | 203 | `DOC-027` | expliquer les décisions structurantes | 2026-12-27 · [Décisions d’architecture](architecture/decisions.md) | fait |
 | 202 | `DOC-026` | retracer les grandes étapes techniques | 2026-12-27 · [Évolution technique](architecture/evolution.md) | fait |
 | 201 | `DOC-025` | séparer les priorités ouvertes du journal d’activité | 2026-12-27 · [Priorités](../ROADMAP.md) et [archive](archive/roadmap_20261227.md) | fait |

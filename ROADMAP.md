@@ -39,7 +39,6 @@ conditionne `METH-023`. Les essais de diversification de décembre ne clôturent
 | 151 | `METH-020` | comparer largeur et tampon de rotation à coûts comparables | Sur référence qualifiée, mesurer concentration et rotation à risque, calendrier et coûts communs. | à faire |
 | 173 | `METH-023` | isoler l'apport de la rentabilité brute aux modèles de séquence | Attend les contextes annuels et identités historiques de DATA-075 avant comparaison à méthode constante. | bloqué |
 | 174 | `DATA-075` | sceller les contextes annuels SEC versionnés par accession | Vérifier GrossProfit et Assets par accession, date de disponibilité et émetteur sur la grille METH-022. | à faire |
-| 204 | `DOC-028` | guider la reprise sur un clone ou un poste configuré | tester la procédure sans données et détailler les prérequis locaux | à faire |
 | 205 | `DOC-029` | aligner la procédure mensuelle sur la résolution de la source officielle | vérifier le chemin par défaut, isoler les exemples historiques SEC et les replays | à faire |
 | 206 | `DOC-030` | aligner les contrats du rapport et du moteur de portefeuille | contrôler les chemins actifs et la frontière entre le navigateur et Python | à faire |
 | 207 | `DOC-031` | organiser la prise en main en quinze minutes | contrôler la navigation, les liens et la reprise sur un clone propre | à faire |
@@ -59,7 +58,6 @@ immédiat sur `main` et la vérification distante.
 Les vérifications portent sur Git, les liens et les contrats. Ce lot ne change
 aucune méthode économique, donnée ni priorité métier.
 
-- `DOC-028` — Procédures et liens, sans exécution de production. Retour aux commandes existantes.
 - `DOC-029` — Runbook et index des données. Revue du code et tests ciblés. Retour à la procédure précédente.
 - `DOC-030` — Documentation portefeuille et reporting. Vérifier les lecteurs, sans changer le moteur. Retour aux documents précédents.
 - `DOC-031` — Entrées du dépôt et README de tests. Retour au parcours antérieur.

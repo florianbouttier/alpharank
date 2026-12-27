@@ -71,6 +71,10 @@ code et aux nouvelles données :
 
 ## Contrats et procédures courants
 
+Commencer par la [reprise sur un clone ou un poste configuré](runbooks/reprise.md).
+L’[index des procédures](runbooks/README.md) oriente ensuite vers le contrat
+à suivre pour chaque opération.
+
 | Sujet | Source de vérité |
 | --- | --- |
 | Production mensuelle | [`monthly_portfolio_runbook.md`](monthly_portfolio_runbook.md) |
