@@ -230,6 +230,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 192 | `METH-033` | pondérer la sélection en limitant les risques de concentration | optimisation proche des poids sources, plafond, causalité et replis testés | fait |
 | 193 | `REPLAY-023` | évaluer séparément les pénalités de diversification | 184 mois communs, frais et parité des témoins, HTML complet et preuve datée | fait |
 | 194 | `CODE-025` | synchroniser les inventaires après réorganisation | graphe des imports et limite de 20 fichiers validés sur le code publié | fait |
+| 195 | `CODE-026` | exposer le plafond individuel du comparatif à l’appel | même limite pour Sharpe et les cinq variantes, défaut à 10 %, tests de propagation et de refus | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -248,6 +249,7 @@ production, sans modification des sélections historiques ni des données publi�
 - `METH-033` — portfolio/optimizers. Règle de recherche. Retour possible en choisissant de utiliser la pondération initiale.
 - `REPLAY-023` — expérience sur les sélections de REPLAY-021. Règle de recherche. Retour possible en choisissant de consulter REPLAY-022. [Preuve](docs/research/diversification_20261227.md).
 - `CODE-025` — registres d’architecture. Parité sur entrées valides. Retour possible en choisissant de régénérer depuis la version précédente.
+- `CODE-026` — API et commande de sélection de `REPLAY-023`. Vérifier les poids, le rapport et le manifeste sur données synthétiques. Les modèles et les témoins restent inchangés. Seul un argument explicite peut modifier les allocations de recherche. Omettre cet argument rétablit le protocole initial.
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

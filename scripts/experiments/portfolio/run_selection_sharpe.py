@@ -7,7 +7,7 @@ import argparse
 import logging
 from pathlib import Path
 
-from alpharank.replay.experiments.selection_package import run_selection_study
+from alpharank.replay.experiments.selection_package import DEFAULT_MAX_WEIGHT, SelectionStudy
 
 
 def main() -> int:
@@ -17,11 +17,23 @@ def main() -> int:
     parser.add_argument("--index-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument(
+        "--max-weight",
+        type=float,
+        default=DEFAULT_MAX_WEIGHT,
+        help="Per-stock cap in the active sleeve, e.g. 0.12 for 12%% (default: %(default)s).",
+    )
+    parser.add_argument(
         "--diversify", action="store_true", help="Include the five REPLAY-023 risk controls."
     )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    report = run_selection_study(**vars(args))
+    study = SelectionStudy(
+        models_receipt=args.models_receipt,
+        portfolio_dir=args.portfolio_dir,
+        index_dir=args.index_dir,
+        output_dir=args.output_dir,
+    )
+    report = study.run(max_weight=args.max_weight, diversify=args.diversify)
     logging.info("Selection report: %s", report)
     return 0
 

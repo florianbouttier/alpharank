@@ -1643,13 +1643,13 @@
     {
       "domain": "replay_governance",
       "duration_class": "fast",
-      "duration_seconds": 0.297,
+      "duration_seconds": 0.36,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/replay/test_selection_replay.py",
       "suite": "unit",
-      "test_case_count": 21
+      "test_case_count": 22
     },
     {
       "domain": "replay_governance",
@@ -1753,7 +1753,7 @@
     {
       "domain": "reporting",
       "duration_class": "medium",
-      "duration_seconds": 0.643,
+      "duration_seconds": 0.961,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
@@ -1851,7 +1851,7 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=targeted.xml tests/unit/portfolio/test_concentration.py tests/unit/portfolio/test_correlations.py tests/unit/portfolio/test_diversification.py tests/unit/portfolio/test_diversification_risk.py tests/unit/portfolio/test_max_sharpe.py tests/unit/portfolio/test_portfolio_comparison.py tests/unit/portfolio/test_redundancy.py tests/unit/portfolio/test_selection.py tests/unit/replay/test_selection_analysis.py tests/unit/replay/test_selection_inputs.py tests/unit/replay/test_selection_replay.py tests/unit/reporting/test_selection_comparison.py",
+    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=targeted.xml tests/unit/replay/test_selection_replay.py tests/unit/reporting/test_selection_comparison.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2026-12-27"
   },
@@ -1868,7 +1868,7 @@
       "replay_governance": 24,
       "reporting": 12
     },
-    "duration_seconds": 266.376,
+    "duration_seconds": 266.757,
     "failure_count": 0,
     "file_count": 168,
     "outcome_counts": {
@@ -1881,6 +1881,6 @@
       "replay": 17,
       "unit": 101
     },
-    "test_case_count": 927
+    "test_case_count": 928
   }
 }

@@ -312,8 +312,16 @@ Le modèle ramène chaque moyenne de rendements à 75 % vers la moyenne des
 titres. La covariance utilise [Ledoit-Wolf](https://scikit-learn.org/stable/modules/generated/sklearn.covariance.LedoitWolf.html).
 Le taux de référence annuel de 2 % est converti en taux composé par séance
 sur 252 séances. Le portefeuille est investi à 100 %, sans vente à découvert
-ni levier, et chaque poids est plafonné à 10 %. Un plafond infaisable bloque.
-Ces paramètres sont explicites dans `SelectionPolicy` et `SharpeConfig`.
+ni levier. Par défaut, le poids individuel est plafonné à 10 % de la poche
+active. Le paramètre `max_weight` de `SharpeConfig` et de `DiversificationRule`
+est une fraction comprise entre 0 exclu et 1 inclus. Avec N titres, un plafond
+inférieur à 1/N bloque la décision, même si l’historique est court.
+
+Pour rejouer le comparatif, `SelectionStudy(...).run(max_weight=0.12, diversify=True)`
+ou `--max-weight 0.12 --diversify` fixe le même plafond à 12 % pour Sharpe et
+les cinq variantes de risque. Chaque titre est consolidé entre sources avant
+application du plafond. Les témoins d’origine et équipondéré sont conservés.
+Le manifeste et le rapport indiquent la valeur appliquée.
 
 Pour une prime estimée positive réalisable, le maximiseur du rapport entre
 prime moyenne et volatilité est obtenu par minimisation quadratique de la

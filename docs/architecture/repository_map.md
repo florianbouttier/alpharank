@@ -2,12 +2,12 @@
 
 **Rôle : document canonique d'architecture du dépôt.**
 
-**Révision du 27 décembre 2026 (CODE-025).**
+**Révision du 27 décembre 2026 (CODE-026).**
 
 L’inventaire contient 299 fichiers Python de bibliothèque et 177 scripts.
 Aucun dossier ne dépasse la limite de 20 fichiers Python directs. Le catalogue
-recense 927 cas dans 168 fichiers de tests. La mise à jour a remesuré 176 cas
-sur douze fichiers. Les durées et résultats des autres fichiers proviennent
+recense 928 cas dans 168 fichiers de tests. La mise à jour a remesuré 33 cas
+sur deux fichiers. Les durées et résultats des autres fichiers proviennent
 du précédent catalogue. Le nombre recensé ne vaut pas exécution intégrale.
 
 ## 1. Ce qu'il faut utiliser aujourd'hui

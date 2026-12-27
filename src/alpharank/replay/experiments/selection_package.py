@@ -6,7 +6,7 @@ import json
 import os
 import platform
 from collections import Counter
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -33,6 +33,7 @@ from alpharank.replay.experiments.selection_replay import (
 from alpharank.reporting.selection_comparison import write_selection_report
 
 _POLICY = SelectionPolicy(strategy="Sharpe")
+DEFAULT_MAX_WEIGHT = _POLICY.optimizer.max_weight
 _ARCHIVE = ("allocations_usd.parquet", "taux_bce.parquet")
 _REPORT = ("rapport/backtest_performance_report.html", "rapport/versions_catalog.json")
 
@@ -107,7 +108,10 @@ def _runtime() -> dict[str, Any]:
 
 
 def _comparison(
-    inputs: SelectionInputs, replay: SelectionReplay, analysis: SelectionAnalysis
+    inputs: SelectionInputs,
+    replay: SelectionReplay,
+    analysis: SelectionAnalysis,
+    policy: SelectionPolicy,
 ) -> dict[str, Any]:
     days = analysis.wealth["valuation_date"].to_list()
     targets = replay.targets.with_columns(pl.col(pl.Date).dt.to_string("%Y-%m-%d"))
@@ -119,9 +123,9 @@ def _comparison(
         "end": max(days).isoformat(),
         "months": closed.height,
         "cost_bps": inputs.cost_bps,
-        "lookback": _POLICY.lookback,
-        "minimum": _POLICY.minimum,
-        **asdict(_POLICY.optimizer),
+        "lookback": policy.lookback,
+        "minimum": policy.minimum,
+        **asdict(policy.optimizer),
         "status_counts": dict(Counter(closed["status"].to_list())),
         "metrics": analysis.metrics,
         "annual": analysis.annual,
@@ -170,10 +174,14 @@ def diversification_controls(rule: DiversificationRule) -> dict[str, Diversifica
 
 
 def _risk_table(
-    inputs: SelectionInputs, replay: SelectionReplay, rule: DiversificationRule, output_dir: Path
+    inputs: SelectionInputs,
+    replay: SelectionReplay,
+    policy: SelectionPolicy,
+    rule: DiversificationRule,
+    output_dir: Path,
 ) -> list[dict[str, Any]]:
     monthly = diversification_diagnostics(
-        replay.targets, inputs.prices, ARMS | DIVERSIFIED_ARMS, _POLICY, rule
+        replay.targets, inputs.prices, ARMS | DIVERSIFIED_ARMS, policy, rule
     )
     monthly.write_csv(output_dir / "risques_par_mois.csv")
     closed = monthly.filter(pl.col("holding_month") < monthly["holding_month"].max())
@@ -189,6 +197,21 @@ def _risk_table(
     )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SelectionStudy:
+    """Sealed study inputs and a fresh destination for a single comparison."""
+
+    models_receipt: Path
+    portfolio_dir: Path
+    index_dir: Path
+    output_dir: Path
+
+    def run(self, *, max_weight: float = DEFAULT_MAX_WEIGHT, diversify: bool = False) -> Path:
+        """Apply one per-stock fraction to Sharpe and every requested risk control."""
+        optimizer = replace(_POLICY.optimizer, max_weight=max_weight)
+        return _run_study(self, replace(_POLICY, optimizer=optimizer), diversify)
+
+
 def run_selection_study(
     *,
     models_receipt: Path,
@@ -197,28 +220,39 @@ def run_selection_study(
     output_dir: Path,
     diversify: bool = False,
 ) -> Path:
+    """Preserve the original entry point and its default allocation policy."""
+    return SelectionStudy(
+        models_receipt=models_receipt,
+        portfolio_dir=portfolio_dir,
+        index_dir=index_dir,
+        output_dir=output_dir,
+    ).run(diversify=diversify)
+
+
+def _run_study(study: SelectionStudy, policy: SelectionPolicy, diversify: bool) -> Path:
     """Verify inputs, run one declared policy, write the completion receipt last."""
+    output_dir = study.output_dir
     if output_dir.exists():
         raise FileExistsError(output_dir)
     started = datetime.now(timezone.utc)
-    inputs = load_selection_inputs(models_receipt)
-    records = _source_records(inputs, portfolio_dir, index_dir, output_dir)
+    inputs = load_selection_inputs(study.models_receipt)
+    records = _source_records(inputs, study.portfolio_dir, study.index_dir, output_dir)
     runtime = _runtime()
-    rule = DiversificationRule()
+    rule = DiversificationRule(max_weight=policy.optimizer.max_weight)
     controls = diversification_controls(rule) if diversify else None
-    replay = replay_selection(inputs, _POLICY, alternatives=controls)
+    replay = replay_selection(inputs, policy, alternatives=controls)
     analysis = measure_selection(
-        replay.daily.ledger, *(pl.read_parquet(index_dir / name) for name in _ARCHIVE)
+        replay.daily.ledger, *(pl.read_parquet(study.index_dir / name) for name in _ARCHIVE)
     )
-    comparison = _comparison(inputs, replay, analysis)
+    comparison = _comparison(inputs, replay, analysis, policy)
     output_dir.mkdir(parents=True)
     _write_tables(output_dir, replay, analysis)
     if diversify:
         comparison.update(study="diversification", **asdict(rule))
-        comparison["risk"] = _risk_table(inputs, replay, rule, output_dir)
+        comparison["risk"] = _risk_table(inputs, replay, policy, rule, output_dir)
     _write_json(output_dir / "comparaison.json", comparison)
     report = write_selection_report(
-        portfolio_dir / "rapport", output_dir / "rapport", comparison, started
+        study.portfolio_dir / "rapport", output_dir / "rapport", comparison, started
     )
     manifest = {
         "task": "REPLAY-023" if diversify else "REPLAY-022",
@@ -230,7 +264,7 @@ def run_selection_study(
         "finished_utc": datetime.now(timezone.utc).isoformat(),
         "runtime": runtime,
         "sources": records,
-        "policy": asdict(_POLICY),
+        "policy": asdict(policy),
         "timing": "legacy_month_only",
         "valuation": "last_observed_mark_v1",
         "cost_bps": inputs.cost_bps,

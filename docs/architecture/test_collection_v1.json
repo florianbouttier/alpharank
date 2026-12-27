@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 927,
+  "node_count": 928,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -830,6 +830,7 @@
     "test_selection_replay.py::test_source_reproduction_checks_every_term[transaction_cost-Legacy]",
     "test_selection_replay.py::test_source_reproduction_checks_every_term[turnover-Boosting Top 10]",
     "test_selection_replay.py::test_source_reproduction_checks_every_term[turnover-Legacy]",
+    "test_selection_replay.py::test_study_uses_one_cap_for_sharpe_controls_and_receipt",
     "test_selection_replay.py::test_union_weights_controls_and_daily_net_returns",
     "test_selection_replay.py::test_user_mix_changes_only_the_original_weight_control",
     "test_sequence_estimators.py::test_prediction_inputs_do_not_change_fitting_or_other_rows[cnn]",
@@ -930,7 +931,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "9b6e96707b763e2ee2ddc821665087fc543823d164e9beeea2c621041acff437",
+  "node_ids_sha256": "bb6827fe89434eef36e8b4b2837bfdbdab0082251f8978684941c5e42d5a7eb9",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

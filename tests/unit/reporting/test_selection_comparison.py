@@ -292,11 +292,14 @@ def test_diversification_distinguishes_the_ceiling_and_each_penalty(
     tmp_path: Path, source: Path
 ) -> None:
     destination = tmp_path / "study" / "rapport"
-    full = write_selection_report(source, destination, _diversification(), _TIME)
+    comparison = _diversification() | {"max_weight": 0.12}
+    full = write_selection_report(source, destination, comparison, _TIME)
     assert len(load_analysis_collection(destination).datasets) == 2
     for report in (full, destination.parent / "comparaison.html"):
         page = report.read_text(encoding="utf-8")
         assert "trois façons" not in page
+        assert "de 12,00 % par action" in page
+        assert "Le poids est plafonné à 12,00 %" in page
         assert "60,00 %" in page and "0,25" in page and "0,50" in page
         assert "Poids égaux pour historique court (1)" in page
         assert "Sharpe maximal (0)" not in page

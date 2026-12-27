@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 import polars as pl
@@ -113,6 +115,49 @@ def test_union_weights_controls_and_daily_net_returns(inputs: SelectionInputs) -
     observed = dict(ledger.select("strategy", pl.col("wealth") - 1).rows())
     assert observed == pytest.approx(expected)
     assert result.daily.gaps.is_empty()
+
+
+def test_study_uses_one_cap_for_sharpe_controls_and_receipt(
+    inputs: SelectionInputs, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from alpharank.replay.experiments import selection_package as package
+    from alpharank.replay.experiments.selection_analysis import SelectionAnalysis
+
+    output = tmp_path / "study"
+    study = package.SelectionStudy(
+        models_receipt=tmp_path, portfolio_dir=tmp_path, index_dir=tmp_path, output_dir=output
+    )
+    with pytest.raises(ValueError, match="max_weight"):
+        study.run(max_weight=0)
+    assert not output.exists()
+    monkeypatch.setattr(package, "_POLICY", _POLICY)
+    monkeypatch.setattr(package, "load_selection_inputs", lambda path: inputs)
+    monkeypatch.setattr(package, "_source_records", lambda *args: [])
+    monkeypatch.setattr(package, "_runtime", lambda: {})
+    monkeypatch.setattr(package, "write_selection_report", lambda *args: output)
+    for filename in package._ARCHIVE:
+        pl.DataFrame({"value": [1]}).write_parquet(tmp_path / filename)
+    monkeypatch.setattr(
+        package,
+        "measure_selection",
+        lambda ledger, *_: SelectionAnalysis(ledger, [{"n": 1}], [{"n": 1}], 0.0),
+    )
+    with pytest.raises(ValueError, match="Infeasible"):
+        study.run(max_weight=0.49, diversify=True)
+    assert not output.exists()
+    study.run(max_weight=0.60, diversify=True)
+    targets = pl.read_parquet(output / "selection_targets.parquet")
+    assert targets["original"].max() == 0.75
+    assert targets["sharpe"].max() == pytest.approx(0.60)
+    assert targets["cap"].max() == pytest.approx(0.60)
+    assert targets.select(*DIVERSIFIED_ARMS).to_numpy().max() <= 0.60 + 1e-12
+    receipt = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    assert receipt["policy"]["optimizer"]["max_weight"] == 0.60
+    assert {v["max_weight"] for v in receipt["alternatives"].values()} == {0.60}
+    comparison = json.loads((output / "comparaison.json").read_text(encoding="utf-8"))
+    assert comparison["max_weight"] == 0.60
+    with pytest.raises(ValueError, match="Infeasible"):
+        replace(study, output_dir=tmp_path / "default").run()
 
 
 def test_pending_month_keeps_targets_only_and_ignores_later_prices(inputs: SelectionInputs) -> None:

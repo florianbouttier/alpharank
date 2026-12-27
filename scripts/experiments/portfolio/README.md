@@ -25,6 +25,10 @@ disponibilité à la décision et la couverture de la grille de recherche.
 sur les sélections Legacy et Boosting et écrit un rapport distinct.
 L’option `--diversify` ajoute [cinq variantes de risque](../../../docs/research/diversification_20261227.md)
 et les expositions par mois. La commande par défaut conserve le protocole initial.
+L’option `--max-weight 0.12` fixe le plafond à 12 % par action dans la poche
+active pour Sharpe et les variantes demandées. Sans option, il reste à 10 %.
+Les poids d’origine et le témoin équipondéré restent inchangés. Un plafond
+incompatible avec le plein investissement interrompt le calcul.
 
 Dossiers enfants : aucun.
 
