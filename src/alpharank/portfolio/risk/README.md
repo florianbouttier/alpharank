@@ -23,3 +23,11 @@ Pour une paire i < j, `redundancy.py` multiplie (wᵢ + wⱼ)² par
 Chaque paire intervient une fois. Les corrélations négatives sont exclues
 de la pénalité. Une corrélation indéfinie bloque le calcul. Un titre relié
 à plusieurs voisins peut être pénalisé plusieurs fois.
+
+## Pénalités indépendantes (METH-032)
+
+`diversification.py` additionne les matrices du HHI, des corrélations entre
+actions et des corrélations entre excès de rendement par rapport à la même
+référence. Chaque coefficient peut être mis à zéro séparément. Le mode
+actif exige les rendements de la référence sur les mêmes observations.
+Les rendements actifs sont de simples différences, sans ajustement du bêta.
