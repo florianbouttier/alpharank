@@ -10,7 +10,7 @@ from typing import Any
 import polars as pl
 
 from alpharank.portfolio.daily import combine_daily_sleeves, daily_period_analysis
-from alpharank.replay.experiments.selection_replay import ARMS, SOURCES
+from alpharank.replay.experiments.selection_replay import ARMS, DIVERSIFIED_ARMS, SOURCES
 
 _EUROPE = "Europe · VGK"
 _SCOPE = "40/40/20"
@@ -35,6 +35,8 @@ def _mixes(
     original = combine_daily_sleeves(ledger, source_weights, label=_BASELINE)
     pool = pl.concat([ledger, vgk, original], how="vertical_relaxed")
     variants = [_BASELINE, *ARMS.values()]
+    if set(ledger["strategy"]) & set(DIVERSIFIED_ARMS.values()):
+        variants.extend(DIVERSIFIED_ARMS.values())
     mixed = [
         combine_daily_sleeves(pool, {name: 0.4, "SPY": 0.4, _EUROPE: 0.2}, label=name)
         for name in variants

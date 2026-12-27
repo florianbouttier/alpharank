@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import date
 
+import numpy as np
 import polars as pl
 import pytest
 
 from alpharank.portfolio import simulate_weighted_portfolio
 from alpharank.portfolio.optimizers import SelectionPolicy, SharpeConfig
+from alpharank.portfolio.optimizers.policy import AllocationSample, WeightDecision
 from alpharank.replay.experiments.selection_inputs import SelectionInputs
-from alpharank.replay.experiments.selection_replay import ARMS, SOURCES, replay_selection
+from alpharank.replay.experiments.selection_replay import (
+    ARMS,
+    DIVERSIFIED_ARMS,
+    SOURCES,
+    replay_selection,
+)
 
 _JAN = date(2024, 1, 1)
 _FEB = date(2024, 2, 1)
@@ -216,3 +223,85 @@ def test_user_mix_changes_only_the_original_weight_control(inputs: SelectionInpu
     assert alt.targets["original"].to_list() == pytest.approx([0.625, 0.375] * 2)
     assert alt.targets.drop("original").equals(default.targets.drop("original"))
     assert alt.audit.equals(default.audit)
+
+
+@dataclass(frozen=True)
+class _TestRule:
+    tilt: float
+    max_weight: float = 0.8
+    benchmark_ticker: str = "SPY.US"
+
+    def solve(self, sample: AllocationSample) -> WeightDecision:
+        assert sample.anchor is not None
+        assert sample.anchor.tolist() == pytest.approx([0.625, 0.375])
+        assert sample.benchmark is not None and len(sample.benchmark) == len(sample.returns)
+        weights = sample.anchor + np.array([-self.tilt, self.tilt])
+        return WeightDecision(weights, "diversified")
+
+
+def test_alternatives_use_the_source_anchor_and_the_same_simulator(inputs: SelectionInputs) -> None:
+    mix = {"Legacy": 0.25, "Boosting Top 10": 0.75}
+    baseline = replay_selection(inputs, _POLICY, source_weights=mix)
+    rules = {key: _TestRule(index * 0.05) for index, key in enumerate(DIVERSIFIED_ARMS)}
+    expanded = replay_selection(inputs, _POLICY, source_weights=mix, alternatives=rules)
+    assert expanded.targets.select(*ARMS).equals(baseline.targets.select(*ARMS))
+    assert expanded.audit["strategy"].to_list() == ["Diversifié"] * 2
+    assert expanded.audit["sharpe_status"].equals(baseline.audit["status"])
+    assert expanded.audit["sharpe_expected_sharpe"].equals(baseline.audit["expected_sharpe"])
+    assert expanded.audit["status"].to_list() == ["diversified"] * 2
+    assert expanded.targets["status"].to_list() == ["diversified"] * 4
+    assert expanded.audit["observations"].equals(baseline.audit["observations"])
+    assert set(expanded.monthly["holding_month"]) == {_FEB}
+    assert set(expanded.holdings["strategy"]) == {*mix, *ARMS.values(), *DIVERSIFIED_ARMS.values()}
+    for key, label in DIVERSIFIED_ARMS.items():
+        first = 0.625 - rules[key].tilt
+        expected = first * 0.10 - (1 - first) * 0.04 - 0.001
+        assert expanded.targets[key].to_list() == pytest.approx([first, 1 - first] * 2)
+        assert expanded.monthly.filter(pl.col("strategy") == label)[
+            "net_return"
+        ].item() == pytest.approx(expected)
+
+
+def test_alternatives_share_short_history_and_refuse_incomplete_comparisons(
+    inputs: SelectionInputs,
+) -> None:
+    rules = dict.fromkeys(DIVERSIFIED_ARMS, _TestRule(0.1))
+    short = replace(_POLICY, lookback=10, minimum=10)
+    expanded = replay_selection(inputs, short, alternatives=rules)
+    for name in DIVERSIFIED_ARMS:
+        assert expanded.targets[name].to_list() == [0.5] * 4
+    assert expanded.audit["status"].to_list() == ["equal_short_history"] * 2
+    assert expanded.audit["sharpe_status"].equals(expanded.audit["status"])
+    with pytest.raises(ValueError, match="alternative"):
+        replay_selection(inputs, short, alternatives={"cap": rules["cap"]})
+
+
+def test_penalty_controls_use_the_same_universe_and_report_observations(
+    inputs: SelectionInputs,
+) -> None:
+    from alpharank.portfolio.optimizers import DiversificationRule
+    from alpharank.portfolio.optimizers.diagnostics import diversification_diagnostics
+    from alpharank.replay.experiments.selection_package import diversification_controls
+
+    rule = DiversificationRule(max_weight=0.65)
+    controls = diversification_controls(rule)
+    assert (controls["cap"].concentration, controls["cap"].raw, controls["cap"].active) == (0, 0, 0)
+    assert controls["raw"].active == controls["active"].raw == 0
+    assert controls["concentration"].raw == controls["concentration"].active == 0
+    result = replay_selection(inputs, _POLICY, alternatives=controls)
+    stats = diversification_diagnostics(
+        result.targets, inputs.prices, ARMS | DIVERSIFIED_ARMS, _POLICY, rule
+    )
+    assert stats.height == 16
+    assert stats.filter(pl.col("strategy") == "Équipondéré")["effective_count"].to_list() == [2, 2]
+    assert stats["raw_exposure"].min() is not None
+    with pytest.raises(ValueError, match="windows"):
+        diversification_diagnostics(
+            result.targets.with_columns(observations=0), inputs.prices, ARMS, _POLICY, rule
+        )
+    short_policy = replace(_POLICY, minimum=10, lookback=10)
+    short = replay_selection(inputs, short_policy, alternatives=controls)
+    unavailable = diversification_diagnostics(
+        short.targets, inputs.prices, DIVERSIFIED_ARMS, short_policy, rule
+    )
+    assert unavailable["active_exposure"].null_count() == unavailable.height

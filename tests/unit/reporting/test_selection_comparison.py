@@ -256,3 +256,91 @@ def test_changed_source_report_is_rejected_before_render(tmp_path: Path, source:
     with pytest.raises(ValueError, match="SHA-256"):
         write_selection_report(source, destination, _comparison(), _TIME)
     assert not destination.exists()
+
+
+def _diversification() -> dict[str, Any]:
+    comparison = _comparison()
+    names = ("Plafond", "Concentration", "Corrélation brute", "Corrélation active", "Diversifié")
+    for section in ("metrics", "annual"):
+        comparison[section] += [
+            row | {"strategy": name}
+            for row in comparison[section]
+            if row["strategy"] == "Sharpe"
+            for name in names
+        ]
+    for row in comparison["targets"]:
+        row.update(
+            status="diversified",
+            cap=0.07,
+            concentration=0.06,
+            raw=0.05,
+            active=0.04,
+            diversified=0.03,
+        )
+    comparison["targets"][0]["status"] = "equal_short_history"
+    return comparison | {
+        "study": "diversification",
+        "threshold": 0.6,
+        "concentration": 0.25,
+        "raw": 0.5,
+        "active": 0.5,
+        "status_counts": {"equal_short_history": 1},
+    }
+
+
+def test_diversification_distinguishes_the_ceiling_and_each_penalty(
+    tmp_path: Path, source: Path
+) -> None:
+    destination = tmp_path / "study" / "rapport"
+    full = write_selection_report(source, destination, _diversification(), _TIME)
+    assert len(load_analysis_collection(destination).datasets) == 2
+    for report in (full, destination.parent / "comparaison.html"):
+        page = report.read_text(encoding="utf-8")
+        assert "trois façons" not in page
+        assert "60,00 %" in page and "0,25" in page and "0,50" in page
+        assert "Poids égaux pour historique court (1)" in page
+        assert "Sharpe maximal (0)" not in page
+        assert "Cible non réalisée" in page
+        assert page.count('<tr class="focus"><th scope="row">Diversifié</th>') == 12
+        history = page.split('id="selection-annual-0-0">')[1].split("</template>")[0]
+        assert history.count("<td>7,50 %</td>") == 10
+        assert all(
+            f'<th scope="col">{name}</th>' in history
+            for name in ("Corrélation brute", "Corrélation active", "Plafond", "Concentration")
+        )
+        basket = page.split('id="selection-basket-0">')[1].split("</template>")[0]
+        for percent in ("3,00", "4,00", "5,00", "6,00", "7,00", "8,00", "12,50", "0,00"):
+            assert f"<td>{percent} %</td>" in basket
+
+
+@pytest.mark.parametrize("section", ["metrics", "annual"])
+def test_diversification_rejects_missing_control(
+    section: str, tmp_path: Path, source: Path
+) -> None:
+    comparison = _diversification()
+    comparison[section].pop()
+    destination = tmp_path / "study" / "rapport"
+    with pytest.raises(ValueError, match="weighting"):
+        write_selection_report(source, destination, comparison, _TIME)
+    assert not destination.exists()
+
+
+def test_risk_diagnostics_distinguish_eligible_and_short_months(
+    tmp_path: Path, source: Path
+) -> None:
+    comparison = _diversification()
+    comparison["risk"] = [
+        dict(
+            strategy="Diversifié",
+            max_weight=0.1,
+            hhi=0.075,
+            effective_count=13.4,
+            raw_exposure=0.012,
+            active_exposure=0.006,
+            pair_months=1,
+        )
+    ]
+    report = write_selection_report(source, tmp_path / "study" / "rapport", comparison, _TIME)
+    page = report.read_text(encoding="utf-8")
+    assert "Concentration et corrélations à la décision" in page
+    assert "13,40" in page and "1 mois suffisamment documentés" in page

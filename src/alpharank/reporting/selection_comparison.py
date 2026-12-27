@@ -24,6 +24,17 @@ from alpharank.reporting.strategy_analysis.version_catalog import load_analysis_
 _REPORT = "backtest_performance_report.html"
 _CATALOG = "versions_catalog.json"
 _STRATEGIES = ("Origine", "Origine consolidée", "Équipondéré", "Sharpe", "SPY")
+_WEIGHTS = {"sharpe": "Règle Sharpe", "equal": "Poids égaux", "original": "Origine"}
+_PENALTIES = {
+    "cap": "Plafond",
+    "concentration": "Concentration",
+    "raw": "Corrélation brute",
+    "active": "Corrélation active",
+    "diversified": "Diversifié",
+}
+# Show the new rule alongside its starting weights even on narrow screens.
+_LEADING = {"diversified": _PENALTIES["diversified"], "original": _WEIGHTS["original"]}
+_DIVERSIFIED_WEIGHTS = _LEADING | _PENALTIES | _WEIGHTS
 _SCOPES = ("40/40/20", "AlphaRank")
 _CURRENCIES = ("EUR", "USD")
 _PERIODS = ("Complet", "Avant 2026", "2026")
@@ -31,6 +42,10 @@ _STATUS = {
     "max_sharpe": "Sharpe maximal",
     "minimum_variance": "Variance minimale",
     "equal_short_history": "Poids égaux pour historique court",
+}
+_DIVERSIFICATION_STATUS = {
+    "diversified": "Diversification avec les trois pénalités",
+    "equal_short_history": _STATUS["equal_short_history"],
 }
 _MONTHS = (
     "janvier",
@@ -130,11 +145,13 @@ def _selector(name: str, label: str, options: Sequence[str]) -> str:
     return f'<label>{label}<select id="selection-{name}">{rows}</select></label>'
 
 
-def _table(headers: Sequence[str], rows: Sequence[Sequence[str]], label: str) -> str:
+def _table(
+    headers: Sequence[str], rows: Sequence[Sequence[str]], label: str, *, focus: str = ""
+) -> str:
     heading = "".join(f'<th scope="col">{escape(item)}</th>' for item in headers)
     body = []
     for first, *values in rows:
-        marker = ' class="focus"' if first == "Sharpe" else ""
+        marker = ' class="focus"' if first == focus else ""
         cells = "".join(f"<td>{escape(value)}</td>" for value in values)
         body.append(f'<tr{marker}><th scope="row">{escape(first)}</th>{cells}</tr>')
     return (
@@ -143,20 +160,23 @@ def _table(headers: Sequence[str], rows: Sequence[Sequence[str]], label: str) ->
     )
 
 
-def _metric_table(records: Sequence[Mapping[str, Any]]) -> str:
+def _metric_table(records: Sequence[Mapping[str, Any]], strategies: Sequence[str]) -> str:
     keyed = {row["strategy"]: row for row in records}
-    if set(keyed) != set(_STRATEGIES) or len(keyed) != len(records):
+    if set(keyed) != set(strategies) or len(keyed) != len(records):
         raise ValueError("Expected one metric row per weighting and SPY in each comparison.")
     rows = []
-    for name in _STRATEGIES:
+    for name in strategies:
         record = keyed[name]
         cells = [_number(record[key], percent) for key, _, percent in _METRICS]
         rows.append([name, *cells, str(record["estimated_closes"])])
     headers = ["Pondération", *(label for _, label, _ in _METRICS), "Séances estimées"]
-    return _table(headers, rows, "Indicateurs de performance et de risque")
+    focus = "Diversifié" if "Diversifié" in strategies else "Sharpe"
+    return _table(headers, rows, "Indicateurs de performance et de risque", focus=focus)
 
 
-def _annual_table(records: Sequence[Mapping[str, Any]], partial: set[int]) -> str:
+def _annual_table(
+    records: Sequence[Mapping[str, Any]], partial: set[int], strategies: Sequence[str]
+) -> str:
     years: dict[int, dict[str, str]] = defaultdict(dict)
     for row in records:
         year = row["year"]
@@ -164,13 +184,18 @@ def _annual_table(records: Sequence[Mapping[str, Any]], partial: set[int]) -> st
             raise ValueError(f"Duplicate annual result for {year} and {row['strategy']}.")
         years[year][row["strategy"]] = _number(row["total_return"])
     rows = []
+    if not years or any(set(values) != set(strategies) for values in years.values()):
+        raise ValueError("Expected one annual result per weighting and SPY in each comparison.")
     for year in sorted(years, reverse=True):
         label = f"{year} (partiel)" if year in partial else str(year)
-        rows.append([label, *[years[year][name] for name in _STRATEGIES]])
-    return _table(["Année", *_STRATEGIES], rows, "Rendements annuels")
+        rows.append([label, *[years[year][name] for name in strategies]])
+    return _table(["Année", *strategies], rows, "Rendements annuels")
 
 
 def _performance_templates(comparison: Mapping[str, Any]) -> str:
+    strategies: tuple[str, ...] = _STRATEGIES
+    if comparison.get("study") == "diversification":
+        strategies = (*_STRATEGIES[:-1], *_PENALTIES.values(), "SPY")
     metrics = defaultdict(list)
     annual = defaultdict(list)
     for row in comparison["metrics"]:
@@ -181,30 +206,30 @@ def _performance_templates(comparison: Mapping[str, Any]) -> str:
     sections = []
     for i, scope in enumerate(_SCOPES):
         for j, currency in enumerate(_CURRENCIES):
-            table = _annual_table(annual[scope, currency], partial)
+            table = _annual_table(annual[scope, currency], partial, strategies)
             sections.append(f'<template id="selection-annual-{i}-{j}">{table}</template>')
             for k, period in enumerate(_PERIODS):
-                table = _metric_table(metrics[scope, currency, period])
+                table = _metric_table(metrics[scope, currency, period], strategies)
                 sections.append(f'<template id="selection-metrics-{i}-{j}-{k}">{table}</template>')
     return "".join(sections)
 
 
-def _basket(records: Sequence[Mapping[str, Any]], *, pending: bool) -> str:
-    status = _STATUS[records[0]["status"]]
+def _basket(records: Sequence[Mapping[str, Any]], *, pending: bool, diversified: bool) -> str:
+    labels = _DIVERSIFICATION_STATUS if diversified else _STATUS
+    status = labels[records[0]["status"]]
+    weights = _DIVERSIFIED_WEIGHTS if diversified else _WEIGHTS
     note = " · Cible non réalisée" if pending else ""
     rows = [
         [
             row["ticker"].removesuffix(".US"),
-            _number(row["sharpe"]),
-            _number(row["equal"]),
-            _number(row["original"]),
+            *[_number(row[key]) for key in weights],
             str(row["sources"]),
             str(row["observations"]),
         ]
         for row in records
     ]
     title = f"<p><b>{status}</b> · {len(rows)} actions candidates{note}</p>"
-    headers = ["Action", "Règle Sharpe", "Poids égaux", "Origine", "Sélection", "Observations"]
+    headers = ["Action", *weights.values(), "Sélection", "Observations"]
     return title + _table(headers, rows, "Poids de la poche active en début de mois")
 
 
@@ -217,30 +242,54 @@ def _basket_templates(comparison: Mapping[str, Any], pending: str) -> str:
         raise ValueError("Monthly targets must include the last pending source basket.")
     selector = _selector("month", "Mois détenu", [_month(month) for month in months])
     parts = [f'<div class="filters">{selector}</div><div id="selection-basket"></div>']
+    diversified = comparison.get("study") == "diversification"
     for index, month in enumerate(months):
-        table = _basket(grouped[month], pending=month == pending)
+        table = _basket(grouped[month], pending=month == pending, diversified=diversified)
         parts.append(f'<template id="selection-basket-{index}">{table}</template>')
     return "".join(parts)
 
 
+def _penalty_method(c: Mapping[str, Any]) -> str:
+    return f"""
+    <p><b>Plafond</b> conserve les poids d’origine aussi fidèlement que possible sous la limite
+    de {_number(c["max_weight"])} par action, à capital entièrement investi. Les trois variantes
+    suivantes ajoutent chacune une seule pénalité à cette règle.</p>
+    <p><b>Concentration</b> pénalise la somme des poids au carré (HHI).
+    <b>Corrélation brute</b> compare les rendements des actions deux à deux.
+    <b>Corrélation active</b> compare leurs écarts de rendement au SPY, séance par séance.
+    Les deux calculs utilisent les mêmes dates avant la décision. Seules les corrélations
+    positives supérieures au seuil s de {_number(c["threshold"])} sont pénalisées.</p>
+    <p><b>Diversifié</b> minimise la somme des écarts quadratiques aux poids d’origine,
+    augmentée des trois pénalités. Les coefficients sont {_number(c["concentration"], False)}
+    pour le HHI, {_number(c["raw"], False)} pour la corrélation brute et
+    {_number(c["active"], False)} pour la corrélation active. Pour chaque corrélation ρ
+    dépassant s, la pénalité de la paire vaut ((ρ − s) / (1 − s))² × (wᵢ + wⱼ)².
+    Chaque paire compte une seule fois. Avec moins de {c["minimum"]} variations communes,
+    la règle revient aux poids égaux.</p>"""
+
+
 def _method(c: Mapping[str, Any]) -> str:
     sources = " et ".join(escape(name) for name in c["sources"])
+    diversified = c.get("study") == "diversification"
+    labels = _DIVERSIFICATION_STATUS if diversified else _STATUS
     counts = " · ".join(
-        f"{label} ({c['status_counts'].get(key, 0)})" for key, label in _STATUS.items()
+        f"{label} ({c['status_counts'].get(key, 0)})" for key, label in labels.items()
     )
+    realized = "Mois réalisés · Diversifié" if diversified else "Mois réalisés"
     return f"""
     <details><summary>Construction, coûts et limites</summary>
+    {_penalty_method(c) if diversified else ""}
     <p>Les titres proviennent des sélections mensuelles de {sources}.
-    La règle Sharpe utilise jusqu’à {c["lookback"]} séances en dollars. La dernière variation
-    est celle de la veille de la séance du signal. Le calcul rapproche les rendements moyens
+    La fenêtre couvre jusqu’à {c["lookback"]} variations en dollars. Elle se termine
+    à la séance précédant le signal. La règle Sharpe rapproche les rendements moyens
     estimés de la moyenne des titres à hauteur de {_number(c["mean_shrinkage"])} et emploie
     la covariance de Ledoit–Wolf. Le poids est plafonné à {_number(c["max_weight"])}
     par action dans l’optimisation, sans levier.</p>
-    <p>Si aucun rendement excédentaire estimé n’est positif, la règle minimise la variance.
+    <p>Si aucun rendement excédentaire estimé n’est positif, la règle Sharpe minimise la variance.
     Si l’historique est inférieur à {c["minimum"]} séances, elle utilise des poids égaux.
     Le taux sans risque annuel vaut 2 %. Le ratio de Sharpe publié divise le rendement
     annualisé composé diminué de ce taux par la volatilité annualisée.</p>
-    <p><b>Mois réalisés</b> · {counts}</p>
+    <p><b>{realized}</b> · {counts}</p>
     <p>Les rendements incluent {c["cost_bps"]:g} points de base par unité de rotation,
     hors transferts entre poches et frais de transaction des ETF. Les indicateurs utilisent
     les clôtures quotidiennes. Les séances estimées signalent une valorisation au dernier
@@ -249,15 +298,58 @@ def _method(c: Mapping[str, Any]) -> str:
     sans modification des stratégies publiées.</p></details>"""
 
 
+def _risk_view(c: Mapping[str, Any]) -> str:
+    risk = c.get("risk")
+    if not risk:
+        return ""
+    rows = [
+        [
+            r["strategy"],
+            _number(r["max_weight"]),
+            _number(r["effective_count"], False),
+            _number(r["hhi"], False),
+            _number(r["raw_exposure"], False),
+            _number(r["active_exposure"], False),
+        ]
+        for r in risk
+    ]
+    headers = [
+        "Pondération",
+        "Poids maximal moyen",
+        "Titres effectifs",
+        "HHI",
+        "Paires brutes",
+        "Paires actives",
+    ]
+    return f"""
+    <details><summary>Concentration et corrélations à la décision</summary>
+    <p>Ces moyennes concernent les {c["months"]} mois clos de la poche AlphaRank,
+    indépendamment des filtres. Un nombre effectif plus élevé indique une répartition
+    plus uniforme. Il correspond à l’inverse du HHI calculé chaque mois.</p>
+    {_table(headers, rows, "Risques moyens à la décision", focus="Diversifié")}
+    <p class="note">Les deux dernières colonnes mesurent l’exposition aux paires fortement
+    corrélées sur les {risk[0]["pair_months"]} mois suffisamment documentés.
+    Elles donnent la somme des pénalités de chaque paire avant application des coefficients.
+    Un score plus bas indique une exposition moindre.</p></details>"""
+
+
 def _panel(c: Mapping[str, Any], pending: str, link: str) -> str:
     start = date.fromisoformat(c["start"]).strftime("%d/%m/%Y")
     end = date.fromisoformat(c["end"]).strftime("%d/%m/%Y")
+    if c.get("study") == "diversification":
+        title = "Diversifier la sélection Legacy et Boosting"
+        intro = """Comparez <b>Diversifié</b> à <b>Plafond</b> pour mesurer l’effet combiné des
+        pénalités. Les lignes Concentration, Corrélation brute et Corrélation active isolent
+        chacune un effet sous le même plafond. Les actions candidates restent identiques."""
+    else:
+        title = "Mêmes actions, trois façons de les pondérer"
+        intro = """Pour chaque mois, les trois règles partent de la même sélection. On compare les poids
+        d’origine, les poids égaux par action et les poids qui visent le meilleur ratio de Sharpe estimé."""
     return f"""
     <section id="selection-comparison" aria-label="Comparaison des pondérations">
     <div class="stamp">ALPHARANK &nbsp; / &nbsp; RECHERCHE &nbsp; · &nbsp; {c["months"]} MOIS</div>
-    <h1>Mêmes actions, trois façons de les pondérer</h1>
-    <p>Pour chaque mois, les trois règles partent de la même sélection. On compare les poids d’origine, les poids
-    égaux par action et les poids qui visent le meilleur ratio de Sharpe estimé.</p>
+    <h1>{title}</h1>
+    <p>{intro}</p>
     <p class="note">Clôture de départ du {start} · Dernière clôture réalisée du {end}</p>
     <p class="warn">Le panier de {_month(pending)} reste une cible. Ses performances
     sont exclues des résultats présentés ici.</p>
@@ -273,11 +365,12 @@ def _panel(c: Mapping[str, Any], pending: str, link: str) -> str:
     Origine consolidée conserve les mêmes poids et compense les transactions opposées sur
     un même titre avant de calculer les frais. Le tiret indique une valeur indisponible.</p>
     {_method(c)}
+    {_risk_view(c)}
     <details><summary>Rendements par année sur l’historique complet</summary>
     <p class="note">La devise et le portefeuille suivent les sélecteurs ci-dessus.</p>
     <div id="selection-annual"></div></details>
     <h2>Poids des actions à l’entrée du mois</h2>
-    <p>Les trois colonnes sont exprimées en pourcentage de la poche AlphaRank uniquement.
+    <p>Les poids sont exprimés en pourcentage de la poche AlphaRank uniquement.
     Une action retenue par deux stratégies figure sur une seule ligne. Les titres de poids nul restent visibles.</p>
     {_basket_templates(c, pending)}
     <p><a href="{escape(link)}">Consulter le rapport complet des stratégies sources ↓</a></p>

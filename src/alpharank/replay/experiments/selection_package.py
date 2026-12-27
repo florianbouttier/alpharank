@@ -1,4 +1,4 @@
-"""Reproducible, research-only delivery of the fixed REPLAY-022 comparison."""
+"""Reproducible, research-only delivery of the frozen selection comparisons."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 import os
 import platform
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -20,10 +20,16 @@ from alpharank.portfolio import (
     portfolio_return_attribution,
     write_common_portfolio_artifacts,
 )
-from alpharank.portfolio.optimizers import SelectionPolicy
+from alpharank.portfolio.optimizers import DiversificationRule, SelectionPolicy
+from alpharank.portfolio.optimizers.diagnostics import diversification_diagnostics
 from alpharank.replay.experiments.selection_analysis import SelectionAnalysis, measure_selection
 from alpharank.replay.experiments.selection_inputs import SelectionInputs, load_selection_inputs
-from alpharank.replay.experiments.selection_replay import SelectionReplay, replay_selection
+from alpharank.replay.experiments.selection_replay import (
+    ARMS,
+    DIVERSIFIED_ARMS,
+    SelectionReplay,
+    replay_selection,
+)
 from alpharank.reporting.selection_comparison import write_selection_report
 
 _POLICY = SelectionPolicy(strategy="Sharpe")
@@ -83,6 +89,7 @@ def _runtime() -> dict[str, Any]:
     package = Path(__file__).resolve().parents[2]
     files = [
         *package.glob("portfolio/**/*.py"),
+        *package.glob("portfolio/daily/*.mjs"),
         *package.glob("replay/experiments/selection_*.py"),
         *package.glob("reporting/strategy_analysis/*.py"),
         package / "reporting/selection_comparison.py",
@@ -150,8 +157,45 @@ def _write_tables(output_dir: Path, replay: SelectionReplay, analysis: Selection
     pl.from_dicts(analysis.annual, infer_schema_length=None).write_csv(output_dir / "annees.csv")
 
 
+def diversification_controls(rule: DiversificationRule) -> dict[str, DiversificationRule]:
+    """Turn on one term at a time around the same capped anchor."""
+    cap = replace(rule, concentration=0.0, raw=0.0, active=0.0)
+    return {
+        "cap": cap,
+        "concentration": replace(cap, concentration=rule.concentration),
+        "raw": replace(cap, raw=rule.raw),
+        "active": replace(cap, active=rule.active),
+        "diversified": rule,
+    }
+
+
+def _risk_table(
+    inputs: SelectionInputs, replay: SelectionReplay, rule: DiversificationRule, output_dir: Path
+) -> list[dict[str, Any]]:
+    monthly = diversification_diagnostics(
+        replay.targets, inputs.prices, ARMS | DIVERSIFIED_ARMS, _POLICY, rule
+    )
+    monthly.write_csv(output_dir / "risques_par_mois.csv")
+    closed = monthly.filter(pl.col("holding_month") < monthly["holding_month"].max())
+    return (
+        closed.group_by("strategy", maintain_order=True)
+        .agg(
+            pl.col(
+                "max_weight", "hhi", "effective_count", "raw_exposure", "active_exposure"
+            ).mean(),
+            pl.col("raw_exposure").count().alias("pair_months"),
+        )
+        .to_dicts()
+    )
+
+
 def run_selection_study(
-    *, models_receipt: Path, portfolio_dir: Path, index_dir: Path, output_dir: Path
+    *,
+    models_receipt: Path,
+    portfolio_dir: Path,
+    index_dir: Path,
+    output_dir: Path,
+    diversify: bool = False,
 ) -> Path:
     """Verify inputs, run one declared policy, write the completion receipt last."""
     if output_dir.exists():
@@ -160,19 +204,25 @@ def run_selection_study(
     inputs = load_selection_inputs(models_receipt)
     records = _source_records(inputs, portfolio_dir, index_dir, output_dir)
     runtime = _runtime()
-    replay = replay_selection(inputs, _POLICY)
+    rule = DiversificationRule()
+    controls = diversification_controls(rule) if diversify else None
+    replay = replay_selection(inputs, _POLICY, alternatives=controls)
     analysis = measure_selection(
         replay.daily.ledger, *(pl.read_parquet(index_dir / name) for name in _ARCHIVE)
     )
     comparison = _comparison(inputs, replay, analysis)
     output_dir.mkdir(parents=True)
     _write_tables(output_dir, replay, analysis)
+    if diversify:
+        comparison.update(study="diversification", **asdict(rule))
+        comparison["risk"] = _risk_table(inputs, replay, rule, output_dir)
     _write_json(output_dir / "comparaison.json", comparison)
     report = write_selection_report(
         portfolio_dir / "rapport", output_dir / "rapport", comparison, started
     )
     manifest = {
-        "task": "REPLAY-022",
+        "task": "REPLAY-023" if diversify else "REPLAY-022",
+        "alternatives": {key: asdict(value) for key, value in (controls or {}).items()},
         "publication_eligible": False,
         "model_refit": False,
         "composition_id": inputs.composition_id,

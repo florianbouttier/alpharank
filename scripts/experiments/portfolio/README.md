@@ -23,6 +23,8 @@ disponibilité à la décision et la couverture de la grille de recherche.
 
 `run_selection_sharpe.py` reproduit le [test des pondérations](../../../docs/research/selection_sharpe_20261227.md)
 sur les sélections Legacy et Boosting et écrit un rapport distinct.
+L’option `--diversify` ajoute [cinq variantes de risque](../../../docs/research/diversification_20261227.md)
+et les expositions par mois. La commande par défaut conserve le protocole initial.
 
 Dossiers enfants : aucun.
 

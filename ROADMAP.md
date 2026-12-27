@@ -228,6 +228,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 190 | `METH-031` | pénaliser les paires fortement corrélées | seuil positif, diagonale exclue et convexité testés | fait |
 | 191 | `METH-032` | mesurer la redondance des écarts au SPY | référence explicite et séparation des deux pénalités vérifiées | fait |
 | 192 | `METH-033` | pondérer la sélection en limitant les risques de concentration | optimisation proche des poids sources, plafond, causalité et replis testés | fait |
+| 193 | `REPLAY-023` | évaluer séparément les pénalités de diversification | 184 mois communs, frais et parité des témoins, HTML complet et preuve datée | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -244,6 +245,7 @@ production, sans modification des sélections historiques ni des données publi�
 - `METH-031` — portfolio/risk. Règle de recherche. Retour possible en choisissant de mettre le coefficient brut à zéro.
 - `METH-032` — portfolio/risk. Règle de recherche. Retour possible en choisissant de mettre le coefficient actif à zéro.
 - `METH-033` — portfolio/optimizers. Règle de recherche. Retour possible en choisissant de utiliser la pondération initiale.
+- `REPLAY-023` — expérience sur les sélections de REPLAY-021. Règle de recherche. Retour possible en choisissant de consulter REPLAY-022. [Preuve](docs/research/diversification_20261227.md).
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

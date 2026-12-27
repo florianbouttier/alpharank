@@ -51,3 +51,7 @@ sur le HHI, 0,50 sur les corrélations brutes et 0,50 sur les corrélations
 actives contre SPY. Les 252 variations précédant la séance du signal
 sont éligibles. Moins de 63 observations communes entraînent le repli
 équipondéré de toutes les variantes. Les coûts sont mesurés après décision.
+
+`diagnostics.py` compare les cibles sur la fenêtre historique de chaque
+décision. Les expositions aux paires sont indisponibles lorsque le minimum
+d’observations n’est pas atteint. Les poids restent mesurables.

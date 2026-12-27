@@ -74,6 +74,9 @@ d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
 - [Pondération de l’union Legacy et Boosting](selection_sharpe_20261227.md)
   (`REPLAY-022`). Comparaison des poids historiques, égaux et optimisés
   sur 184 mois avec attribution, poche active et portefeuille mixte.
+- [Diversification de la sélection](diversification_20261227.md)
+  (`REPLAY-023`). Effets du plafond par titre et des trois pénalités sur les
+  mêmes mois et les mêmes titres que la comparaison précédente.
 - `strategy_frontiers_20261025.md` : 168 compositions longues entre Legacy,
   Boosting et Boosting tendance, deux frontières efficientes et profils de
   risque sur cinq horizons jusqu'en septembre 2026.

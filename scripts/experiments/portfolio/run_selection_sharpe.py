@@ -16,10 +16,13 @@ def main() -> int:
     parser.add_argument("--portfolio-dir", type=Path, required=True)
     parser.add_argument("--index-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--diversify", action="store_true", help="Include the five REPLAY-023 risk controls."
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     report = run_selection_study(**vars(args))
-    logging.info("REPLAY-022 report: %s", report)
+    logging.info("Selection report: %s", report)
     return 0
 
 
