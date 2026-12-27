@@ -1,10 +1,11 @@
 # SEC Open-Source Status
 
-Derniere mise a jour: `2026-08-16`
+**État historique du 16 août 2026.** Les chemins, les chiffres de couverture et
+les indications de fraîcheur ci-dessous décrivent ce millésime. Pour identifier
+la version publiée aujourd’hui, suivre la [procédure mensuelle](monthly_portfolio_runbook.md#official-monthly-command)
+et vérifier la lignée SEC du manifeste selon le [contrat des fondamentaux](sec_fundamentals_contract.md).
 
-Ce document est le point d'entree a lire en premier pour comprendre l'etat reel des fondamentaux open source dans AlphaRank.
-
-## Statut courant - refresh du 2026-08-16
+## Actualisation du 16 août 2026
 
 Le nouveau package SEC-only valide est
 `outputs/production_refresh_20260816/sec_package_pit_validated`, run source

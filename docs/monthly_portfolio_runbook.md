@@ -17,9 +17,30 @@ same task.
 
 ## Required Input Composition
 
-The production composition contract is implemented. New official runs resolve
-`data/model_inputs/manifests/latest.json`, freeze that pointer once, and pass the
-resolved immutable directory explicitly to `scripts/run_legacy.py`.
+### Official monthly command
+
+Before starting, check freshness, the decision calendar and the publication
+evidence described below. From the repository root with the project environment
+active, run the following command only when a monthly production run is requested.
+
+```bash
+python scripts/run_legacy.py
+```
+
+Leave `--data-dir`, `--open-source-run-id` and individual price overrides unset.
+The [Legacy pipeline](../src/alpharank/production/legacy_pipeline.py) resolves
+`data/model_inputs/manifests/latest.json` at startup. For a versioned pointer it
+validates the [snapshot publication](../src/alpharank/data/publishing/snapshot_publication.py).
+The [MART reader](../src/alpharank/data/warehouse/mart.py) checks the canonical
+`data/warehouse/mart/` location, composition identity and file hashes against
+DEF and source. Legacy freezes the resolved inputs under the run’s
+`input_snapshot/`. Check its `data_input_manifest.json` before using the result.
+
+If the pointer, publication evidence or required inputs are absent or invalid,
+stop the production run. Follow the [refresh and replay contract](data_refresh_replay_contract.md)
+before any change of composition. A local output folder cannot replace the pointer.
+
+### Identify the date and source of a result
 
 Check the production pointer separately from the research report's
 `analysis_manifest.json`. The production identity is the pointer's
@@ -28,8 +49,8 @@ Check the production pointer separately from the research report's
 `sources.recent.last_close`. A later valuation date does not change the
 original decision, snapshot or production pointer.
 
-The November example resolves three distinct facts. The production pointer
-still names `9a2058c9…425ad`, with prices through August 19. `REPORT-032`
+The November example resolves three distinct facts. At that time the production pointer
+named `9a2058c9…425ad`, with prices through August 19. `REPORT-032`
 uses the October candidate `e0e6045a…ef95a`, with realized backtest months
 through September. Its prices through November 20 value the frozen October
 basket. The acquisition, model replay and actual November decision calendar
@@ -47,13 +68,14 @@ the December holdings separately through the December 24 close. The new SEC
 export failed the historical revision guard. The independent price checks do
 not authorize a new model input, a January decision or a pointer change.
 
-The validated 2026-08-16 reference resolves
+The historical 2026-08-16 reference resolved
 `data/model_inputs/history/alpharank_input_20260816_120458_2a01288bab06`.
 Every future official snapshot must continue to combine:
 
 - approved hybrid prices: frozen EODHD history for delisted/former constituents
   plus audited open-source extensions and corporate-action corrections;
-- SEC-only fundamentals from an immutable `data/sec/output` snapshot;
+- SEC-only fundamentals from the immutable, validated [SEC package](sec_fundamentals_contract.md)
+  recorded in the composition.
 - the historical constituent calendar;
 - explicit price-lineage, SEC-lineage, source hashes, and one composition id.
 
@@ -65,9 +87,10 @@ produced, but they are not SEC-only production runs. Never reconstruct a model
 input by manually copying unmanifested files.
 
 For a new month, extend the membership calendar, run the full ingestion, build
-the guarded price package, build the SEC-only package, then compose and promote
-a new immutable snapshot. The following ingestion commands alone do not create
-a production model input:
+the guarded price package, build the SEC-only package and compose a candidate.
+Compare it with the published snapshot at a common cutoff and check the last
+decision across vintages. Promotion requires a separate decision and the
+[replay evidence](data_refresh_replay_contract.md). These commands only ingest data.
 
 ```bash
 ./.venv/bin/python scripts/open_source/refresh_sp500_constituents.py \
@@ -99,7 +122,8 @@ model:
 5. only a successful run rebuilds the cleaned tables from the retained raw
    history and creates a versioned publication;
 6. price and SEC-only packages are then composed into a new immutable model
-   input, whose files are checked by hash before the `latest.json` pointer moves;
+   candidate. Publication requires both hash checks and the replay evidence
+   before the `latest.json` pointer moves.
 7. Legacy copies that immutable model input into its own `input_snapshot/` and
    calculates from the copy.
 
@@ -268,9 +292,12 @@ retained for replay/diagnosis and must not be labelled current production:
 ```
 
 Use a date-stamped checkpoint directory so a diagnostic replay does not
-overwrite another audit trail. A future production command must point
-`--data-dir` to the immutable composed package, not
-`data/open_source/output`.
+overwrite another audit trail. Both `--data-dir` and `--open-source-run-id`
+bypass the production pointer. They are mutually exclusive. Use them only
+for an explicitly identified replay or diagnostic. A causal replay with
+`--methodology-manifest` requires `--data-dir` to name the sealed
+`input_snapshot/` of that package. For production, return to the
+[official monthly command](#official-monthly-command).
 
 The versioned `historical_ticker_exclusions_v1` data-quality quarantine is
 enabled by default. The manifest must record its path, id, hash, and complete
@@ -595,7 +622,7 @@ This recovery package was superseded later the same night by the full ingestion
 run `20260811_001503`, retained as
 `open_source_output_20260811_014746`. Its post-publication audit passes: 503
 current members covered, 502 through 2026-08-10 and one through 2026-08-07, with
-no current-member adjusted-close move of 40% or more. The current Legacy replay
+no current-member adjusted-close move of 40% or more. The retained Legacy replay
 is `outputs/2026-08-11/runs/20260811_035522` and validates against that retained
 snapshot. Refresh and restore commands must acquire
 `data/open_source/official/manifests/nightly.lock.json`; never run a second publisher
@@ -615,15 +642,12 @@ on partial August prices.
 
 ## Retained 2026-08-16 data refresh
 
-The full ingestion run is `20260816_103942`. Prices and SEC filing dates both
-reach 2026-08-14. New model runs must resolve
-`data/model_inputs/manifests/latest.json`, currently composed snapshot
-`data/model_inputs/history/alpharank_input_20260816_120458_2a01288bab06`,
-or the byte-identical `input_snapshot/` retained by its Legacy run.
-
-The Legacy CLI does not infer this pointer: resolve `snapshot_dir` from the
-JSON pointer and pass it explicitly with `--data-dir`. A run pointed at
-`data/open_source/output` is not production under this contract.
+The full ingestion run was `20260816_103942`. Prices and SEC filing dates both
+reached 2026-08-14. This historical run used
+`data/model_inputs/history/alpharank_input_20260816_120458_2a01288bab06`.
+Its Legacy run retained a byte-identical `input_snapshot/`. The explicit
+directory used at that time predates the MART migration. See the
+[official monthly command](#official-monthly-command) for new runs.
 
 The completed canonical Legacy run is
 `outputs/production_refresh_20260816/legacy_runs_v3/2026-08-16/runs/20260816_142810`.
@@ -696,8 +720,9 @@ The exact retained target, before considering any current holdings or cash, is:
   `FLEX` 10%, `HPE` 10%.
 
 All 15 distinct selected tickers have one exact retained close on 2026-08-19.
-The current SNDK identity defect affects historical Boosting analysis but SNDK
-is absent from all three current baskets. FISV is the valid 2026 trading symbol
+The SNDK identity defect affected the historical Boosting analysis at that
+time. SNDK was absent from all three baskets. See the subsequent
+[identity correction](architecture/decisions.md). FISV is the valid 2026 trading symbol
 for Fiserv after its return to Nasdaq in November 2025, corroborated by the
 [Fiserv announcement](https://investors.fiserv.com/news-releases/news-release-details/fiserv-announces-transfer-stock-exchange-listing-nasdaq) and 2026 SEC filings.
 

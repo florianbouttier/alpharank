@@ -89,7 +89,6 @@ L’[index des procédures](runbooks/README.md) oriente ensuite vers le contrat
 | Refresh et reproductibilité des portefeuilles | [`data_refresh_replay_contract.md`](data_refresh_replay_contract.md) |
 | Fondamentaux SEC | [`sec_fundamentals_contract.md`](sec_fundamentals_contract.md) |
 | Robustesse et migrations SEC | [`sec_data_robustness_plan.md`](sec_data_robustness_plan.md) |
-| État courant de la couverture SEC | [`sec_open_source_status.md`](sec_open_source_status.md) |
 
 Les tests découvrent ces contrats par leur contenu normatif et ne verrouillent
 plus leur emplacement. Ils restent directement sous `docs/` pour conserver les
@@ -104,6 +103,9 @@ conclusions durables et renvoie vers quatre journaux chronologiques datés. Les
 entrées historiques restent intactes sans alourdir le parcours courant.
 
 ## Archives
+
+La [couverture SEC du 16 août 2026](sec_open_source_status.md) est une preuve
+datée. Pour la version publiée, suivre la [procédure Legacy](monthly_portfolio_runbook.md#official-monthly-command).
 
 [`archive/`](archive/) contient :
 
