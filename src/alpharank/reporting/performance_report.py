@@ -9,13 +9,13 @@ from typing import Any, Literal
 import polars as pl
 
 from alpharank.governance_contracts.common import sha256_path
-from alpharank.portfolio.combinations import (
+from alpharank.portfolio.comparison import (
+    performance_by_start_year,
+)
+from alpharank.portfolio.composition.monthly import (
     EQUAL_WEIGHT_ADDITIONAL_COST,
     EQUAL_WEIGHT_REBALANCE_FREQUENCY,
     EqualWeightCombinationGrid,
-)
-from alpharank.portfolio.comparison import (
-    performance_by_start_year,
 )
 from alpharank.replay.sector_backtest import SECTOR_NATIVE, SECTOR_TREND
 from alpharank.reporting._performance_report_analytics import (

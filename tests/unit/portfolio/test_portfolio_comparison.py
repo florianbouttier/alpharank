@@ -207,3 +207,14 @@ def _portfolio_monthly(
             "maximum_sector_weight": [0.4] * len(months),
         }
     )
+
+
+def test_composition_imports_share_one_implementation() -> None:
+    from alpharank.portfolio import composition
+    from alpharank.portfolio.daily import combinations
+    from alpharank.portfolio.frontiers import constrained_strategy_frontier_grid
+
+    assert composition.combine_daily_sleeves is combinations.combine_daily_sleeves
+    assert composition.daily_correlations is combinations.daily_correlations
+    assert composition.equal_weight_strategy_combination_grid is equal_weight_strategy_combination_grid
+    assert composition.constrained_strategy_frontier_grid is constrained_strategy_frontier_grid

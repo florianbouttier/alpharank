@@ -55,6 +55,7 @@ exclude = ["_old*"]
 
 [tool.setuptools.package-data]
 alpharank = ["py.typed"]
+"alpharank.portfolio.daily" = ["sleeve_calendar.mjs"]
 "alpharank.reporting.analysis_ui" = ["client.bundle.js", "layout.css", "*.txt", "package.json", "README.md"]
 
 [tool.ruff]

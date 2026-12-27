@@ -257,6 +257,7 @@ def _code_proof() -> dict[str, str]:
         for name in [
             "portfolio/performance.py",
             "portfolio/frontiers.py",
+            "portfolio/daily/sleeve_calendar.mjs",
             "reporting/_performance_report_html.py",
             "reporting/analysis_ui/__init__.py",
             "reporting/analysis_ui/client.bundle.js",
@@ -264,7 +265,7 @@ def _code_proof() -> dict[str, str]:
             "reporting/analysis_ui/package-lock.json",
         ]
     ]
-    for name in ["portfolio/daily", "reporting/strategy_analysis"]:
+    for name in ["portfolio/daily", "portfolio/composition", "reporting/strategy_analysis"]:
         paths.extend(sorted((package_root / name).glob("*.py")))
     return {
         "alpharank/" + path.relative_to(package_root).as_posix(): sha256_path(path)

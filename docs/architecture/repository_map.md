@@ -72,8 +72,8 @@ Le suivi des positions réellement détenues relève du dépôt Portfolio.
 | Allouer des titres | `portfolio/optimizers/` | Les poids sont figés avant le rattachement des rendements réalisés. |
 | Simuler un panier | `portfolio/simulation.py`, `costs.py`, `execution.py` | Rotation après dérive, coûts, exécution et rendements mensuels. |
 | Reconstituer les valorisations | `portfolio/daily/ledger.py` et `monthly_reference.py` | Calendrier quotidien des prix ou référence de fin de mois. |
-| Combiner des poches | `portfolio/combinations.py` et `portfolio/daily/combinations.py` | Grille mensuelle équipondérée ou mélange de trajectoires valorisées. |
-| Comparer des allocations | `portfolio/frontiers.py` et `daily/frontiers.py` | Grille et sélection de profils, puis adaptation aux trajectoires. |
+| Combiner des poches | `portfolio/composition/monthly.py` et `sleeves.py` | Grille mensuelle équipondérée ou mélange de trajectoires valorisées. |
+| Comparer des allocations | `portfolio/composition/frontiers.py` et `portfolio/daily/frontiers.py` | Grille et sélection de profils, puis adaptation aux trajectoires. |
 | Mesurer les résultats | `portfolio/performance.py`, `attribution.py` et `daily/statistics.py` | Calculs communs appelés par les replays et les rapports. |
 | Rejouer une expérience | `replay/experiments/` | Les modules `selection_*` vérifient les sources, rejouent les cibles et scellent la livraison. |
 | Présenter | `reporting/` | Les vues et le rapport consomment les résultats du moteur. |

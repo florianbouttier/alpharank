@@ -8,14 +8,14 @@ from typing import Literal
 
 import polars as pl
 
-from alpharank.portfolio.daily.combinations import combine_daily_sleeves
-from alpharank.portfolio.daily.contracts import ObservationFrequency
-from alpharank.portfolio.daily.statistics import close_window_metrics
-from alpharank.portfolio.frontiers import (
+from alpharank.portfolio.composition.frontiers import (
     FRONTIER_METRIC_FIELDS,
     select_strategy_frontier,
     strategy_simplex_weights,
 )
+from alpharank.portfolio.composition.sleeves import combine_daily_sleeves
+from alpharank.portfolio.daily.contracts import ObservationFrequency
+from alpharank.portfolio.daily.statistics import close_window_metrics
 
 
 @dataclass(frozen=True, slots=True)

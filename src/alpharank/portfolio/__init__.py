@@ -25,17 +25,28 @@ from alpharank.portfolio.benchmark import (
     completed_through_month,
     monthly_benchmark_returns,
 )
-from alpharank.portfolio.combinations import (
+from alpharank.portfolio.comparison import (
+    align_return_series,
+    reference_monthly_series,
+    subperiod_portfolio_metric_grid,
+)
+from alpharank.portfolio.composition.frontiers import (
+    FRONTIER_ADDITIONAL_COST,
+    FRONTIER_MAXIMUM_WEIGHT,
+    FRONTIER_METRIC_FIELDS,
+    FRONTIER_PROFILE_NAMES,
+    FRONTIER_REBALANCE_FREQUENCY,
+    FRONTIER_WEIGHT_STEP,
+    StrategyFrontierGrid,
+    StrategyFrontierWindow,
+    constrained_strategy_frontier_grid,
+)
+from alpharank.portfolio.composition.monthly import (
     EQUAL_WEIGHT_ADDITIONAL_COST,
     EQUAL_WEIGHT_REBALANCE_FREQUENCY,
     MAX_EQUAL_WEIGHT_STRATEGIES,
     EqualWeightCombinationGrid,
     equal_weight_strategy_combination_grid,
-)
-from alpharank.portfolio.comparison import (
-    align_return_series,
-    reference_monthly_series,
-    subperiod_portfolio_metric_grid,
 )
 from alpharank.portfolio.contracts import (
     CAUSAL_TIMING_REQUIRED_COLUMNS,
@@ -55,17 +66,6 @@ from alpharank.portfolio.execution import (
     validate_execution_sensitivity_report,
     write_execution_return_bridge,
     write_execution_sensitivity_report,
-)
-from alpharank.portfolio.frontiers import (
-    FRONTIER_ADDITIONAL_COST,
-    FRONTIER_MAXIMUM_WEIGHT,
-    FRONTIER_METRIC_FIELDS,
-    FRONTIER_PROFILE_NAMES,
-    FRONTIER_REBALANCE_FREQUENCY,
-    FRONTIER_WEIGHT_STEP,
-    StrategyFrontierGrid,
-    StrategyFrontierWindow,
-    constrained_strategy_frontier_grid,
 )
 from alpharank.portfolio.lineage import (
     compare_input_hashes,

@@ -5,18 +5,18 @@ from typing import Any
 
 import polars as pl
 
-from alpharank.portfolio.combinations import (
-    EqualWeightCombinationGrid,
-    equal_weight_strategy_combination_grid,
-)
 from alpharank.portfolio.comparison import subperiod_portfolio_metric_grid
-from alpharank.portfolio.frontiers import (
+from alpharank.portfolio.composition.frontiers import (
     FRONTIER_ADDITIONAL_COST,
     FRONTIER_MAXIMUM_WEIGHT,
     FRONTIER_REBALANCE_FREQUENCY,
     FRONTIER_WEIGHT_STEP,
     StrategyFrontierGrid,
     constrained_strategy_frontier_grid,
+)
+from alpharank.portfolio.composition.monthly import (
+    EqualWeightCombinationGrid,
+    equal_weight_strategy_combination_grid,
 )
 
 REPORT_FRONTIER_STRATEGY_ORDER = (
