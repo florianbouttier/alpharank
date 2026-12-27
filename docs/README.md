@@ -1,25 +1,14 @@
 # Documentation AlphaRank
 
-**Rôle : sommaire canonique.** Ce fichier indique quel document fait autorité et
-sépare volontairement les règles courantes des preuves historiques.
+Cet index indique quel document fait autorité pour chaque sujet. Pour une
+première visite, suivre le [parcours de 15 minutes](../README.md#reprendre-le-projet-en-15-minutes).
+Pour une tâche précise, aller directement au contrat concerné.
 
-## Parcours humain recommandé
-
-1. [`../README.md`](../README.md) : comprendre le projet en cinq minutes.
-2. [`../ROADMAP.md`](../ROADMAP.md) : voir ce qui doit être rangé et dans quel
-   ordre.
-3. [`architecture/repository_map.md`](architecture/repository_map.md) : savoir
-   où chercher code, données et résultats.
-4. [`monthly_portfolio_runbook.md`](monthly_portfolio_runbook.md) : exécuter la
-   production mensuelle Legacy.
-5. [`legacy_boosting_methodology.md`](legacy_boosting_methodology.md) :
-   comprendre les deux méthodes.
-6. [`common_portfolio_backtest_engine.md`](common_portfolio_backtest_engine.md) :
-   comprendre la simulation et les KPI communs.
-7. [`site_repository_guide.md`](site_repository_guide.md) : lire la projection
-   française affichée dans le site Portfolio, avec pseudo-codes et statuts.
-8. [`performance_reporting_standard.md`](performance_reporting_standard.md) :
-   comprendre le rapport interactif, ses filtres et ses model cards.
+- **Comprendre le système** avec la [carte du dépôt](architecture/repository_map.md),
+  les [décisions](architecture/decisions.md) et l’[évolution](architecture/evolution.md).
+- **Préparer le poste ou une opération** avec les [procédures](runbooks/README.md).
+- **Retrouver une réalisation** dans le [journal](activity.md), puis dans la
+  [recherche](research/README.md) pour les résultats datés.
 
 ## Pilotage du dépôt
 

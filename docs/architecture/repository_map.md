@@ -2,7 +2,7 @@
 
 **Rôle : document canonique d'architecture du dépôt.**
 
-**Révision du 27 décembre 2026 (GIT-007).**
+**Inventaire du 27 décembre 2026 (GIT-007).**
 
 L’inventaire contient 301 fichiers Python de bibliothèque et 178 scripts.
 Aucun dossier ne dépasse la limite de 20 fichiers Python directs. Le catalogue
@@ -38,6 +38,9 @@ src/alpharank/
     ├── strategy/       signal Legacy
     ├── multihorizon/   signal Boosting actuel
     ├── portfolio/      simulation et KPI partagés
+    ├── production/     orchestration du calcul mensuel
+    ├── reporting/      rapports autonomes et audits
+    ├── quality/        contrôle du code et du suivi des tâches
     ├── data/           chargement, lignée et ingestion
     ├── replay/         contrats causaux et replays recalculables
     ├── governance_contracts/ validations de promotion et provenance

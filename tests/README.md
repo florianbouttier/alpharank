@@ -17,8 +17,11 @@ Conventions :
 - ne pas dépendre d'un dossier `outputs/` mutable sauf test explicitement
   marqué comme intégration locale.
 
-Validation documentaire : `test_documentation_structure.py` vérifie que chaque
-dossier actif possède son README et que les liens Markdown locaux existent.
+Le [test de structure](unit/quality/test_documentation_structure.py) vérifie
+les README et les index explicitement recensés par le validateur. Le
+[contrôle des liens](../scripts/validate_markdown_links.py) parcourt les
+fichiers Markdown suivis. Le [guide de reprise](../docs/runbooks/reprise.md)
+regroupe les commandes à exécuter sur un clone sans données.
 
 ## Suites logiques
 

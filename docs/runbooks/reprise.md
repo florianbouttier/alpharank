@@ -64,8 +64,9 @@ python -m pytest -q -p no:cacheprovider \
 
 Les deux validateurs doivent réussir et pytest ne doit signaler aucun échec.
 Pour les contrôles généraux du dépôt, lancer
-`python scripts/quality/run_ci_checks.py --group ci`. Les
-[autres suites](../../tests/README.md) peuvent nécessiter des artefacts locaux.
+`python scripts/quality/run_ci_checks.py --group ci`. Le [guide des contrôles GitHub](../../.github/workflows/README.md)
+distingue la publication Git, les tests AlphaRank et l’intégration Portfolio.
+Les [autres suites](../../tests/README.md) peuvent nécessiter des artefacts locaux.
 
 **Interface du rapport.** Le bundle est versionné. Node et npm servent à
 modifier ou reconstruire l’interface. Dans le

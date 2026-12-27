@@ -6,14 +6,19 @@ règles sous un nom voisin.
 
 ## 1. Ordre de lecture
 
-Avant toute modification :
+Avant de modifier le dépôt, suivre cet ordre de lecture.
 
-1. lire `README.md` pour le contexte ;
-2. lire `ROADMAP.md`, seule source des priorités actives ;
-3. lire `CONTRIBUTING.md` et le standard concerné sous `docs/standards/` ;
-4. lire le contrat métier ou le runbook indiqué dans `docs/README.md` ;
-5. inspecter le code, les tests, les données et le worktree réels avant de
+1. Lire [README.md](README.md), en commençant par le parcours de reprise.
+2. Lire `ROADMAP.md`, seule source des priorités actives, et retrouver les
+   réalisations liées dans [le journal](docs/activity.md).
+3. Lire `CONTRIBUTING.md` et le standard concerné sous `docs/standards/`.
+4. Lire le contrat métier ou le runbook indiqué dans `docs/README.md`.
+5. Inspecter le code, les tests, les données et le worktree réels avant de
    proposer ou modifier.
+
+Pour reprendre sans contexte de conversation, utiliser le [guide du poste](docs/runbooks/reprise.md).
+Les [décisions](docs/architecture/decisions.md) expliquent les responsabilités
+et l’[évolution technique](docs/architecture/evolution.md) les anciennes références.
 
 `docs/archive/` et `METHODOLOGY_AUDIT_ROADMAP.md` sont des preuves historiques
 détaillées. Ils peuvent expliquer une décision passée mais ne définissent pas
