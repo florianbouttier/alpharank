@@ -11,6 +11,10 @@ Pour retrouver le commit et ses validations, remplacer `DOC-025` dans cette comm
 git log -1 --fixed-strings --grep='Roadmap-Task: DOC-025' --format=fuller
 ```
 
+Le journal reprend le tableau principal de l’ancienne roadmap. Pour les lots
+suivis uniquement dans les anciennes sections détaillées, consulter la
+[recherche par sujet Git](architecture/evolution.md#retrouver-un-ancien-changement).
+
 Les lignes importées jusqu’à `GIT-007` renvoient directement aux commits,
 identifiés par leur sujet. Certains précèdent la convention du champ final.
 L’[ancienne roadmap](archive/roadmap_20261227.md) conserve les critères et les
@@ -21,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 202 | `DOC-026` | retracer les grandes étapes techniques | 2026-12-27 · [Évolution technique](architecture/evolution.md) | fait |
 | 201 | `DOC-025` | séparer les priorités ouvertes du journal d’activité | 2026-12-27 · [Priorités](../ROADMAP.md) et [archive](archive/roadmap_20261227.md) | fait |
 | 200 | `GIT-007` | adapter le contrôle Git au journal des tâches terminées | [2026-12-27 · `75f4638`](https://github.com/florianbouttier/alpharank/commit/75f4638898e312b4565e2949ca75dd5ded195af6) | fait |
 | 199 | `GIT-006` | vérifier la publication avant le compte rendu | [2026-12-27 · `63e1421`](https://github.com/florianbouttier/alpharank/commit/63e1421383df3c73d75b8536e906855a4a4bdce4) | fait |

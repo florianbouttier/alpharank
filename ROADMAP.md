@@ -39,7 +39,6 @@ conditionne `METH-023`. Les essais de diversification de décembre ne clôturent
 | 151 | `METH-020` | comparer largeur et tampon de rotation à coûts comparables | Sur référence qualifiée, mesurer concentration et rotation à risque, calendrier et coûts communs. | à faire |
 | 173 | `METH-023` | isoler l'apport de la rentabilité brute aux modèles de séquence | Attend les contextes annuels et identités historiques de DATA-075 avant comparaison à méthode constante. | bloqué |
 | 174 | `DATA-075` | sceller les contextes annuels SEC versionnés par accession | Vérifier GrossProfit et Assets par accession, date de disponibilité et émetteur sur la grille METH-022. | à faire |
-| 202 | `DOC-026` | retracer les grandes étapes techniques | lier chaque étape aux tâches et aux sources suivies | à faire |
 | 203 | `DOC-027` | expliquer les décisions structurantes | relier chaque choix à sa raison et aux conséquences pour le code | à faire |
 | 204 | `DOC-028` | guider la reprise sur un clone ou un poste configuré | tester la procédure sans données et détailler les prérequis locaux | à faire |
 | 205 | `DOC-029` | aligner la procédure mensuelle sur la résolution de la source officielle | vérifier le chemin par défaut, isoler les exemples historiques SEC et les replays | à faire |
@@ -49,7 +48,8 @@ conditionne `METH-023`. Les essais de diversification de décembre ne clôturent
 ## 3. Suivre une réalisation
 
 Inscrire la tâche avant de commencer. Pour choisir son numéro et son identifiant,
-vérifier les deux tableaux. Conserver le détail du périmètre et des validations
+vérifier les deux tableaux et [l’historique Git](docs/architecture/evolution.md#retrouver-un-ancien-changement).
+Conserver le détail du périmètre et des validations
 dans le contrat concerné ou sous le tableau pendant le travail. À la clôture,
 transférer la ligne dans le [journal](docs/activity.md) avec sa preuve et l’état `fait`.
 Appliquer le [standard Git](docs/standards/git.md) pour le commit unique, le push
@@ -60,7 +60,6 @@ immédiat sur `main` et la vérification distante.
 Les vérifications portent sur Git, les liens et les contrats. Ce lot ne change
 aucune méthode économique, donnée ni priorité métier.
 
-- `DOC-026` — Architecture et index. Vérifier la chronologie par Git. Retour à la carte seule.
 - `DOC-027` — Architecture et index. Comparer les contrats au code. Retour aux contrats individuels.
 - `DOC-028` — Procédures et liens, sans exécution de production. Retour aux commandes existantes.
 - `DOC-029` — Runbook et index des données. Revue du code et tests ciblés. Retour à la procédure précédente.

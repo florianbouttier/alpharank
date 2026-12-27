@@ -5,6 +5,8 @@ runs ni redécrire les deux modèles.
 
 - [`repository_map.md`](repository_map.md) : où se trouve chaque responsabilité,
   aujourd'hui et dans la cible.
+- [Évolution technique](evolution.md) pour retrouver le contexte et les commits
+  des migrations.
 - [`data_lifecycle.md`](data_lifecycle.md) : rôle précis de `raw`, `stg`, `def`,
   `mart`, des snapshots et des sorties.
 - [`code_dependency_inventory_v1.json`](code_dependency_inventory_v1.json) :

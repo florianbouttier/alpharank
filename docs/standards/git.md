@@ -26,7 +26,9 @@ propre identifiant.
 
 La [roadmap](../../ROADMAP.md) contient les tâches ouvertes et le
 [journal d’activité](../activity.md) les clôtures. Chercher dans les deux
-tableaux avant d’attribuer un numéro ou un identifiant.
+tableaux avant d’attribuer un numéro ou un identifiant. Vérifier également
+[l’historique des sujets](../architecture/evolution.md#retrouver-un-ancien-changement)
+pour éviter de réutiliser un identifiant antérieur au tableau principal.
 
 ## 2. Une bonne tâche de roadmap
 

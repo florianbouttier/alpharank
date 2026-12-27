@@ -40,6 +40,8 @@ dupliquer les contrats métier :
 
 - [`architecture/repository_map.md`](architecture/repository_map.md) : réalité
   actuelle, cible et responsabilités ;
+- [Évolution technique](architecture/evolution.md) pour retracer les migrations
+  du code, des données et des rapports.
 - [`architecture/data_lifecycle.md`](architecture/data_lifecycle.md) : sens de
   `raw`, `stg`, `def`, `mart`, `snapshot` et `run`.
 - [`architecture/data_location_inventory_v1.json`](architecture/data_location_inventory_v1.json) :
