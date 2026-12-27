@@ -1521,6 +1521,17 @@
     },
     {
       "domain": "quality_tooling",
+      "duration_class": "slow",
+      "duration_seconds": 2.618,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/quality/test_roadmap_commits.py",
+      "suite": "unit",
+      "test_case_count": 14
+    },
+    {
+      "domain": "quality_tooling",
       "duration_class": "fast",
       "duration_seconds": 0.0,
       "failure_count": 0,
@@ -1851,7 +1862,7 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=targeted.xml tests/unit/reporting/test_daily_analysis_service.py",
+    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=outputs/git_conventions_20261227/targeted.xml tests/unit/quality/test_roadmap_commits.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2026-12-27"
   },
@@ -1864,23 +1875,23 @@
       "data": 75,
       "legacy": 8,
       "portfolio": 20,
-      "quality_tooling": 17,
+      "quality_tooling": 18,
       "replay_governance": 24,
       "reporting": 12
     },
-    "duration_seconds": 267.366,
+    "duration_seconds": 269.984,
     "failure_count": 0,
-    "file_count": 168,
+    "file_count": 169,
     "outcome_counts": {
-      "passed": 168
+      "passed": 169
     },
     "suite_counts": {
       "integration": 43,
       "network": 3,
       "production": 4,
       "replay": 17,
-      "unit": 101
+      "unit": 102
     },
-    "test_case_count": 931
+    "test_case_count": 945
   }
 }

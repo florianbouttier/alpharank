@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 931,
+  "node_count": 945,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -663,6 +663,20 @@
     "test_replay_package_api.py::test_historical_replay_modules_expose_characterized_api[alpharank.reconciliation_v2-public_names4]",
     "test_replay_package_api.py::test_historical_replay_modules_expose_characterized_api[alpharank.replay_validation-public_names5]",
     "test_returns.py::test_return_calculations_accept_iso_dates_under_polars_two",
+    "test_roadmap_commits.py::test_commit_hook_blocks_an_invalid_message_then_accepts_a_new_task",
+    "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[detached]",
+    "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[duplicate]",
+    "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[extra]",
+    "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[mismatch]",
+    "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[missing]",
+    "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[type]",
+    "test_roadmap_commits.py::test_only_the_staged_master_table_counts",
+    "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[duplicate]",
+    "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[missing]",
+    "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[multiple]",
+    "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[other]",
+    "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[pending]",
+    "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[regression]",
     "test_root_module_ownership.py::test_every_root_module_has_an_owner_and_explicit_api",
     "test_root_module_ownership.py::test_root_facades_reexport_their_owner_objects",
     "test_ruff_baseline.py::test_differential_baseline_allows_resolved_historical_diagnostics",
@@ -934,7 +948,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "804a7052a420f2793312cdddaa93337cf4f41476e7477c4de3f1b81cdcc313ef",
+  "node_ids_sha256": "da4d18316d1d65d45550c9c59cba6a65504e114ed5e583984091770aee90ed35",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

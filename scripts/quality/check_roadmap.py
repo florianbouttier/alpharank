@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Check that each AlphaRank commit completes exactly one matching roadmap task."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from alpharank.quality.roadmap_commits import validate_commit, validate_staged
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--message-file", type=Path, help="Message for the current Git index")
+    mode.add_argument("--commit", help="Existing commit to check")
+    args = parser.parse_args()
+    try:
+        if args.message_file is not None:
+            task = validate_staged(ROOT, args.message_file.read_text(encoding="utf-8"))
+        else:
+            task = validate_commit(ROOT, args.commit)
+    except (OSError, ValueError) as exc:
+        print(f"Contrôle Git refusé. {exc}", file=sys.stderr)
+        return 1
+    print(f"Contrôle Git validé pour {task}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

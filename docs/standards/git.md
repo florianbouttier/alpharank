@@ -375,3 +375,32 @@ exige une demande explicite nommant la branche et une revue de l'impact distant.
 - [ ] aucune modification tierce ou artefact généré ;
 - [ ] branche courante `main` et absence de divergence distante ;
 - [ ] commit poussé sur `origin/main` et égalité des hashes vérifiée.
+
+## 16. Contrôle du lien entre tâche et commit
+
+Dans chaque clone de développement, installer le dépôt en mode éditable puis
+vérifier le chemin des hooks avec `git config --get core.hooksPath` et le contenu
+du répertoire de hooks courant. Préserver les éventuels hooks existants.
+Lorsque le chemin est libre, activer les [hooks versionnés](../../scripts/quality/hooks/README.md)
+pour ce seul dépôt.
+
+```bash
+git config --local core.hooksPath scripts/quality/hooks
+```
+
+Le hook `commit-msg` lit le message et la version **indexée** de `ROADMAP.md`.
+Dans le tableau « Priorités actives », une seule tâche doit être ajoutée à
+l’état `fait` ou passer à cet état. Les tâches déjà faites sont conservées.
+Le sujet, le champ final reconnu par Git et la tâche clôturée doivent porter
+le même identifiant. Les lignes du journal détaillé peuvent le reprendre.
+
+Pour diagnostiquer un message avant le commit ou vérifier un commit existant,
+utiliser le même contrôle en lecture seule.
+
+```bash
+python scripts/quality/check_roadmap.py --message-file chemin/du/message
+python scripts/quality/check_roadmap.py --commit HEAD
+```
+
+Ce contrôle ne choisit aucun fichier et ne publie rien. Relire le diff pour
+vérifier le périmètre et les preuves. Les anciens messages restent inchangés.

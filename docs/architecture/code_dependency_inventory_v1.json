@@ -137,6 +137,7 @@
     "scripts/quality/check_dependencies.py",
     "scripts/quality/check_error_handling.py",
     "scripts/quality/check_python_size.py",
+    "scripts/quality/check_roadmap.py",
     "scripts/quality/check_ruff_baseline.py",
     "scripts/quality/run_ci_checks.py",
     "scripts/replay/build_common_v2_replay.py",
@@ -1586,6 +1587,11 @@
       "kind": "import",
       "source": "scripts/quality/check_python_size.py",
       "target": "src/alpharank/quality/python_size.py"
+    },
+    {
+      "kind": "import",
+      "source": "scripts/quality/check_roadmap.py",
+      "target": "src/alpharank/quality/roadmap_commits.py"
     },
     {
       "kind": "import",
@@ -7814,6 +7820,19 @@
       "declared_public_entrypoint": false,
       "has_main_guard": true,
       "imports": [
+        "src/alpharank/quality/roadmap_commits.py"
+      ],
+      "invokes": [],
+      "layer": "script",
+      "lifecycle": "active",
+      "module": "scripts.quality.check_roadmap",
+      "path": "scripts/quality/check_roadmap.py",
+      "readers": []
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": true,
+      "imports": [
         "src/alpharank/quality/ruff_baseline.py"
       ],
       "invokes": [],
@@ -12209,6 +12228,19 @@
       "invokes": [],
       "layer": "library",
       "lifecycle": "active",
+      "module": "alpharank.quality.roadmap_commits",
+      "path": "src/alpharank/quality/roadmap_commits.py",
+      "readers": [
+        "scripts/quality/check_roadmap.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
       "module": "alpharank.quality.ruff_baseline",
       "path": "src/alpharank/quality/ruff_baseline.py",
       "readers": [
@@ -13911,11 +13943,11 @@
   ],
   "source_policy": "tracked_files_only",
   "summary": {
-    "active_entrypoint_count": 170,
-    "internal_edge_count": 1120,
-    "library_count": 300,
-    "python_file_count": 477,
-    "script_count": 177,
-    "unread_node_count": 179
+    "active_entrypoint_count": 171,
+    "internal_edge_count": 1121,
+    "library_count": 301,
+    "python_file_count": 479,
+    "script_count": 178,
+    "unread_node_count": 180
   }
 }

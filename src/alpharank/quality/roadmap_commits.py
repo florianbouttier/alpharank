@@ -1,0 +1,96 @@
+"""Read-only checks linking a Git message and its own roadmap snapshot."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+_TASK = r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[0-9]+"
+_SUBJECT = re.compile(
+    rf"(?:feat|fix|refactor|data|docs|test|perf|ci|build|chore)\(({_TASK})\): \S.*"
+)
+_TRAILER = re.compile(r"^\s*Roadmap-Task\s*:", re.IGNORECASE | re.MULTILINE)
+_MASTER = "## 2. Priorités actives"
+
+
+def _git(root: Path, *args: str, stdin: str | None = None) -> str:
+    """Retain the index selected by Git, including an alternate commit index."""
+    result = subprocess.run(
+        ["git", *args], cwd=root, input=stdin, capture_output=True, encoding="utf-8", check=False
+    )
+    if result.returncode:
+        raise ValueError(f"git {args[0]}: {result.stderr.strip() or 'échec du contrôle'}")
+    return result.stdout
+
+
+def _message_task(root: Path, message: str) -> str:
+    subject = message.partition("\n")[0]
+    match = _SUBJECT.fullmatch(subject)
+    if not match or subject.endswith("."):
+        raise ValueError("Format du sujet attendu : type(TASK-ID): résumé impératif")
+    task = match.group(1)
+    parsed = _git(root, "interpret-trailers", "--parse", stdin=message)
+    fields = [line for line in parsed.splitlines() if _TRAILER.match(line)]
+    if len(_TRAILER.findall(message)) != 1 or fields != [f"Roadmap-Task: {task}"]:
+        raise ValueError(f"Un seul champ 'Roadmap-Task: {task}' attendu dans le bloc final Git.")
+    return task
+
+
+def _master_rows(markdown: str) -> list[str]:
+    """Read only the first table in the active section, ignoring historical detail rows."""
+    lines = markdown.splitlines()
+    if lines.count(_MASTER) != 1:
+        raise ValueError(f"ROADMAP.md : section unique attendue « {_MASTER} ».")
+    section = lines[lines.index(_MASTER) + 1 :]
+    rows = []
+    for line in section:
+        if line.startswith("|"):
+            rows.append(line)
+        elif rows or line.startswith("#"):
+            break
+    if len(rows) < 3 or "TASK-ID" not in rows[0] or "Statut" not in rows[0]:
+        raise ValueError("ROADMAP.md : tableau des priorités absent ou invalide.")
+    return rows[2:]
+
+
+def _completed(markdown: str) -> set[str]:
+    seen = set()
+    done = set()
+    for row in _master_rows(markdown):
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", row.strip().strip("|"))]
+        if len(cells) != 5 or not cells[0].isdigit() or not re.fullmatch(rf"`{_TASK}`", cells[1]):
+            raise ValueError(f"ROADMAP.md : ligne de tâche invalide : {row[:90]}")
+        task = cells[1][1:-1]
+        if task in seen:
+            raise ValueError(f"ROADMAP.md : identifiant en double : {task}.")
+        seen.add(task)
+        if cells[-1] == "fait":
+            done.add(task)
+    return done
+
+
+def _check_transition(root: Path, message: str, parent: str, target: str) -> str:
+    task = _message_task(root, message)
+    previous = _completed(_git(root, "cat-file", "blob", f"{parent}:ROADMAP.md"))
+    current = _completed(_git(root, "cat-file", "blob", f"{target}:ROADMAP.md"))
+    if previous - current:
+        raise ValueError(f"ROADMAP.md : tâches faites retirées : {sorted(previous - current)}.")
+    if current - previous != {task}:
+        raise ValueError(
+            f"ROADMAP.md : seule {task} doit passer à fait. Transitions : {sorted(current - previous)}."
+        )
+    return task
+
+
+def validate_staged(root: Path, message: str) -> str:
+    """Validate HEAD against the index before Git creates a commit."""
+    cleaned = _git(root, "stripspace", "--strip-comments", stdin=message)
+    return _check_transition(root, cleaned, "HEAD", "")
+
+
+def validate_commit(root: Path, revision: str) -> str:
+    """Check a recorded commit independently of the current files or index."""
+    sha = _git(root, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
+    message = _git(root, "log", "-1", "--format=%B", sha)
+    return _check_transition(root, message, f"{sha}^", sha)

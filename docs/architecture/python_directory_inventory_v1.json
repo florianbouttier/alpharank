@@ -111,7 +111,7 @@
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 6
+      "python_file_count": 7
     },
     {
       "directory": "scripts/replay",
@@ -307,7 +307,7 @@
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 13
+      "python_file_count": 14
     },
     {
       "directory": "src/alpharank/replay",
@@ -503,7 +503,7 @@
       "exception_reference": null,
       "limit": 20,
       "passed": true,
-      "python_file_count": 15
+      "python_file_count": 16
     },
     {
       "directory": "tests/unit/replay",
@@ -531,7 +531,7 @@
   "inventory_id": "alpharank_python_directory_inventory_v1",
   "maximum_files_per_directory": 20,
   "policy_id": "python_directory_policy_v1",
-  "python_file_count": 648,
+  "python_file_count": 651,
   "schema_version": 1,
   "source_policy": "tracked_files_only",
   "violation_count": 0,

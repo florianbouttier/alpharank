@@ -53,6 +53,7 @@ TARGETED_CI_TESTS = (
         "tests/replay/test_recomputable_replay.py",
         "tests/unit/governance/test_replay_package_api.py",
         "tests/unit/data/test_raw_provider_contracts.py",
+        "tests/unit/quality/test_roadmap_commits.py",
         "tests/unit/quality/test_root_module_ownership.py",
         "tests/unit/quality/test_python_directory_limits.py",
         "tests/unit/quality/test_python_size.py",
