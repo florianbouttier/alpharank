@@ -225,6 +225,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 187 | `METH-027` | rendre interchangeables les règles de pondération | aucun poids Max Sharpe modifié, calendrier et bornes vérifiés | fait |
 | 188 | `METH-028` | paramétrer les sources et leurs poids | poids ancrés au mélange initial, trois sources testées, parité à deux sources | fait |
 | 189 | `METH-030` | mesurer et pénaliser la concentration par titre | HHI, nombre effectif et pénalité quadratique testés | fait |
+| 190 | `METH-031` | pénaliser les paires fortement corrélées | seuil positif, diagonale exclue et convexité testés | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -238,6 +239,7 @@ production, sans modification des sélections historiques ni des données publi�
 - `METH-027` — optimizers et contrat de décision. Parité sur entrées valides. Retour possible en choisissant de conserver la règle Max Sharpe.
 - `METH-028` — sélection et témoins du rejeu. Parité sur entrées valides. Retour possible en choisissant de reprendre le mélange 50/50.
 - `METH-030` — portfolio/risk. Règle de recherche. Retour possible en choisissant de désactiver la pénalité.
+- `METH-031` — portfolio/risk. Règle de recherche. Retour possible en choisissant de mettre le coefficient brut à zéro.
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.

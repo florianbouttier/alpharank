@@ -15,3 +15,11 @@ Une série constante ou incomplète donne une corrélation indéfinie.
 carrés des poids. Son inverse est le nombre effectif de positions équipondérées.
 La pénalité associée est une matrice identité multipliée par un coefficient
 positif ou nul. Les poids négatifs, non finis ou mal financés sont refusés.
+
+## Redondance des paires (METH-031)
+
+Pour une paire i < j, `redundancy.py` multiplie (wᵢ + wⱼ)² par
+[max(0, ρᵢⱼ − s) / (1 − s)]². Le seuil s appartient à [0, 1[.
+Chaque paire intervient une fois. Les corrélations négatives sont exclues
+de la pénalité. Une corrélation indéfinie bloque le calcul. Un titre relié
+à plusieurs voisins peut être pénalisé plusieurs fois.
