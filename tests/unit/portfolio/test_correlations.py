@@ -36,3 +36,31 @@ def test_reference_may_already_be_present_in_any_position() -> None:
     assert result["active_returns"] == [[None, None], [None, pytest.approx(1.0)]]
     other = daily_correlations(_prices(), ("A",), benchmark_strategy="SPY")
     assert other["active_returns"] == [[pytest.approx(1.0), None], [None, None]]
+
+
+def test_raw_and_active_dependence_are_separate() -> None:
+    import numpy as np
+
+    from alpharank.portfolio.risk import return_correlations
+
+    spy = np.array([0.04, -0.02, 0.06, -0.08])
+    tilt = np.array([0.01, 0.0, -0.01, 0.0])
+    returns = np.column_stack([spy + tilt, spy - tilt, spy])
+    raw, active = return_correlations(returns, spy)
+    assert raw[0, 1] > 0.9
+    assert active[0, 1] == pytest.approx(-1)
+    assert np.isnan(active[2]).all()
+    with pytest.raises(ValueError, match="interval"):
+        return_correlations(returns, spy[:-1])
+
+
+def test_undefined_correlations_are_not_treated_as_diversification() -> None:
+    import numpy as np
+
+    from alpharank.portfolio.risk import correlation_matrix
+
+    panel = np.array([[1.0, 4.0, 2.0], [1.0, 5.0, np.nan], [1.0, 6.0, 3.0]])
+    result = correlation_matrix(panel)
+    assert np.isnan(result[[0, 2]]).all()
+    assert result[1, 1] == pytest.approx(1.0)
+    assert np.isnan(correlation_matrix(panel[:1])).all()

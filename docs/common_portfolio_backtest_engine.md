@@ -1072,3 +1072,13 @@ du benchmark désigné par son nom, quelle que soit sa place dans la sélection.
 Une corrélation de variance nulle reste indéfinie. Le rapport hors ligne
 dispose du même contrôle de calendrier et de position du benchmark dans
 `portfolio/daily/sleeve_calendar.mjs`.
+
+### Dépendance des rendements (METH-029)
+
+`portfolio/risk/correlations.py` calcule Pearson sur les mêmes intervalles
+pour toutes les séries. Il renvoie séparément la corrélation des rendements
+et celle des rendements diminués du rendement de référence sur chaque date.
+Une série constante, incomplète ou de moins de deux observations n’a pas de
+corrélation exploitable. Les vues la présentent comme indisponible. Le calcul
+de risque à la décision doit recevoir exclusivement les intervalles antérieurs
+à cette décision. La même primitive sert aux diagnostics ex post des poches.

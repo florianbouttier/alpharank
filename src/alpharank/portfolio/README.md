@@ -4,6 +4,7 @@ Unique source de vérité après génération des signaux.
 
 ## Dossiers enfants
 
+- [`risk/`](risk/README.md) mesure les dépendances entre séries de rendements alignées.
 - [`optimizers/`](optimizers/README.md) réunit les titres de plusieurs sélections
   mensuelles et estime leurs poids avant de rattacher les rendements.
 - `adapters/` : conversion des sorties Legacy et Boosting vers le contrat

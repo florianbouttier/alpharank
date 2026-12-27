@@ -10,6 +10,8 @@ import numpy as np
 import polars as pl
 from numpy.typing import NDArray
 
+from alpharank.portfolio.risk import return_correlations
+
 
 def _aligned_frames(ledger: pl.DataFrame, names: tuple[str, ...]) -> list[pl.DataFrame]:
     frames = [ledger.filter(pl.col("strategy") == name).sort("valuation_date") for name in names]
@@ -127,25 +129,13 @@ def daily_correlations(
     frames = _aligned_frames(ledger, names)
     wealth = np.column_stack([frame["wealth"].to_numpy() for frame in frames]).astype(float)
     returns = wealth[1:] / wealth[:-1] - 1
-    active = returns - returns[:, [names.index(benchmark_strategy)]]
-
-    def correlation_matrix(values: NDArray[np.float64]) -> list[list[float | None]]:
-        matrix = []
-        for first in values.T:
-            row = []
-            for second in values.T:
-                valid = np.isfinite(first).all() and np.isfinite(second).all() and len(first) > 1
-                correlation = (
-                    float(np.corrcoef(first, second)[0, 1])
-                    if valid and np.std(first) > 0 and np.std(second) > 0
-                    else None
-                )
-                row.append(correlation)
-            matrix.append(row)
-        return matrix
-
+    raw, active = return_correlations(returns, returns[:, names.index(benchmark_strategy)])
     return {
         "strategies": list(names),
-        "returns": correlation_matrix(returns),
-        "active_returns": correlation_matrix(active),
+        "returns": _finite_matrix(raw),
+        "active_returns": _finite_matrix(active),
     }
+
+
+def _finite_matrix(values: NDArray[np.float64]) -> list[list[float | None]]:
+    return [[float(v) if np.isfinite(v) else None for v in row] for row in values]

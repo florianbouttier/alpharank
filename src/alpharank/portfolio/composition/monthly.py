@@ -9,6 +9,7 @@ import polars as pl
 from numpy.typing import NDArray
 
 from alpharank.portfolio.comparison import align_return_series, subperiod_metric_grid
+from alpharank.portfolio.risk import correlation_matrix
 
 MAX_EQUAL_WEIGHT_STRATEGIES = 10
 EQUAL_WEIGHT_REBALANCE_FREQUENCY = "monthly"
@@ -144,8 +145,7 @@ def _strategy_correlation_windows(
     for key in window_keys:
         start_month, end_month = key.split("|")
         window = returns[month_indices[start_month] : month_indices[end_month] + 1]
-        with np.errstate(invalid="ignore", divide="ignore"):
-            matrix = np.atleast_2d(np.corrcoef(window, rowvar=False))
+        matrix = correlation_matrix(window)
         output[key] = [
             [float(value) if np.isfinite(value) else None for value in row] for row in matrix
         ]

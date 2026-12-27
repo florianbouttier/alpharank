@@ -221,6 +221,7 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 183 | `CODE-023` | sécuriser les corrélations des poches | dates identiques, benchmark nommé et tests de régression | fait |
 | 184 | `DOC-024` | cartographier les dépendances du moteur | lecteurs, anciennes interfaces et limites vérifiés sur les sources | fait |
 | 185 | `CODE-024` | regrouper les compositions de poches | interfaces historiques conservées, parité des grilles et du mix | fait |
+| 186 | `METH-029` | partager les corrélations brutes et actives | calcul commun sur rendements alignés, matrices contrôlées et parité des diagnostics | fait |
 
 ### Moteur de portefeuille et diversification
 
@@ -230,6 +231,7 @@ production, sans modification des sélections historiques ni des données publi�
 - `CODE-023` — portfolio/daily et ses tests. Parité sur entrées valides. Retour possible en choisissant de restaurer le calcul pour les seuls calendriers déjà validés.
 - `DOC-024` — carte d’architecture. Parité sur entrées valides. Retour possible en choisissant de consulter la carte antérieure.
 - `CODE-024` — portfolio/composition et façades. Parité sur entrées valides. Retour possible en choisissant de reprendre les implémentations avant extraction.
+- `METH-029` — portfolio/risk, composition et tests. Parité sur entrées valides. Retour possible en choisissant de reprendre le calcul local.
 
 Une tâche `prêt à committer` est implémentée dans le worktree mais n'est pas
 `faite` tant que son unique commit n'existe pas.
