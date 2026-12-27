@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 import numpy as np
@@ -21,6 +22,7 @@ from alpharank.portfolio.optimizers.policy import (
 )
 
 KEY = ("decision_month", "holding_month", "ticker")
+_WEIGHT_TOLERANCE = 1e-12
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +33,7 @@ class SelectionPolicy:
     lookback: int = 252
     minimum: int = 63
     optimizer: SharpeConfig = SharpeConfig()
+    source_weights: Mapping[str, float] | None = None
 
     def __post_init__(self) -> None:
         if not self.strategy.strip() or not 2 <= self.minimum <= self.lookback:
@@ -55,7 +58,7 @@ class _Market:
 
 
 def _nominations(name: str, frame: pl.DataFrame) -> pl.DataFrame:
-    """Only membership is information. Scores, weights and outcomes never enter the policy."""
+    """Validate membership before optionally admitting an explicit weight anchor."""
     if not name.strip() or frame.is_empty():
         raise ValueError("Each named source must supply nominations.")
     selected = frame.select(KEY)
@@ -75,13 +78,53 @@ def _nominations(name: str, frame: pl.DataFrame) -> pl.DataFrame:
 
 def nomination_union(signals: Mapping[str, pl.DataFrame]) -> pl.DataFrame:
     """Take a set union over the identical decision calendar of every source."""
+    return _union(signals, None)
+
+
+def source_anchor(
+    signals: Mapping[str, pl.DataFrame], source_weights: Mapping[str, float]
+) -> pl.DataFrame:
+    """Combine declared source budgets into one fully invested target per ticker and month."""
+    return _union(signals, source_weights).select(*KEY, pl.col("_anchor").alias("target_weight"))
+
+
+def _weighted_nominations(name: str, frame: pl.DataFrame, budget: float) -> pl.DataFrame:
+    selected = _nominations(name, frame)
+    if "target_weight" not in frame.columns or not frame.schema["target_weight"].is_numeric():
+        raise ValueError(f"Anchored source {name} requires numeric target_weight.")
+    weights = frame["target_weight"].cast(pl.Float64)
+    if not (weights.is_finite() & (weights > 0)).fill_null(False).all():
+        raise ValueError(f"Anchored source {name} requires finite positive target_weight.")
+    weighted = selected.with_columns(weights)
+    totals = weighted.group_by("holding_month").agg(pl.col("target_weight").sum())
+    if ((totals["target_weight"] - 1).abs() > _WEIGHT_TOLERANCE).any():
+        raise ValueError(f"Monthly target_weight must sum to one in {name}.")
+    return weighted.with_columns(pl.col("target_weight") * budget)
+
+
+def _union(
+    signals: Mapping[str, pl.DataFrame], source_weights: Mapping[str, float] | None
+) -> pl.DataFrame:
     if not signals:
         raise ValueError("Expected at least one source of monthly nominations.")
-    nominations = pl.concat([_nominations(k, v) for k, v in signals.items()])
+    aggregates = [pl.col("source").sort().alias("sources")]
+    if source_weights is None:
+        nominations = pl.concat([_nominations(k, v) for k, v in signals.items()])
+    else:
+        if (
+            set(signals) != set(source_weights)
+            or any(not 0 < w <= 1 for w in source_weights.values())
+            or abs(math.fsum(source_weights.values()) - 1) > _WEIGHT_TOLERANCE
+        ):
+            raise ValueError("Expected positive source weights summing to one for all sources.")
+        nominations = pl.concat(
+            [_weighted_nominations(k, signals[k], source_weights[k]) for k in sorted(signals)]
+        )
+        aggregates.append(pl.col("target_weight").sum().alias("_anchor"))
     counts = nominations.group_by("decision_month").agg(pl.col("source").n_unique())
     if counts.filter(pl.col("source") != len(signals)).height:
         raise ValueError("Source calendars differ. Refusing to omit a source for any month.")
-    return nominations.group_by(KEY).agg(pl.col("source").sort().alias("sources")).sort(KEY)
+    return nominations.group_by(KEY).agg(aggregates).sort(KEY)
 
 
 def _prepare_market(
@@ -153,6 +196,11 @@ def _allocate_month(
     if not 1 / len(names) <= rule.max_weight <= 1:
         raise ValueError(f"Infeasible position cap for {len(names)} nominations at {month}.")
     sample, dates = _trailing_sample(market, month, names, policy.lookback, rule.benchmark_ticker)
+    if "_anchor" in candidates.columns:
+        anchor = candidates["_anchor"].to_numpy()
+        anchor.setflags(write=False)
+        sample = replace(sample, anchor=anchor)
+        candidates = candidates.drop("_anchor")
     if len(dates) < policy.minimum:
         solution = WeightDecision(equal_weights(len(names)), "equal_short_history")
     else:
@@ -196,9 +244,11 @@ def allocate_union(
     The separate price calendar must include at least the following month's first
     session. By default SharpeRule uses policy.optimizer. An explicit rule
     owns its position cap and declares its optional benchmark by ticker.
+    Only explicit policy.source_weights admit target_weight into the decision as a
+    consolidated anchor. Otherwise each source contributes membership alone.
     Outcome fields are not read and no training or valuation is performed.
     """
-    union = nomination_union(signals)
+    union = _union(signals, policy.source_weights)
     selected_rule = SharpeRule(policy.optimizer) if rule is None else rule
     market = _prepare_market(union, prices, sessions, selected_rule.benchmark_ticker)
     rows, audit = zip(

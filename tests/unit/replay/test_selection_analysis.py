@@ -118,3 +118,15 @@ def test_existing_delivery_is_never_reused(tmp_path: Path) -> None:
         run_selection_study(
             models_receipt=tmp_path, portfolio_dir=tmp_path, index_dir=tmp_path, output_dir=tmp_path
         )
+
+
+def test_three_sleeve_reference_matches_its_own_archive() -> None:
+    ledger = pl.concat([_ledger(), _sleeve("Third", 0.02)])
+    archive = pl.concat([_sleeve("Europe · VGK", 0.02), _sleeve("40/40/20", 0.048)])
+    result = measure_selection(
+        ledger,
+        archive,
+        _rates(),
+        source_weights={"Legacy": 0.25, "Boosting Top 10": 0.25, "Third": 0.5},
+    )
+    assert result.max_baseline_error < 1e-12

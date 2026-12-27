@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import polars as pl
@@ -9,6 +10,7 @@ import polars as pl
 from alpharank.portfolio import simulate_weighted_portfolio
 from alpharank.portfolio.daily import DailyLedgerResult, build_daily_ledger
 from alpharank.portfolio.optimizers import SelectionPolicy, allocate_union, realize_targets
+from alpharank.portfolio.optimizers.selection import source_anchor
 from alpharank.replay.experiments.selection_inputs import SelectionInputs
 
 SOURCES = ("Legacy", "Boosting Top 10")
@@ -31,14 +33,18 @@ class SelectionReplay:
 
 
 def _policies(
-    inputs: SelectionInputs, policy: SelectionPolicy
+    inputs: SelectionInputs, policy: SelectionPolicy, source_weights: Mapping[str, float]
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
-    signals = {k: inputs.signals.filter(pl.col("strategy") == k) for k in SOURCES}
+    if set(inputs.signals["strategy"]) != set(source_weights) or set(source_weights) & {
+        *ARMS.values(),
+        "Origine",
+        "SPY",
+    }:
+        raise ValueError("Declare every signal source once and use distinct strategy labels.")
+    signals = {k: inputs.signals.filter(pl.col("strategy") == k) for k in source_weights}
+    original = source_anchor(signals, source_weights).rename({"target_weight": "original"})
     sessions = inputs.prices.filter(pl.col("ticker") == "SPY.US")["date"]
     allocation = allocate_union(signals, inputs.prices, sessions, policy)
-    original = inputs.signals.group_by(_KEY).agg(
-        (pl.col("target_weight").sum() / len(signals)).alias("original")
-    )
     targets = (
         allocation.candidates.rename({"target_weight": "sharpe"})
         .join(original, on=_KEY, validate="1:1")
@@ -61,10 +67,12 @@ def _policies(
     return targets, allocation.audit
 
 
-def _source_errors(simulated: pl.DataFrame, reference: pl.DataFrame) -> dict[str, float]:
+def _source_errors(
+    simulated: pl.DataFrame, reference: pl.DataFrame, sources: tuple[str, ...]
+) -> dict[str, float]:
     keys = ["strategy", *_MONTHS]
-    original = reference.filter(pl.col("strategy").is_in(SOURCES))
-    rebuilt = simulated.filter(pl.col("strategy").is_in(SOURCES))
+    original = reference.filter(pl.col("strategy").is_in(sources))
+    rebuilt = simulated.filter(pl.col("strategy").is_in(sources))
     paired = original.join(rebuilt, on=keys, validate="1:1")
     if paired.is_empty() or paired.height != original.height or paired.height != rebuilt.height:
         raise ValueError("Incomplete source reproduction.")
@@ -78,10 +86,18 @@ def _source_errors(simulated: pl.DataFrame, reference: pl.DataFrame) -> dict[str
 
 
 def replay_selection(
-    inputs: SelectionInputs, policy: SelectionPolicy = SelectionPolicy()
+    inputs: SelectionInputs,
+    policy: SelectionPolicy = SelectionPolicy(),
+    *,
+    source_weights: Mapping[str, float] | None = None,
 ) -> SelectionReplay:
-    """Freeze all weights, realize closed months and verify both source series."""
-    targets, audit = _policies(inputs, policy)
+    """Verify every declared source and compare weighting against its consolidated anchor.
+
+    REPLAY-022 defaults to the two sealed sleeves funded equally. For a different
+    source set, supply all sleeve budgets explicitly alongside their reference series.
+    """
+    mix = dict.fromkeys(SOURCES, 0.5) if source_weights is None else source_weights
+    targets, audit = _policies(inputs, policy, mix)
     policies = targets.unpivot(
         on=list(ARMS), index=_KEY, variable_name="strategy", value_name="target_weight"
     ).with_columns(pl.col("strategy").replace_strict(ARMS))
@@ -92,7 +108,7 @@ def replay_selection(
     monthly = simulate_weighted_portfolio(
         holdings, transaction_cost_bps=inputs.cost_bps, causal_timing_policy="legacy_month_only"
     )
-    errors = _source_errors(monthly, inputs.reference)
+    errors = _source_errors(monthly, inputs.reference, tuple(mix))
     spy = inputs.reference.filter(pl.col("strategy") == "SPY")
     terms = pl.concat([monthly, spy.select(monthly.columns)], how="vertical_relaxed")
     daily = build_daily_ledger(

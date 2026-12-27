@@ -22,3 +22,16 @@ sont extraits sur les mêmes séances et les mêmes variations adjacentes que
 ceux des candidats. L’absence de règle explicite conserve `SharpeRule`.
 Le moteur vérifie dimensions, valeurs finies, budget, bornes et statut.
 La règle de repli pour historique court reste commune aux politiques.
+
+## Pondération de référence (METH-028)
+
+Par défaut seules les nominations sont utilisées. Pour conserver la force des
+convictions, `SelectionPolicy(source_weights=...)` accepte un budget positif
+par source, totalisant un. Chaque source fournit alors des `target_weight`
+financés à 100 % à chaque décision. La fonction `source_anchor` additionne
+les poids budgétés des titres communs. La règle reçoit cette référence
+dans `sample.anchor`. Un jeu de sources ou de mois incomplet est refusé.
+
+Le moteur de rejeu et l’analyse acceptent le même mélange explicite avec
+ses séries de référence. Le lecteur de l’expérience de décembre continue de
+vérifier les deux sources de son reçu et le mix par défaut reste 50/50.

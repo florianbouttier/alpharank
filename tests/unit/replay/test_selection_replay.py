@@ -185,3 +185,34 @@ def test_matching_last_mark_is_explicitly_audited(missing_endpoint: SelectionInp
     sources = result.daily.monthly_reconciliation.filter(pl.col("strategy").is_in(SOURCES))
     assert set(sources["status"]) == {"estimated_endpoint"}
     assert sources["observed_return"].null_count() == 2
+
+
+def test_replay_can_use_three_declared_sources_at_different_weights(
+    inputs: SelectionInputs,
+) -> None:
+    def duplicate_legacy(frame: pl.DataFrame) -> pl.DataFrame:
+        third = frame.filter(pl.col("strategy") == "Legacy").with_columns(strategy=pl.lit("third"))
+        return pl.concat([frame, third])
+
+    expanded = replace(
+        inputs,
+        signals=duplicate_legacy(inputs.signals),
+        reference=duplicate_legacy(inputs.reference),
+    )
+    mix = {"third": 0.1, "Boosting Top 10": 0.8, "Legacy": 0.1}
+    result = replay_selection(expanded, _POLICY, source_weights=mix)
+    assert result.targets["original"].to_list() == pytest.approx([0.6, 0.4] * 2)
+    assert set(result.holdings["strategy"]) == {*mix, *ARMS.values()}
+    assert max(result.source_errors.values()) <= 1e-12
+    with pytest.raises(ValueError, match="source"):
+        replay_selection(expanded, _POLICY)
+
+
+def test_user_mix_changes_only_the_original_weight_control(inputs: SelectionInputs) -> None:
+    default = replay_selection(inputs, _POLICY)
+    alt = replay_selection(
+        inputs, _POLICY, source_weights={"Legacy": 0.25, "Boosting Top 10": 0.75}
+    )
+    assert alt.targets["original"].to_list() == pytest.approx([0.625, 0.375] * 2)
+    assert alt.targets.drop("original").equals(default.targets.drop("original"))
+    assert alt.audit.equals(default.audit)

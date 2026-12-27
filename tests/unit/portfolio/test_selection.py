@@ -1,6 +1,6 @@
 """Contract tests for composable, chronological portfolio selection."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 import numpy as np
@@ -16,6 +16,7 @@ from alpharank.portfolio.optimizers import (
     realize_targets,
 )
 from alpharank.portfolio.optimizers.policy import AllocationSample, SharpeRule, WeightDecision
+from alpharank.portfolio.optimizers.selection import source_anchor
 from alpharank.portfolio.simulation import simulate_weighted_portfolio
 
 DAYS = [date(2024, 1, i) for i in [23, 24, 25, 26, 29, 30, 31]] + [date(2024, 2, 1)]
@@ -199,3 +200,77 @@ def test_sharpe_policy_is_interchangeable_and_reproduces_the_default_exactly() -
     )
     assert_frame_equal(explicit.targets, baseline.targets, check_exact=True)
     assert_frame_equal(explicit.audit, baseline.audit, check_exact=True)
+
+
+def _anchored_signals() -> dict[str, pl.DataFrame]:
+    return {
+        "first": _nominations("C", "A").with_columns(target_weight=pl.Series([0.6, 0.4])),
+        "second": _nominations("B").with_columns(target_weight=1.0),
+        "third": _nominations("A", "B").with_columns(target_weight=pl.Series([0.25, 0.75])),
+    }
+
+
+@dataclass(frozen=True)
+class _AnchorRule:
+    max_weight: float = 0.6
+    benchmark_ticker: str | None = None
+
+    def solve(self, sample: AllocationSample) -> WeightDecision:
+        assert sample.benchmark is None
+        assert sample.anchor is not None
+        assert not sample.anchor.flags.writeable
+        return WeightDecision(sample.anchor, "anchor")
+
+
+def test_three_weighted_sources_consolidate_before_the_rule_reads_the_anchor() -> None:
+    sources = _anchored_signals()
+    mix = {"second": 0.3, "third": 0.2, "first": 0.5}
+    anchor = source_anchor(sources, mix)
+    assert anchor["ticker"].to_list() == ["A", "B", "C"]
+    assert anchor["target_weight"].to_list() == pytest.approx([0.25, 0.45, 0.30])
+    changed = {
+        key: frame.reverse().with_columns(realized_return=pl.lit(float("nan")))
+        for key, frame in reversed(sources.items())
+    }
+    decision = allocate_union(
+        changed, _prices(), SESSIONS, replace(POLICY, source_weights=mix), rule=_AnchorRule()
+    )
+    assert_frame_equal(decision.targets.select(anchor.columns), anchor)
+    assert decision.candidates["sources"].to_list() == [
+        ["first", "third"],
+        ["second", "third"],
+        ["first"],
+    ]
+
+
+@pytest.mark.parametrize(
+    "mix",
+    [
+        {},
+        {"first": 1.0},
+        {"first": 0.5, "second": 0.5, "third": 0.0},
+        {"first": 0.3, "second": 0.3, "third": 0.3},
+        {"first": 0.2, "second": 0.3, "third": float("nan")},
+        {"first": -0.5, "second": 1.0, "third": 0.5},
+    ],
+)
+def test_source_mix_must_fund_every_source_and_sum_to_one(mix: dict[str, float]) -> None:
+    with pytest.raises(ValueError, match="source weights"):
+        source_anchor(_anchored_signals(), mix)
+
+
+@pytest.mark.parametrize("weight", [None, -1.0, 0.0, 0.5, float("inf"), float("nan")])
+def test_each_source_must_supply_valid_fully_invested_targets(weight: float | None) -> None:
+    sources = _anchored_signals()
+    sources["second"] = sources["second"].with_columns(target_weight=pl.lit(weight))
+    with pytest.raises(ValueError, match="target_weight"):
+        source_anchor(sources, {"first": 0.2, "second": 0.3, "third": 0.5})
+
+
+def test_each_month_must_have_every_source_in_the_anchor() -> None:
+    sources = _anchored_signals()
+    sources["second"] = sources["second"].with_columns(
+        pl.col("decision_month", "holding_month").dt.offset_by("1mo")
+    )
+    with pytest.raises(ValueError, match="calendars"):
+        source_anchor(sources, {"first": 0.2, "second": 0.3, "third": 0.5})

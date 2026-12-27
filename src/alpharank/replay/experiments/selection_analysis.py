@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -27,9 +28,11 @@ class SelectionAnalysis:
     max_baseline_error: float
 
 
-def _mixes(ledger: pl.DataFrame, archive: pl.DataFrame) -> dict[str, pl.DataFrame]:
+def _mixes(
+    ledger: pl.DataFrame, archive: pl.DataFrame, source_weights: Mapping[str, float]
+) -> dict[str, pl.DataFrame]:
     vgk = archive.filter(pl.col("strategy") == _EUROPE).select(ledger.columns)
-    original = combine_daily_sleeves(ledger, dict.fromkeys(SOURCES, 0.5), label=_BASELINE)
+    original = combine_daily_sleeves(ledger, source_weights, label=_BASELINE)
     pool = pl.concat([ledger, vgk, original], how="vertical_relaxed")
     variants = [_BASELINE, *ARMS.values()]
     mixed = [
@@ -86,10 +89,15 @@ def currency_paths(ledger: pl.DataFrame, rates: pl.DataFrame) -> pl.DataFrame:
 
 
 def measure_selection(
-    ledger: pl.DataFrame, archive: pl.DataFrame, rates: pl.DataFrame
+    ledger: pl.DataFrame,
+    archive: pl.DataFrame,
+    rates: pl.DataFrame,
+    *,
+    source_weights: Mapping[str, float] | None = None,
 ) -> SelectionAnalysis:
     """Apply the predeclared 2026 split to the same frozen portfolios in USD and EUR."""
-    scopes = _mixes(ledger, archive)
+    mix = dict.fromkeys(SOURCES, 0.5) if source_weights is None else source_weights
+    scopes = _mixes(ledger, archive, mix)
     error = _baseline_error(scopes[_SCOPE], archive)
     wealth = pl.concat(
         [

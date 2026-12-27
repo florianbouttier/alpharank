@@ -13,6 +13,7 @@ from alpharank.portfolio.optimizers.selection import (
     allocate_union,
     nomination_union,
     realize_targets,
+    source_anchor,
 )
 
 __all__ = [
@@ -28,4 +29,5 @@ __all__ = [
     "maximize_sharpe",
     "nomination_union",
     "realize_targets",
+    "source_anchor",
 ]
