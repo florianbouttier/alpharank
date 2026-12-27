@@ -90,12 +90,24 @@ et le hash concerné ; pousser ce même commit reste l'action suivante.
 
 ## 4. Autorisation
 
-- Aucun commit sans autorisation explicite de l'utilisateur.
-- Une demande explicite d'exécuter un ensemble de tâches de roadmap autorise
-  les commits unitaires nécessaires à cet ensemble.
-- Dans ce dépôt personnel, cette autorisation inclut le push normal immédiat de
-  chaque commit sur `origin/main`. Elle ne permet ni suppression, ni
-  réécriture d'historique, ni force-push.
+- Sauf consigne contraire, toute demande explicite de réalisation (fonction,
+  correction, documentation, refactorisation ou expérience) vaut autorisation
+  et obligation de créer ou rattacher les tâches nécessaires dans `ROADMAP.md`
+  avant d'intervenir, de les valider, de les committer et de les pousser
+  immédiatement sur `origin/main`. Aucun mot-clé Git ni identifiant fourni
+  par l'utilisateur n'est requis.
+- Cette règle couvre aussi les précisions d'une demande en cours. Si une tâche
+  est déjà commitée, attribuer un nouvel identifiant à la correction. La
+  création de cet identifiant ne change pas le périmètre autorisé.
+- Une question, une revue sans modification ou une demande de proposition seule
+  ne vaut pas demande de réalisation. Respecter une restriction explicite
+  (par exemple un travail local uniquement) et protéger les changements tiers.
+  Aucune autorisation implicite de suppression, de réécriture d'historique ou
+  de push forcé.
+- Avant le compte rendu, vérifier la publication et rapprocher les fichiers
+  locaux du périmètre initial. Toute réalisation autorisée et validée doit être
+  publiée. Si un blocage subsiste, indiquer la tâche, les fichiers, la cause,
+  les validations et le statut réel. Un état `prêt à committer` est transitoire.
 - Une demande explicite d'exécution d'un run important autorise également le
   commit et le push de sa preuve suivie, sans autoriser l'indexation des données
   brutes, modèles, sorties volumineuses ou journaux ignorés.
@@ -196,7 +208,10 @@ Règles :
 - ne pas mettre de secret, chemin personnel inutile ou payload brut dans le
   message.
 
-Trailers recommandés :
+Le champ `Roadmap-Task` est obligatoire et unique. Les autres champs sont
+recommandés, sous réserve des obligations propres au type de changement.
+Grouper les champs à la fin du message, sans ligne vide entre eux. Vérifier
+leur reconnaissance avec `git interpret-trailers --parse`.
 
 ```text
 Roadmap-Task: CODE-003
@@ -348,7 +363,8 @@ exige une demande explicite nommant la branche et une revue de l'impact distant.
 
 ## 15. Checklist finale
 
-- [ ] une seule ligne de roadmap et un seul `TASK-ID` ;
+- [ ] une seule tâche passe à `fait` dans le tableau des priorités actives ;
+- [ ] son identifiant apparaît dans le sujet et dans un unique champ final `Roadmap-Task` ;
 - [ ] critères d'acceptation remplis ;
 - [ ] un seul objectif atomique ;
 - [ ] code, tests, docs et statut roadmap réunis ;

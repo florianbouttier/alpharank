@@ -129,7 +129,9 @@ pour publication.
 - Pas de réécriture silencieuse d'une donnée brute ou d'un résultat historique.
 - Pas de chiffre de performance sans run, snapshot, période, convention
   d'exécution, frais et benchmark.
-- Une tâche de roadmap par commit, avec l'identifiant de tâche dans le message.
+- Toute réalisation demandée est suivie dans la roadmap, validée, commitée
+  par tâche puis poussée sur `main`, sauf consigne contraire. Voir le
+  [contrat Git](docs/standards/git.md).
 - Les rapports datés et anciens journaux sont sous `docs/archive/`, pas dans le
   parcours d'onboarding.
 

@@ -242,7 +242,12 @@ reste proche de la racine.
 
 Le contrat complet est dans [`docs/standards/git.md`](docs/standards/git.md).
 
+- Toute demande de réalisation, même formulée en conversation ou en suivi,
+  autorise et exige son inscription dans la roadmap avant intervention, puis
+  son commit et son push après validation, sauf consigne contraire. Une demande
+  de conseil seule ne déclenche aucune modification.
 - Une tâche de roadmap a un identifiant stable, par exemple `CODE-003`.
+  Le sujet et le champ final `Roadmap-Task` reprennent cet identifiant.
 - Relation stricte : une tâche donne exactement un commit et un commit ne traite
   qu'une tâche. Si le changement est trop grand, découper la roadmap avant de
   coder.

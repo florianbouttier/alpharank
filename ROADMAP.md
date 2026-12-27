@@ -232,6 +232,10 @@ racine est désormais l'unique fichier actif pour ce contenu.
 | 193 | `REPLAY-023` | évaluer séparément les pénalités de diversification | 184 mois communs, frais et parité des témoins, HTML complet et preuve datée | fait |
 | 194 | `CODE-025` | synchroniser les inventaires après réorganisation | graphe des imports et limite de 20 fichiers validés sur le code publié | fait |
 | 195 | `CODE-026` | exposer le plafond individuel du comparatif à l’appel | même limite pour Sharpe et les cinq variantes, défaut à 10 %, tests de propagation et de refus | fait |
+| 196 | `GIT-003` | formaliser la publication de chaque demande de réalisation | règle commune aux agents, au guide et au standard, liens vérifiés | fait |
+| 197 | `GIT-004` | bloquer localement un commit sans tâche unique | comparer le sujet et le trailer Git à la transition indexée vers fait | à faire |
+| 198 | `GIT-005` | contrôler chaque commit transmis à GitHub | vérifier les plages poussées et proposées, sans requalifier le passé | à faire |
+| 199 | `GIT-006` | vérifier la publication avant le compte rendu | signaler tâche absente, modifications locales et écart de publication | à faire |
 
 ### Moteur de portefeuille et diversification
 
@@ -269,8 +273,12 @@ aucune archive physique ne sera déclenchée avant sa revue.
 
 - Aucun résultat historique, fichier de données ou preuve de run n'est supprimé
   pendant le rangement.
-- Une tâche correspond à un commit et le message de commit contient son
-  identifiant.
+- Inscrire toute réalisation demandée ici avant de la commencer. La demande
+  couvre sa publication et les précisions qui restent dans son périmètre,
+  sauf consigne contraire.
+- Une tâche correspond à un commit. Son identifiant figure dans le sujet et
+  dans le champ final `Roadmap-Task`. Pousser immédiatement sur `main` après
+  validation et vérifier la publication. Justifier tout travail resté local.
 - Le contrat complet de découpage, message, preuves et staging est
   [`docs/standards/git.md`](docs/standards/git.md).
 - Une tâche ne passe à `fait` que dans son commit ; si elle est trop grosse pour
@@ -380,6 +388,13 @@ un classement ultérieur exigera son propre inventaire de lecteurs.
 | --- | --- | --- | --- |
 | `GIT-001` | travailler sur `main`, pousser chaque commit et préserver l'ancien `main` sous `main-save` | fait | `main-save` = `c1113ab…`, `main` intégré par fast-forward, publication immédiate inscrite dans les documents normatifs |
 | `GIT-002` | versionner et publier la preuve de chaque refresh, replay, backtest ou run de production important | fait | les artefacts lourds restent ignorés mais une tâche, une preuve canonique, ses hashes, son commit et son push deviennent obligatoires |
+| `GIT-003` | formaliser la publication de chaque demande de réalisation | fait | Docs Git et accueil. Contrôler les consignes et les liens, y compris les exceptions de lecture seule. Revenir au texte précédent en cas d’ambiguïté. |
+| `GIT-004` | bloquer localement un commit sans tâche unique | à faire | Contrôle commit-msg, tests sur dépôts temporaires et inventaires. Vérifier les doublons et les messages mal formés. Le chemin local des hooks peut être rétabli. |
+| `GIT-005` | contrôler chaque commit transmis à GitHub | à faire | Hook pre-push et CI du dépôt. Tester un lot mixte, les bornes et les événements GitHub. Retirer les appels de contrôle de plage pour revenir au contrôle local seul. |
+| `GIT-006` | vérifier la publication avant le compte rendu | à faire | Contrôle de clôture en lecture seule. Simuler un dépôt distant et des fichiers oubliés. Retour au contrôle manuel par Git si nécessaire. |
+
+Le lot de publication ne touche ni aux méthodes de portefeuille ni aux données.
+Les travaux tiers, les sorties locales et l’historique existant sont préservés.
 
 ## 8. Lot QUAL — rendre les normes contrôlables
 

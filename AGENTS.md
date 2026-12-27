@@ -56,9 +56,16 @@ seuls la prochaine priorité.
 
 Lire `docs/standards/git.md` avant tout commit.
 
-- Aucun commit sans autorisation explicite de l'utilisateur. Une demande
-  explicite d'exécuter un lot de roadmap autorise les commits unitaires de ce
-  lot jusqu'à changement de direction.
+- Toute demande explicite de réaliser, corriger, documenter, réorganiser ou
+  expérimenter autorise et impose le suivi dans `ROADMAP.md`, le commit et le
+  push normal sur `main` du travail demandé, sauf consigne contraire. Cela vaut
+  aussi pour les précisions et corrections du même périmètre, même sans
+  identifiant fourni. Créer ou choisir la tâche avant de modifier les fichiers.
+- Une question, une analyse en lecture seule ou une proposition seule ne donne
+  pas mandat de modifier ou publier du code. Préserver les travaux hors périmètre.
+- Ne pas terminer avec une tâche autorisée et validée encore locale. En cas
+  de blocage réel ou de demande de conserver le travail local, expliquer le
+  motif, le statut et les fichiers concernés. Distinguer les travaux tiers.
 - Une demande d'exécuter un refresh, un replay, un backtest ou un run de
   production important exige une preuve suivie dans la roadmap et le document
   canonique concerné, puis son commit et son push, même lorsque les données,
@@ -66,7 +73,8 @@ Lire `docs/standards/git.md` avant tout commit.
 - Relation stricte **1 tâche de roadmap = 1 commit = 1 identifiant**.
 - Si une tâche nécessite plusieurs commits, la découper dans la roadmap avant
   de coder. Si deux tâches semblent tenir dans un commit, les séparer.
-- Message : `<type>(<TASK-ID>): <résumé impératif>`.
+- Message : `<type>(<TASK-ID>): <résumé impératif>`. Un seul champ
+  `Roadmap-Task: <TASK-ID>` dans le bloc final, sans ligne vide entre champs.
 - Le même commit contient l'implémentation, les tests, la documentation et le
   passage de la tâche à `fait`.
 - Le corps du commit documente pourquoi, quoi, preuves exécutées, impact
