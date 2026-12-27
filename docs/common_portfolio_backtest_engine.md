@@ -48,7 +48,13 @@ src/alpharank/portfolio/
 ├── simulation.py      # gross/net returns, costs, benchmark comparison
 ├── performance.py     # CAGR, Sharpe, drawdown, annual returns
 ├── attribution.py     # exact security/month/year CAGR attribution
-├── combinations.py    # equal-weight strategy-sleeve combinations
+├── optimizers/        # consolidate nominations and weight securities before simulation
+├── risk/              # concentration, raw and benchmark-relative correlations
+├── composition/
+│   ├── monthly.py     # monthly equal-weight combinations
+│   ├── sleeves.py     # mix simulated paths with drifting sleeve weights
+│   └── frontiers.py   # constrained grid and profiles
+├── daily/             # ledgers, dated windows, daily frontiers and offline calculations
 ├── comparison.py      # explicit common-calendar alignment
 ├── lineage.py         # input-snapshot hash comparison and fail-closed gate
 ├── artifacts.py       # standard parquet/csv/json audit outputs
@@ -56,6 +62,16 @@ src/alpharank/portfolio/
     ├── legacy.py      # finalized Legacy baskets -> common holdings
     └── boosting.py    # OOS boosting scores -> common holdings
 ```
+
+Use [optimizers](../src/alpharank/portfolio/optimizers/README.md) to limit
+a security’s total target weight across selections. Use
+[composition](../src/alpharank/portfolio/composition/README.md) to combine
+already simulated sleeves. The latter preserves each sleeve’s internal costs
+and assumes no cross-sleeve order netting. `portfolio.combinations`,
+`portfolio.daily.combinations` and `portfolio.frontiers` retain the original
+imports for `composition.monthly`, `composition.sleeves` and
+`composition.frontiers` respectively. `daily/frontiers.py` adapts the grid
+to exact date windows.
 
 Compatibility modules such as `alpharank.backtest.portfolio`,
 `alpharank.backtest.kpis`, `alpharank.strategy.analytics`, and
@@ -411,11 +427,13 @@ consommateurs utilisent cette fonction commune et ne réimplémentent aucun KPI.
 `portfolio_period_statistics()` ajoute aux mêmes métriques les mesures
 opérationnelles de la fenêtre : turnover, coûts, nombre de positions et
 concentrations maximales. `subperiod_portfolio_metric_grid()` applique cette
-fonction à chaque couple inclusif de mois sur le calendrier commun. Le rapport
-HTML standard sélectionne uniquement ces valeurs pré-calculées ; sa définition,
-ses filtres, ses matrices cumulées par année de départ et ses matrices annuelles
-isolées sont décrits dans
-[`performance_reporting_standard.md`](performance_reporting_standard.md).
+fonction à chaque couple inclusif de mois sur le calendrier commun. L’archive
+mensuelle du rapport sélectionne ces valeurs pré-calculées. Pour les dates
+libres, les [modules du moteur quotidien](../src/alpharank/portfolio/daily/README.md)
+calculent les vues dans le navigateur à partir des données scellées. Les
+[tests de parité](../tests/unit/reporting/test_daily_analysis_service.py)
+les comparent à Python. Les filtres et les matrices sont décrits dans le
+[standard du rapport](performance_reporting_standard.md).
 
 `equal_weight_strategy_combination_grid()` construit toutes les combinaisons
 non vides d'au plus dix poches de stratégie sur leur calendrier commun. Le
@@ -424,8 +442,7 @@ rendement mensuel d'une combinaison est la moyenne arithmétique des
 chaque mois. Les frais propres aux stratégies sont donc inclus ; aucun frais
 additionnel entre poches n'est imputé. La fonction appelle
 `advanced_performance_statistics()` pour chaque combinaison et chaque fenêtre
-annuelle, afin qu'un rapport interactif sélectionne les KPI sans les recalculer
-dans le navigateur. Le même résultat contient la matrice de corrélation de
+annuelle. L’archive mensuelle utilise ces KPI pré-calculés. Le même résultat contient la matrice de corrélation de
 Pearson des rendements mensuels de chaque poche sur chaque fenêtre. Une
 corrélation est indéfinie et publiée comme `null` si une série n'a pas de
 variance ; elle n'est jamais calculée sur les richesses cumulées.

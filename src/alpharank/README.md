@@ -16,7 +16,8 @@
 - `features/` : indicateurs communs de bas niveau.
 - `models/` : wrappers historiques XGBoost/SHAP.
 - `quality/` : contrôles différentiels de qualité du code et baselines associées.
-- `reporting/` : calculs de payloads pour les audits statiques data.
+- [`reporting/`](reporting/README.md) prépare les audits, le rapport autonome
+  et son service de vérification. Les calculs financiers restent dans `portfolio/`.
 - `visualization/` : rapports Legacy historiques.
 - `utils/` : utilitaires transverses sans propriété métier.
 

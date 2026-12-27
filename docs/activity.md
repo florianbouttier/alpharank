@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 206 | `DOC-030` | aligner les contrats du rapport et du moteur de portefeuille | 2026-12-27 · [Moteur](common_portfolio_backtest_engine.md) et [rapport](performance_reporting_standard.md) | fait |
 | 205 | `DOC-029` | aligner la procédure mensuelle sur la résolution de la source officielle | 2026-12-27 · [Commande mensuelle](monthly_portfolio_runbook.md#official-monthly-command) | fait |
 | 204 | `DOC-028` | guider la reprise sur un clone ou un poste configuré | 2026-12-27 · [Procédure de reprise](runbooks/reprise.md) | fait |
 | 203 | `DOC-027` | expliquer les décisions structurantes | 2026-12-27 · [Décisions d’architecture](architecture/decisions.md) | fait |

@@ -11,10 +11,11 @@ consultation en lecture seule.
 Dossiers enfants :
 
 - `analysis_ui/` possède le frontend React, les graphiques Lightweight Charts,
-  les styles, les notices et leur build reproductible. Aucun KPI JavaScript.
+  les styles, les notices et leur build reproductible. React délègue le calcul
+  hors ligne aux modules `browser_*.mjs` du [moteur quotidien](../portfolio/daily/README.md).
 - `strategy_analysis/` résout les sources du même snapshot, prépare les données
-  quotidiennes via `portfolio/daily/`, écrit le rapport et sert les requêtes de
-  dates libres via le moteur Python, sans acquisition ni modification d'entrée.
+  quotidiennes via `portfolio/daily/` et embarque les données scellées dans
+  le HTML autonome. Son API locale de vérification délègue les requêtes à Python.
 
 Modules maintenus :
 

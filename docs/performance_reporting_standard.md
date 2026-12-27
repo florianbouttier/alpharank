@@ -316,11 +316,13 @@ Le profil standard compose dix poches (1 023 combinaisons). Le profil unifié
 compose les deux Legacy et les quatre Top 5 (63 combinaisons), limitant le poids
 du HTML autonome ; les Top 10/15/20 restent sélectionnables dans « Comparer ».
 Les archives annuelles de `equal_weight_strategy_combination_grid()` restent
-accessibles. La vue quotidienne appelle `combine_daily_sleeves()` et
-`daily_period_analysis()` dans le moteur Python, sur les dates exactes choisies.
-Les poids dérivent entre rééquilibrages ; ils ne sont pas remis à `1 / N` chaque
-jour. En suivi récent, l'équipondération se fait à l'entrée du panier figé,
-sans inventer de rééquilibrage mensuel. Le navigateur ne calcule aucun KPI.
+accessibles. Pour la vue quotidienne, `combine_daily_sleeves()` et
+`daily_period_analysis()` définissent le calcul Python sur les dates choisies.
+Dans le HTML autonome, [browser_sleeves.mjs](../src/alpharank/portfolio/daily/browser_sleeves.mjs)
+compose les poches et [browser_analysis.mjs](../src/alpharank/portfolio/daily/browser_analysis.mjs)
+mesure la fenêtre sur les mêmes données scellées. Les poids dérivent entre
+rééquilibrages. En suivi récent, l’équipondération intervient à l’entrée du
+panier figé, sans inventer de rééquilibrage mensuel.
 Les textes de la sidebar, du bandeau de composition et des frontières suivent
 cette même source via un helper de présentation partagé : le suivi récent ne
 revendique jamais le rééquilibrage mensuel ni les frais nets de l'historique.
@@ -360,9 +362,11 @@ rendements d'entrée sont déjà nets des frais propres à chaque stratégie ; a
 coût inter-poche supplémentaire n'est ajouté.
 
 `daily_strategy_frontier()` évalue les 168 pondérations admissibles sur la
-fenêtre quotidienne exacte. Le moteur commun calcule les KPI et les profils ;
-le navigateur ne fait que les afficher. L'archive conserve aussi la grille
-mensuelle `constrained_strategy_frontier_grid()` et ses fenêtres annuelles.
+fenêtre quotidienne exacte. Dans le HTML autonome, `strategyFrontier()`
+recalcule les indicateurs et les profils de cette grille. Le
+[test de parité](../tests/unit/reporting/test_daily_analysis_service.py)
+compare les résultats à Python sur la même fenêtre. L’archive conserve aussi
+la grille mensuelle `constrained_strategy_frontier_grid()` et ses fenêtres annuelles.
 Les deux plans montrent CAGR face à la volatilité annualisée,
 puis CAGR face à la valeur absolue du max drawdown. Un point appartient à la
 frontière si aucune autre composition n'offre simultanément un risque inférieur
@@ -404,7 +408,8 @@ Elles utilisent uniquement les stratégies cochées, SPY et les années de la
 fenêtre active. La première et la dernière année respectent les bornes exactes
 personnalisées ; aucun janvier ou décembre hors fenêtre n'est réintroduit.
 
-Les valeurs sont calculées par le moteur Python. En annuel isolé, la lecture
+Dans le rapport autonome, [browser_statistics.mjs](../src/alpharank/portfolio/daily/browser_statistics.mjs)
+calcule les matrices selon la référence Python. En annuel isolé, la lecture
 rendement/CAGR affiche le rendement effectivement composé de l'année, sans
 extrapoler une année de bord partielle. Les mesures de risque restent
 quotidiennes et deviennent null si le chemin nécessaire est incomplet.
