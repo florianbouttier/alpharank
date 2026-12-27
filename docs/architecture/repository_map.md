@@ -2,14 +2,13 @@
 
 **Rôle : document canonique d'architecture du dépôt.**
 
-**Inventaire historique du 24 août 2026. Responsabilités revues le 27 décembre 2026.**
+**Révision du 27 décembre 2026 (CODE-025).**
 
-Les inventaires du 24 août comptaient 353 fichiers de code maintenu, 481 fichiers
-Python suivis répartis dans 67 dossiers et aucun dépassement du plafond de 20
-fichiers par dossier. La suite autonome couvre 479 cas dans 125 fichiers, sans
-dépendre d'un dossier `outputs/` local. Ces nombres sont recalculés par les
-inventaires versionnés de ce dossier ; les nombres du diagnostic initial de la
-roadmap restent conservés comme photographie historique.
+L’inventaire contient 299 fichiers Python de bibliothèque et 177 scripts.
+Aucun dossier ne dépasse la limite de 20 fichiers Python directs. Le catalogue
+recense 927 cas dans 168 fichiers de tests. La mise à jour a remesuré 176 cas
+sur douze fichiers. Les durées et résultats des autres fichiers proviennent
+du précédent catalogue. Le nombre recensé ne vaut pas exécution intégrale.
 
 ## 1. Ce qu'il faut utiliser aujourd'hui
 
@@ -70,6 +69,7 @@ Le suivi des positions réellement détenues relève du dépôt Portfolio.
 | Changer la sélection | `strategy/` pour Legacy, `multihorizon/` pour Boosting | Chaque méthode conserve son calendrier, ses scores et ses règles. |
 | Convertir des signaux | `portfolio/adapters/` | Les adaptateurs fournissent au moteur des observations comparables. |
 | Allouer des titres | `portfolio/optimizers/` | Les poids sont figés avant le rattachement des rendements réalisés. |
+| Mesurer le risque des titres | `portfolio/risk/` | HHI et corrélations sur observations alignées. La fenêtre avant décision appartient à l’allocateur. |
 | Simuler un panier | `portfolio/simulation.py`, `costs.py`, `execution.py` | Rotation après dérive, coûts, exécution et rendements mensuels. |
 | Reconstituer les valorisations | `portfolio/daily/ledger.py` et `monthly_reference.py` | Calendrier quotidien des prix ou référence de fin de mois. |
 | Combiner des poches | `portfolio/composition/monthly.py` et `sleeves.py` | Grille mensuelle équipondérée ou mélange de trajectoires valorisées. |

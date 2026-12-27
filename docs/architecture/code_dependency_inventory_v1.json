@@ -44,6 +44,7 @@
     "scripts/experiments/portfolio/run_portfolio_boosting_blend_backtest.py",
     "scripts/experiments/portfolio/run_sector_champion_allocation.py",
     "scripts/experiments/portfolio/run_sector_champion_backtest.py",
+    "scripts/experiments/portfolio/run_selection_sharpe.py",
     "scripts/experiments/portfolio/run_sequence_cash_replay.py",
     "scripts/experiments/portfolio/run_sequence_profitability.py",
     "scripts/experiments/portfolio/run_sequence_research.py",
@@ -755,6 +756,11 @@
       "kind": "import",
       "source": "scripts/experiments/portfolio/run_sector_champion_backtest.py",
       "target": "src/alpharank/replay/sector_backtest.py"
+    },
+    {
+      "kind": "import",
+      "source": "scripts/experiments/portfolio/run_selection_sharpe.py",
+      "target": "src/alpharank/replay/experiments/selection_package.py"
     },
     {
       "kind": "import",
@@ -3579,12 +3585,17 @@
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/__init__.py",
-      "target": "src/alpharank/portfolio/combinations.py"
+      "target": "src/alpharank/portfolio/comparison.py"
     },
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/__init__.py",
-      "target": "src/alpharank/portfolio/comparison.py"
+      "target": "src/alpharank/portfolio/composition/frontiers.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/__init__.py",
+      "target": "src/alpharank/portfolio/composition/monthly.py"
     },
     {
       "kind": "import",
@@ -3600,11 +3611,6 @@
       "kind": "import",
       "source": "src/alpharank/portfolio/__init__.py",
       "target": "src/alpharank/portfolio/execution.py"
-    },
-    {
-      "kind": "import",
-      "source": "src/alpharank/portfolio/__init__.py",
-      "target": "src/alpharank/portfolio/frontiers.py"
     },
     {
       "kind": "import",
@@ -3679,12 +3685,52 @@
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/combinations.py",
-      "target": "src/alpharank/portfolio/comparison.py"
+      "target": "src/alpharank/portfolio/composition/monthly.py"
     },
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/comparison.py",
       "target": "src/alpharank/portfolio/performance.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/__init__.py",
+      "target": "src/alpharank/portfolio/composition/frontiers.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/__init__.py",
+      "target": "src/alpharank/portfolio/composition/monthly.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/__init__.py",
+      "target": "src/alpharank/portfolio/composition/sleeves.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/frontiers.py",
+      "target": "src/alpharank/portfolio/comparison.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/frontiers.py",
+      "target": "src/alpharank/portfolio/performance.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/monthly.py",
+      "target": "src/alpharank/portfolio/comparison.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/monthly.py",
+      "target": "src/alpharank/portfolio/risk/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/composition/sleeves.py",
+      "target": "src/alpharank/portfolio/risk/__init__.py"
     },
     {
       "kind": "import",
@@ -3699,12 +3745,12 @@
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/daily/__init__.py",
-      "target": "src/alpharank/portfolio/daily/analysis.py"
+      "target": "src/alpharank/portfolio/composition/sleeves.py"
     },
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/daily/__init__.py",
-      "target": "src/alpharank/portfolio/daily/combinations.py"
+      "target": "src/alpharank/portfolio/daily/analysis.py"
     },
     {
       "kind": "import",
@@ -3738,8 +3784,18 @@
     },
     {
       "kind": "import",
+      "source": "src/alpharank/portfolio/daily/combinations.py",
+      "target": "src/alpharank/portfolio/composition/sleeves.py"
+    },
+    {
+      "kind": "import",
       "source": "src/alpharank/portfolio/daily/frontiers.py",
-      "target": "src/alpharank/portfolio/daily/combinations.py"
+      "target": "src/alpharank/portfolio/composition/frontiers.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/daily/frontiers.py",
+      "target": "src/alpharank/portfolio/composition/sleeves.py"
     },
     {
       "kind": "import",
@@ -3750,11 +3806,6 @@
       "kind": "import",
       "source": "src/alpharank/portfolio/daily/frontiers.py",
       "target": "src/alpharank/portfolio/daily/statistics.py"
-    },
-    {
-      "kind": "import",
-      "source": "src/alpharank/portfolio/daily/frontiers.py",
-      "target": "src/alpharank/portfolio/frontiers.py"
     },
     {
       "kind": "import",
@@ -3774,12 +3825,7 @@
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/frontiers.py",
-      "target": "src/alpharank/portfolio/comparison.py"
-    },
-    {
-      "kind": "import",
-      "source": "src/alpharank/portfolio/frontiers.py",
-      "target": "src/alpharank/portfolio/performance.py"
+      "target": "src/alpharank/portfolio/composition/frontiers.py"
     },
     {
       "kind": "import",
@@ -3800,6 +3846,111 @@
       "kind": "import",
       "source": "src/alpharank/portfolio/opening_orders.py",
       "target": "src/alpharank/portfolio/execution.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/__init__.py",
+      "target": "src/alpharank/portfolio/optimizers/diversification.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/__init__.py",
+      "target": "src/alpharank/portfolio/optimizers/max_sharpe.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/__init__.py",
+      "target": "src/alpharank/portfolio/optimizers/policy.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/__init__.py",
+      "target": "src/alpharank/portfolio/optimizers/selection.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diagnostics.py",
+      "target": "src/alpharank/portfolio/optimizers/diversification.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diagnostics.py",
+      "target": "src/alpharank/portfolio/optimizers/selection.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diagnostics.py",
+      "target": "src/alpharank/portfolio/risk/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diagnostics.py",
+      "target": "src/alpharank/portfolio/risk/concentration.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diagnostics.py",
+      "target": "src/alpharank/portfolio/risk/redundancy.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diversification.py",
+      "target": "src/alpharank/portfolio/optimizers/policy.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diversification.py",
+      "target": "src/alpharank/portfolio/risk/concentration.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/diversification.py",
+      "target": "src/alpharank/portfolio/risk/diversification.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/policy.py",
+      "target": "src/alpharank/portfolio/optimizers/max_sharpe.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/selection.py",
+      "target": "src/alpharank/portfolio/allocation.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/selection.py",
+      "target": "src/alpharank/portfolio/contracts.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/selection.py",
+      "target": "src/alpharank/portfolio/optimizers/max_sharpe.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/optimizers/selection.py",
+      "target": "src/alpharank/portfolio/optimizers/policy.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/risk/__init__.py",
+      "target": "src/alpharank/portfolio/risk/correlations.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/risk/diversification.py",
+      "target": "src/alpharank/portfolio/risk/concentration.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/risk/diversification.py",
+      "target": "src/alpharank/portfolio/risk/correlations.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/risk/diversification.py",
+      "target": "src/alpharank/portfolio/risk/redundancy.py"
     },
     {
       "kind": "import",
@@ -4542,6 +4693,106 @@
       "target": "src/alpharank/replay/sector_allocation.py"
     },
     {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_analysis.py",
+      "target": "src/alpharank/portfolio/daily/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_analysis.py",
+      "target": "src/alpharank/replay/experiments/selection_replay.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_inputs.py",
+      "target": "src/alpharank/governance_contracts/common.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_inputs.py",
+      "target": "src/alpharank/portfolio/contracts.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_inputs.py",
+      "target": "src/alpharank/portfolio/lineage.py"
+    },
+    {
+      "kind": "command",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "scripts/experiments/portfolio/run_selection_sharpe.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/governance_contracts/common.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/portfolio/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/portfolio/optimizers/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/portfolio/optimizers/diagnostics.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/replay/experiments/selection_analysis.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/replay/experiments/selection_inputs.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/replay/experiments/selection_replay.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_package.py",
+      "target": "src/alpharank/reporting/selection_comparison.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_replay.py",
+      "target": "src/alpharank/portfolio/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_replay.py",
+      "target": "src/alpharank/portfolio/daily/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_replay.py",
+      "target": "src/alpharank/portfolio/optimizers/__init__.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_replay.py",
+      "target": "src/alpharank/portfolio/optimizers/policy.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_replay.py",
+      "target": "src/alpharank/portfolio/optimizers/selection.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/replay/experiments/selection_replay.py",
+      "target": "src/alpharank/replay/experiments/selection_inputs.py"
+    },
+    {
       "kind": "command",
       "source": "src/alpharank/replay/experiments/sequence_research/cash_replay.py",
       "target": "scripts/experiments/portfolio/run_sequence_cash_replay.py"
@@ -4989,17 +5240,17 @@
     {
       "kind": "import",
       "source": "src/alpharank/reporting/_performance_report_analytics.py",
-      "target": "src/alpharank/portfolio/combinations.py"
-    },
-    {
-      "kind": "import",
-      "source": "src/alpharank/reporting/_performance_report_analytics.py",
       "target": "src/alpharank/portfolio/comparison.py"
     },
     {
       "kind": "import",
       "source": "src/alpharank/reporting/_performance_report_analytics.py",
-      "target": "src/alpharank/portfolio/frontiers.py"
+      "target": "src/alpharank/portfolio/composition/frontiers.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/_performance_report_analytics.py",
+      "target": "src/alpharank/portfolio/composition/monthly.py"
     },
     {
       "kind": "import",
@@ -5114,12 +5365,12 @@
     {
       "kind": "import",
       "source": "src/alpharank/reporting/performance_report.py",
-      "target": "src/alpharank/portfolio/combinations.py"
+      "target": "src/alpharank/portfolio/comparison.py"
     },
     {
       "kind": "import",
       "source": "src/alpharank/reporting/performance_report.py",
-      "target": "src/alpharank/portfolio/comparison.py"
+      "target": "src/alpharank/portfolio/composition/monthly.py"
     },
     {
       "kind": "import",
@@ -5155,6 +5406,36 @@
       "kind": "import",
       "source": "src/alpharank/reporting/sec_fundamental_explorer.py",
       "target": "src/alpharank/reporting/_sec_explorer_html.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/selection_comparison.py",
+      "target": "src/alpharank/governance_contracts/common.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/selection_comparison.py",
+      "target": "src/alpharank/reporting/_performance_report_html.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/selection_comparison.py",
+      "target": "src/alpharank/reporting/strategy_analysis/dataset.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/selection_comparison.py",
+      "target": "src/alpharank/reporting/strategy_analysis/index.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/selection_comparison.py",
+      "target": "src/alpharank/reporting/strategy_analysis/report.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/reporting/selection_comparison.py",
+      "target": "src/alpharank/reporting/strategy_analysis/version_catalog.py"
     },
     {
       "kind": "import",
@@ -6206,6 +6487,21 @@
       "module": "scripts.experiments.portfolio.run_sector_champion_backtest",
       "path": "scripts/experiments/portfolio/run_sector_champion_backtest.py",
       "readers": []
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": true,
+      "imports": [
+        "src/alpharank/replay/experiments/selection_package.py"
+      ],
+      "invokes": [],
+      "layer": "script",
+      "lifecycle": "active",
+      "module": "scripts.experiments.portfolio.run_selection_sharpe",
+      "path": "scripts/experiments/portfolio/run_selection_sharpe.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_package.py"
+      ]
     },
     {
       "declared_public_entrypoint": false,
@@ -10274,6 +10570,8 @@
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/complementary_allocation.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/selection_inputs.py",
+        "src/alpharank/replay/experiments/selection_package.py",
         "src/alpharank/replay/experiments/sequence_research/cash_replay.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
@@ -10285,6 +10583,7 @@
         "src/alpharank/reporting/frozen_order_research.py",
         "src/alpharank/reporting/performance_followup.py",
         "src/alpharank/reporting/performance_report.py",
+        "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/dataset.py",
         "src/alpharank/reporting/strategy_analysis/index.py",
         "src/alpharank/reporting/strategy_analysis/report.py",
@@ -10809,12 +11108,12 @@
         "src/alpharank/portfolio/artifacts.py",
         "src/alpharank/portfolio/attribution.py",
         "src/alpharank/portfolio/benchmark.py",
-        "src/alpharank/portfolio/combinations.py",
         "src/alpharank/portfolio/comparison.py",
+        "src/alpharank/portfolio/composition/frontiers.py",
+        "src/alpharank/portfolio/composition/monthly.py",
         "src/alpharank/portfolio/contracts.py",
         "src/alpharank/portfolio/costs.py",
         "src/alpharank/portfolio/execution.py",
-        "src/alpharank/portfolio/frontiers.py",
         "src/alpharank/portfolio/lineage.py",
         "src/alpharank/portfolio/performance.py",
         "src/alpharank/portfolio/simulation.py",
@@ -10827,7 +11126,9 @@
       "module": "alpharank.portfolio",
       "path": "src/alpharank/portfolio/__init__.py",
       "readers": [
-        "scripts/research/value_frozen_portfolios.py"
+        "scripts/research/value_frozen_portfolios.py",
+        "src/alpharank/replay/experiments/selection_package.py",
+        "src/alpharank/replay/experiments/selection_replay.py"
       ]
     },
     {
@@ -10901,6 +11202,7 @@
         "src/alpharank/portfolio/attribution.py",
         "src/alpharank/portfolio/contracts.py",
         "src/alpharank/portfolio/opening_orders.py",
+        "src/alpharank/portfolio/optimizers/selection.py",
         "src/alpharank/portfolio/simulation.py",
         "src/alpharank/portfolio/valuation.py",
         "src/alpharank/replay/experiments/sequence_research/cash_replay.py",
@@ -10975,18 +11277,14 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
-        "src/alpharank/portfolio/comparison.py"
+        "src/alpharank/portfolio/composition/monthly.py"
       ],
       "invokes": [],
       "layer": "library",
       "lifecycle": "active",
       "module": "alpharank.portfolio.combinations",
       "path": "src/alpharank/portfolio/combinations.py",
-      "readers": [
-        "src/alpharank/portfolio/__init__.py",
-        "src/alpharank/reporting/_performance_report_analytics.py",
-        "src/alpharank/reporting/performance_report.py"
-      ]
+      "readers": []
     },
     {
       "declared_public_entrypoint": false,
@@ -11006,14 +11304,87 @@
         "scripts/experiments/reports/render_start_year_performance.py",
         "src/alpharank/backtest/portfolio.py",
         "src/alpharank/portfolio/__init__.py",
-        "src/alpharank/portfolio/combinations.py",
-        "src/alpharank/portfolio/frontiers.py",
+        "src/alpharank/portfolio/composition/frontiers.py",
+        "src/alpharank/portfolio/composition/monthly.py",
         "src/alpharank/production/legacy_pipeline.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/reporting/_performance_report_analytics.py",
         "src/alpharank/reporting/performance_report.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/composition/frontiers.py",
+        "src/alpharank/portfolio/composition/monthly.py",
+        "src/alpharank/portfolio/composition/sleeves.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.composition",
+      "path": "src/alpharank/portfolio/composition/__init__.py",
+      "readers": []
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/comparison.py",
+        "src/alpharank/portfolio/performance.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.composition.frontiers",
+      "path": "src/alpharank/portfolio/composition/frontiers.py",
+      "readers": [
+        "src/alpharank/portfolio/__init__.py",
+        "src/alpharank/portfolio/composition/__init__.py",
+        "src/alpharank/portfolio/daily/frontiers.py",
+        "src/alpharank/portfolio/frontiers.py",
+        "src/alpharank/reporting/_performance_report_analytics.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/comparison.py",
+        "src/alpharank/portfolio/risk/__init__.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.composition.monthly",
+      "path": "src/alpharank/portfolio/composition/monthly.py",
+      "readers": [
+        "src/alpharank/portfolio/__init__.py",
+        "src/alpharank/portfolio/combinations.py",
+        "src/alpharank/portfolio/composition/__init__.py",
+        "src/alpharank/reporting/_performance_report_analytics.py",
+        "src/alpharank/reporting/performance_report.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/risk/__init__.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.composition.sleeves",
+      "path": "src/alpharank/portfolio/composition/sleeves.py",
+      "readers": [
+        "src/alpharank/portfolio/composition/__init__.py",
+        "src/alpharank/portfolio/daily/__init__.py",
+        "src/alpharank/portfolio/daily/combinations.py",
+        "src/alpharank/portfolio/daily/frontiers.py"
       ]
     },
     {
@@ -11034,9 +11405,11 @@
         "src/alpharank/portfolio/attribution.py",
         "src/alpharank/portfolio/costs.py",
         "src/alpharank/portfolio/opening_orders.py",
+        "src/alpharank/portfolio/optimizers/selection.py",
         "src/alpharank/portfolio/simulation.py",
         "src/alpharank/replay/common.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/selection_inputs.py",
         "src/alpharank/replay/experiments/sequence_research/cash_replay.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/replay/legacy.py",
@@ -11068,8 +11441,8 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
+        "src/alpharank/portfolio/composition/sleeves.py",
         "src/alpharank/portfolio/daily/analysis.py",
-        "src/alpharank/portfolio/daily/combinations.py",
         "src/alpharank/portfolio/daily/contracts.py",
         "src/alpharank/portfolio/daily/frontiers.py",
         "src/alpharank/portfolio/daily/ledger.py",
@@ -11081,6 +11454,8 @@
       "module": "alpharank.portfolio.daily",
       "path": "src/alpharank/portfolio/daily/__init__.py",
       "readers": [
+        "src/alpharank/replay/experiments/selection_analysis.py",
+        "src/alpharank/replay/experiments/selection_replay.py",
         "src/alpharank/reporting/strategy_analysis/dataset.py",
         "src/alpharank/reporting/strategy_analysis/report.py",
         "src/alpharank/reporting/strategy_analysis/service.py"
@@ -11105,16 +11480,15 @@
     {
       "declared_public_entrypoint": false,
       "has_main_guard": false,
-      "imports": [],
+      "imports": [
+        "src/alpharank/portfolio/composition/sleeves.py"
+      ],
       "invokes": [],
       "layer": "library",
       "lifecycle": "active",
       "module": "alpharank.portfolio.daily.combinations",
       "path": "src/alpharank/portfolio/daily/combinations.py",
-      "readers": [
-        "src/alpharank/portfolio/daily/__init__.py",
-        "src/alpharank/portfolio/daily/frontiers.py"
-      ]
+      "readers": []
     },
     {
       "declared_public_entrypoint": false,
@@ -11141,10 +11515,10 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
-        "src/alpharank/portfolio/daily/combinations.py",
+        "src/alpharank/portfolio/composition/frontiers.py",
+        "src/alpharank/portfolio/composition/sleeves.py",
         "src/alpharank/portfolio/daily/contracts.py",
-        "src/alpharank/portfolio/daily/statistics.py",
-        "src/alpharank/portfolio/frontiers.py"
+        "src/alpharank/portfolio/daily/statistics.py"
       ],
       "invokes": [],
       "layer": "library",
@@ -11223,19 +11597,14 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
-        "src/alpharank/portfolio/comparison.py",
-        "src/alpharank/portfolio/performance.py"
+        "src/alpharank/portfolio/composition/frontiers.py"
       ],
       "invokes": [],
       "layer": "library",
       "lifecycle": "active",
       "module": "alpharank.portfolio.frontiers",
       "path": "src/alpharank/portfolio/frontiers.py",
-      "readers": [
-        "src/alpharank/portfolio/__init__.py",
-        "src/alpharank/portfolio/daily/frontiers.py",
-        "src/alpharank/reporting/_performance_report_analytics.py"
-      ]
+      "readers": []
     },
     {
       "declared_public_entrypoint": false,
@@ -11253,6 +11622,7 @@
         "src/alpharank/portfolio/__init__.py",
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/rank_match.py",
+        "src/alpharank/replay/experiments/selection_inputs.py",
         "src/alpharank/replay/experiments/sequence_research/cash_replay.py",
         "src/alpharank/replay/experiments/sequence_research/execution.py",
         "src/alpharank/replay/experiments/sequence_research/sec_profitability_package.py",
@@ -11295,6 +11665,115 @@
     {
       "declared_public_entrypoint": false,
       "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/optimizers/diversification.py",
+        "src/alpharank/portfolio/optimizers/max_sharpe.py",
+        "src/alpharank/portfolio/optimizers/policy.py",
+        "src/alpharank/portfolio/optimizers/selection.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.optimizers",
+      "path": "src/alpharank/portfolio/optimizers/__init__.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_package.py",
+        "src/alpharank/replay/experiments/selection_replay.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/optimizers/diversification.py",
+        "src/alpharank/portfolio/optimizers/selection.py",
+        "src/alpharank/portfolio/risk/__init__.py",
+        "src/alpharank/portfolio/risk/concentration.py",
+        "src/alpharank/portfolio/risk/redundancy.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.optimizers.diagnostics",
+      "path": "src/alpharank/portfolio/optimizers/diagnostics.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_package.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/optimizers/policy.py",
+        "src/alpharank/portfolio/risk/concentration.py",
+        "src/alpharank/portfolio/risk/diversification.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.optimizers.diversification",
+      "path": "src/alpharank/portfolio/optimizers/diversification.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/__init__.py",
+        "src/alpharank/portfolio/optimizers/diagnostics.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.optimizers.max_sharpe",
+      "path": "src/alpharank/portfolio/optimizers/max_sharpe.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/__init__.py",
+        "src/alpharank/portfolio/optimizers/policy.py",
+        "src/alpharank/portfolio/optimizers/selection.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/optimizers/max_sharpe.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.optimizers.policy",
+      "path": "src/alpharank/portfolio/optimizers/policy.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/__init__.py",
+        "src/alpharank/portfolio/optimizers/diversification.py",
+        "src/alpharank/portfolio/optimizers/selection.py",
+        "src/alpharank/replay/experiments/selection_replay.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/allocation.py",
+        "src/alpharank/portfolio/contracts.py",
+        "src/alpharank/portfolio/optimizers/max_sharpe.py",
+        "src/alpharank/portfolio/optimizers/policy.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.optimizers.selection",
+      "path": "src/alpharank/portfolio/optimizers/selection.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/__init__.py",
+        "src/alpharank/portfolio/optimizers/diagnostics.py",
+        "src/alpharank/replay/experiments/selection_replay.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
       "imports": [],
       "invokes": [],
       "layer": "library",
@@ -11317,12 +11796,89 @@
         "src/alpharank/portfolio/__init__.py",
         "src/alpharank/portfolio/artifacts.py",
         "src/alpharank/portfolio/comparison.py",
+        "src/alpharank/portfolio/composition/frontiers.py",
         "src/alpharank/portfolio/daily/statistics.py",
-        "src/alpharank/portfolio/frontiers.py",
         "src/alpharank/portfolio/valuation.py",
         "src/alpharank/replay/reconciliation.py",
         "src/alpharank/replay/sector_backtest.py",
         "src/alpharank/strategy/analytics.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/risk/correlations.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.risk",
+      "path": "src/alpharank/portfolio/risk/__init__.py",
+      "readers": [
+        "src/alpharank/portfolio/composition/monthly.py",
+        "src/alpharank/portfolio/composition/sleeves.py",
+        "src/alpharank/portfolio/optimizers/diagnostics.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.risk.concentration",
+      "path": "src/alpharank/portfolio/risk/concentration.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/diagnostics.py",
+        "src/alpharank/portfolio/optimizers/diversification.py",
+        "src/alpharank/portfolio/risk/diversification.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.risk.correlations",
+      "path": "src/alpharank/portfolio/risk/correlations.py",
+      "readers": [
+        "src/alpharank/portfolio/risk/__init__.py",
+        "src/alpharank/portfolio/risk/diversification.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/risk/concentration.py",
+        "src/alpharank/portfolio/risk/correlations.py",
+        "src/alpharank/portfolio/risk/redundancy.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.risk.diversification",
+      "path": "src/alpharank/portfolio/risk/diversification.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/diversification.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.risk.redundancy",
+      "path": "src/alpharank/portfolio/risk/redundancy.py",
+      "readers": [
+        "src/alpharank/portfolio/optimizers/diagnostics.py",
+        "src/alpharank/portfolio/risk/diversification.py"
       ]
     },
     {
@@ -11927,6 +12483,85 @@
     {
       "declared_public_entrypoint": false,
       "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/daily/__init__.py",
+        "src/alpharank/replay/experiments/selection_replay.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.selection_analysis",
+      "path": "src/alpharank/replay/experiments/selection_analysis.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_package.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/governance_contracts/common.py",
+        "src/alpharank/portfolio/contracts.py",
+        "src/alpharank/portfolio/lineage.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.selection_inputs",
+      "path": "src/alpharank/replay/experiments/selection_inputs.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_package.py",
+        "src/alpharank/replay/experiments/selection_replay.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/governance_contracts/common.py",
+        "src/alpharank/portfolio/__init__.py",
+        "src/alpharank/portfolio/optimizers/__init__.py",
+        "src/alpharank/portfolio/optimizers/diagnostics.py",
+        "src/alpharank/replay/experiments/selection_analysis.py",
+        "src/alpharank/replay/experiments/selection_inputs.py",
+        "src/alpharank/replay/experiments/selection_replay.py",
+        "src/alpharank/reporting/selection_comparison.py"
+      ],
+      "invokes": [
+        "scripts/experiments/portfolio/run_selection_sharpe.py"
+      ],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.selection_package",
+      "path": "src/alpharank/replay/experiments/selection_package.py",
+      "readers": [
+        "scripts/experiments/portfolio/run_selection_sharpe.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/__init__.py",
+        "src/alpharank/portfolio/daily/__init__.py",
+        "src/alpharank/portfolio/optimizers/__init__.py",
+        "src/alpharank/portfolio/optimizers/policy.py",
+        "src/alpharank/portfolio/optimizers/selection.py",
+        "src/alpharank/replay/experiments/selection_inputs.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.replay.experiments.selection_replay",
+      "path": "src/alpharank/replay/experiments/selection_replay.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_analysis.py",
+        "src/alpharank/replay/experiments/selection_package.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
       "imports": [],
       "invokes": [],
       "layer": "library",
@@ -12391,9 +13026,9 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
-        "src/alpharank/portfolio/combinations.py",
         "src/alpharank/portfolio/comparison.py",
-        "src/alpharank/portfolio/frontiers.py"
+        "src/alpharank/portfolio/composition/frontiers.py",
+        "src/alpharank/portfolio/composition/monthly.py"
       ],
       "invokes": [],
       "layer": "library",
@@ -12418,6 +13053,7 @@
       "path": "src/alpharank/reporting/_performance_report_html.py",
       "readers": [
         "src/alpharank/reporting/performance_followup.py",
+        "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/report.py"
       ]
     },
@@ -12559,8 +13195,8 @@
       "has_main_guard": false,
       "imports": [
         "src/alpharank/governance_contracts/common.py",
-        "src/alpharank/portfolio/combinations.py",
         "src/alpharank/portfolio/comparison.py",
+        "src/alpharank/portfolio/composition/monthly.py",
         "src/alpharank/replay/sector_backtest.py",
         "src/alpharank/reporting/_performance_report_analytics.py",
         "src/alpharank/reporting/_performance_report_methods.py",
@@ -12625,6 +13261,26 @@
       "declared_public_entrypoint": false,
       "has_main_guard": false,
       "imports": [
+        "src/alpharank/governance_contracts/common.py",
+        "src/alpharank/reporting/_performance_report_html.py",
+        "src/alpharank/reporting/strategy_analysis/dataset.py",
+        "src/alpharank/reporting/strategy_analysis/index.py",
+        "src/alpharank/reporting/strategy_analysis/report.py",
+        "src/alpharank/reporting/strategy_analysis/version_catalog.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.reporting.selection_comparison",
+      "path": "src/alpharank/reporting/selection_comparison.py",
+      "readers": [
+        "src/alpharank/replay/experiments/selection_package.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
         "src/alpharank/reporting/strategy_analysis/dataset.py",
         "src/alpharank/reporting/strategy_analysis/service.py"
       ],
@@ -12665,6 +13321,7 @@
       "path": "src/alpharank/reporting/strategy_analysis/dataset.py",
       "readers": [
         "scripts/research/build_daily_performance_report.py",
+        "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/__init__.py",
         "src/alpharank/reporting/strategy_analysis/coverage.py",
         "src/alpharank/reporting/strategy_analysis/report.py",
@@ -12687,6 +13344,7 @@
       "path": "src/alpharank/reporting/strategy_analysis/index.py",
       "readers": [
         "src/alpharank/reporting/performance_followup.py",
+        "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/report.py"
       ]
     },
@@ -12715,6 +13373,7 @@
         "src/alpharank/reporting/frozen_order_research.py",
         "src/alpharank/reporting/performance_followup.py",
         "src/alpharank/reporting/performance_report.py",
+        "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/version_catalog.py"
       ]
     },
@@ -12774,6 +13433,7 @@
       "path": "src/alpharank/reporting/strategy_analysis/version_catalog.py",
       "readers": [
         "scripts/research/build_daily_performance_report.py",
+        "src/alpharank/reporting/selection_comparison.py",
         "src/alpharank/reporting/strategy_analysis/server.py"
       ]
     },
@@ -13217,11 +13877,11 @@
   ],
   "source_policy": "tracked_files_only",
   "summary": {
-    "active_entrypoint_count": 169,
-    "internal_edge_count": 1061,
-    "library_count": 279,
-    "python_file_count": 455,
-    "script_count": 176,
-    "unread_node_count": 175
+    "active_entrypoint_count": 170,
+    "internal_edge_count": 1117,
+    "library_count": 299,
+    "python_file_count": 476,
+    "script_count": 177,
+    "unread_node_count": 179
   }
 }

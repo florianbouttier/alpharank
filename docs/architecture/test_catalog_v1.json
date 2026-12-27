@@ -1214,6 +1214,28 @@
     {
       "domain": "portfolio",
       "duration_class": "fast",
+      "duration_seconds": 0.0,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_concentration.py",
+      "suite": "unit",
+      "test_case_count": 12
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
+      "duration_seconds": 0.003,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_correlations.py",
+      "suite": "unit",
+      "test_case_count": 6
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
       "duration_seconds": 0.295,
       "failure_count": 0,
       "network_requirement": "none",
@@ -1221,6 +1243,39 @@
       "path": "tests/unit/portfolio/test_daily_analysis.py",
       "suite": "unit",
       "test_case_count": 23
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
+      "duration_seconds": 0.013,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_diversification.py",
+      "suite": "unit",
+      "test_case_count": 16
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
+      "duration_seconds": 0.0,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_diversification_risk.py",
+      "suite": "unit",
+      "test_case_count": 11
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
+      "duration_seconds": 0.012,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_max_sharpe.py",
+      "suite": "unit",
+      "test_case_count": 26
     },
     {
       "domain": "portfolio",
@@ -1264,7 +1319,7 @@
       "observed_outcome": "passed",
       "path": "tests/unit/portfolio/test_portfolio_comparison.py",
       "suite": "unit",
-      "test_case_count": 3
+      "test_case_count": 4
     },
     {
       "domain": "portfolio",
@@ -1298,6 +1353,28 @@
       "path": "tests/unit/portfolio/test_portfolio_valuation.py",
       "suite": "unit",
       "test_case_count": 23
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
+      "duration_seconds": 0.0,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_redundancy.py",
+      "suite": "unit",
+      "test_case_count": 13
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
+      "duration_seconds": 0.06,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_selection.py",
+      "suite": "unit",
+      "test_case_count": 27
     },
     {
       "domain": "portfolio",
@@ -1544,6 +1621,39 @@
     {
       "domain": "replay_governance",
       "duration_class": "fast",
+      "duration_seconds": 0.124,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/replay/test_selection_analysis.py",
+      "suite": "unit",
+      "test_case_count": 11
+    },
+    {
+      "domain": "replay_governance",
+      "duration_class": "fast",
+      "duration_seconds": 0.194,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/replay/test_selection_inputs.py",
+      "suite": "unit",
+      "test_case_count": 18
+    },
+    {
+      "domain": "replay_governance",
+      "duration_class": "fast",
+      "duration_seconds": 0.297,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/replay/test_selection_replay.py",
+      "suite": "unit",
+      "test_case_count": 21
+    },
+    {
+      "domain": "replay_governance",
+      "duration_class": "fast",
       "duration_seconds": 0.037,
       "failure_count": 0,
       "network_requirement": "none",
@@ -1642,6 +1752,17 @@
     },
     {
       "domain": "reporting",
+      "duration_class": "medium",
+      "duration_seconds": 0.643,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/reporting/test_selection_comparison.py",
+      "suite": "unit",
+      "test_case_count": 11
+    },
+    {
+      "domain": "reporting",
       "duration_class": "fast",
       "duration_seconds": 0.006,
       "failure_count": 0,
@@ -1730,9 +1851,9 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q tests/replay/test_sequence_execution.py tests/unit/portfolio/test_portfolio_attribution.py tests/unit/reporting/test_performance_report.py",
+    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=targeted.xml tests/unit/portfolio/test_concentration.py tests/unit/portfolio/test_correlations.py tests/unit/portfolio/test_diversification.py tests/unit/portfolio/test_diversification_risk.py tests/unit/portfolio/test_max_sharpe.py tests/unit/portfolio/test_portfolio_comparison.py tests/unit/portfolio/test_redundancy.py tests/unit/portfolio/test_selection.py tests/unit/replay/test_selection_analysis.py tests/unit/replay/test_selection_inputs.py tests/unit/replay/test_selection_replay.py tests/unit/reporting/test_selection_comparison.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
-    "measured_at": "2026-12-05"
+    "measured_at": "2026-12-27"
   },
   "policy_id": "pytest_suite_classification_v1",
   "schema_version": 1,
@@ -1742,24 +1863,24 @@
       "boosting": 5,
       "data": 75,
       "legacy": 8,
-      "portfolio": 13,
+      "portfolio": 20,
       "quality_tooling": 17,
-      "replay_governance": 21,
-      "reporting": 11
+      "replay_governance": 24,
+      "reporting": 12
     },
-    "duration_seconds": 265.03,
+    "duration_seconds": 266.376,
     "failure_count": 0,
-    "file_count": 157,
+    "file_count": 168,
     "outcome_counts": {
-      "passed": 157
+      "passed": 168
     },
     "suite_counts": {
       "integration": 43,
       "network": 3,
       "production": 4,
       "replay": 17,
-      "unit": 90
+      "unit": 101
     },
-    "test_case_count": 754
+    "test_case_count": 927
   }
 }

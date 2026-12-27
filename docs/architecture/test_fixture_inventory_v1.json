@@ -35,6 +35,30 @@
       "name": "executed_cash_holdings",
       "path": "tests/unit/portfolio/test_portfolio_attribution.py",
       "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "replay",
+      "path": "tests/unit/replay/test_selection_inputs.py",
+      "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "inputs",
+      "path": "tests/unit/replay/test_selection_replay.py",
+      "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "missing_endpoint",
+      "path": "tests/unit/replay/test_selection_replay.py",
+      "scope": "function"
+    },
+    {
+      "autouse": false,
+      "name": "source",
+      "path": "tests/unit/reporting/test_selection_comparison.py",
+      "scope": "function"
     }
   ],
   "inventory_id": "alpharank_test_fixture_inventory_v1",
