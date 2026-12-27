@@ -2,9 +2,9 @@
 
 **Rôle : document canonique d'architecture du dépôt.**
 
-**État observé : 2026-08-24.**
+**Inventaire historique du 24 août 2026. Responsabilités revues le 27 décembre 2026.**
 
-Les inventaires courants comptent 353 fichiers de code maintenu, 481 fichiers
+Les inventaires du 24 août comptaient 353 fichiers de code maintenu, 481 fichiers
 Python suivis répartis dans 67 dossiers et aucun dépassement du plafond de 20
 fichiers par dossier. La suite autonome couvre 479 cas dans 125 fichiers, sans
 dépendre d'un dossier `outputs/` local. Ces nombres sont recalculés par les
@@ -60,10 +60,46 @@ docs/
     règles courantes, recherche reproductible et archives séparées
 ```
 
-AlphaRank ne porte plus de dashboard applicatif. L'interface interactive de
-suivi et d'allocation appartient au dépôt Portfolio ; les rendus HTML encore
-produits ici sont uniquement des rapports statiques d'audit data ou
-méthodologique.
+Les rapports de recherche interactifs appartiennent à AlphaRank.
+Le suivi des positions réellement détenues relève du dépôt Portfolio.
+
+### Où modifier le portefeuille (DOC-024)
+
+| Besoin | Point d’entrée dans `src/alpharank/` | Limite de responsabilité |
+| --- | --- | --- |
+| Changer la sélection | `strategy/` pour Legacy, `multihorizon/` pour Boosting | Chaque méthode conserve son calendrier, ses scores et ses règles. |
+| Convertir des signaux | `portfolio/adapters/` | Les adaptateurs fournissent au moteur des observations comparables. |
+| Allouer des titres | `portfolio/optimizers/` | Les poids sont figés avant le rattachement des rendements réalisés. |
+| Simuler un panier | `portfolio/simulation.py`, `costs.py`, `execution.py` | Rotation après dérive, coûts, exécution et rendements mensuels. |
+| Reconstituer les valorisations | `portfolio/daily/ledger.py` et `monthly_reference.py` | Calendrier quotidien des prix ou référence de fin de mois. |
+| Combiner des poches | `portfolio/combinations.py` et `portfolio/daily/combinations.py` | Grille mensuelle équipondérée ou mélange de trajectoires valorisées. |
+| Comparer des allocations | `portfolio/frontiers.py` et `daily/frontiers.py` | Grille et sélection de profils, puis adaptation aux trajectoires. |
+| Mesurer les résultats | `portfolio/performance.py`, `attribution.py` et `daily/statistics.py` | Calculs communs appelés par les replays et les rapports. |
+| Rejouer une expérience | `replay/experiments/` | Les modules `selection_*` vérifient les sources, rejouent les cibles et scellent la livraison. |
+| Présenter | `reporting/` | Les vues et le rapport consomment les résultats du moteur. |
+
+**Deux moments distincts.** Avant la décision, une règle d’allocation traite
+les titres candidats et les données disponibles à cette date. Après la
+simulation, le compositeur reçoit des poches valorisées. Il ne voit plus les
+ordres individuels. Ainsi le 40/40/20 de `selection_analysis.py` utilise
+`combine_daily_sleeves`, alors que la compensation entre deux sélections
+sur une même action se fait avant simulation dans `selection_replay.py`.
+
+**Lecteurs historiques à préserver.** `backtest/portfolio.py` reste importé
+par les expériences de modélisation et le pipeline historique. Le parcours
+de recherche courant passe par `multihorizon/`. `models/xgboost.py` utilise
+encore `models/shap_analysis.py` et `visualization/optuna_report.py`.
+La production Legacy appelle `visualization/plotting.py`. Les déplacer en
+bloc romprait ces imports. Les façades de compatibilité à la racine restent
+répertoriées en section 7.
+
+**Contrôle avant extraction.** Les lecteurs de la grille mensuelle sont
+`reporting/_performance_report_analytics.py` et `reporting/performance_report.py`.
+Le service `reporting/strategy_analysis/service.py` compose les poches et
+mesure les corrélations sur une fenêtre de dates. Les replays et les
+frontières utilisent aussi ces trajectoires. Préserver les imports publics
+et vérifier les poids, les coûts, la valorisation et les dates sur le même
+snapshot avant de changer ces frontières.
 
 ## 3. Pourquoi `data/` semble incohérent
 
