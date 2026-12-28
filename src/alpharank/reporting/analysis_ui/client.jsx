@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { PortfolioHome } from "./portal.jsx";
 import { PurchaseReview } from "./purchase.jsx";
 import { analyzeOffline } from "../../portfolio/daily/browser_analysis.mjs";
 import { FinancialCharts, Frontiers } from "./charts.jsx";
@@ -761,7 +762,9 @@ globalThis.AlphaRankAnalysis = Object.freeze({
   mount(element, payload) {
     const root = createRoot(element);
     root.render(
-      payload.purchase_review ? (
+      payload.portfolioPortal ? (
+        <PortfolioHome portal={payload.portfolioPortal} />
+      ) : payload.purchase_review ? (
         <PurchaseReview review={payload.purchase_review} />
       ) : (
         <App payload={payload} />

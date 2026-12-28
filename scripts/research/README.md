@@ -8,6 +8,10 @@ Sorties : rapports et mesures non promus en production.
 
 Commandes :
 
+- `build_portfolio_portal.py` relie le replay du portefeuille mixte, la sélection
+  anticipée et la vue avant achat. Le [contrat de publication](../../docs/performance_reporting_standard.md#accueil-public-alpharank)
+  précise le suivi provisoire facultatif et la mise à jour du site.
+
 - `build_backtest_performance_report.py` construit le rapport HTML canonique à
   partir d'un replay commun, d'un run Legacy et d'un manifeste snapshot tous
   explicitement nommés ; il ne résout jamais un dossier par récence. Les

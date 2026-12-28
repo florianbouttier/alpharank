@@ -577,3 +577,57 @@ répertoire de destination doit être neuf. Pour le jeu de décembre, voir
   `backtest_performance_report.html` locaux. `avant_achat.html` est la seule
   copie partageable. Elle s’ouvre sur un exemple et accepte un fichier privé
   lu en mémoire. Aucun scénario personnel ne doit rejoindre Git ou le site.
+
+## Accueil public AlphaRank
+
+[AlphaRank](https://alpharank.net/) présente en premier la dernière cible de
+recherche vérifiée. Le suivi du compte s’ouvre uniquement sur demande.
+Le portefeuille proposé réunit 20 % de Legacy Frequency, 20 % de Boosting H6
+Top 10, 40 % de S&P 500 et 20 % d’Europe. Les votes et rangs des deux sélections
+sont rapprochés ligne à ligne des poids de la vue avant achat. Une action
+commune ne forme qu’une ligne. Les mouvements ne comptent pas la substitution
+des ETF SPY et VGK du test par les deux supports européens.
+
+### Mettre à jour la rubrique
+
+1. Préparer explicitement le replay, le reçu de sélection anticipée et la
+   [vue avant achat](#avant-achat) du même candidat. Le quatrième paquet,
+   facultatif, donne le point provisoire du mois en cours. Aucun choix selon
+   la date d’un fichier. Les horloges, la composition et les empreintes des
+   entrées doivent correspondre. Une autre politique de sélection ou de
+   calendrier nécessite son propre contrat avant publication.
+2. Après modification de l’interface, exécuter `npm run build`, `npm test` et
+   `npm run format:check` depuis `src/alpharank/reporting/analysis_ui/`.
+   Lancer ensuite [le générateur](../scripts/research/build_portfolio_portal.py)
+   suivant [l’exemple contrôlé](research/data_refresh_replay_20261226.md#accueil-alpharank-du-28-décembre-2026).
+3. Dans le dépôt consommateur Portfolio, exécuter
+   `.venv/bin/python scripts/sync_alpharank_portal.py`. Le build du site
+   appelle aussi cette commande après Vite. La synchronisation installe le
+   rapport et le ZIP vérifiés avant de remplacer `/research/index.html`.
+   Contrôler les trois empreintes servies, les onglets et le retour au compte.
+   La date change à chaque publication validée, sans relancer de modèle
+   lorsqu’un lecteur ouvre la page.
+
+### Fichiers et reprise
+
+`outputs/alpharank_portal/current.json` est un pointeur de présentation
+indépendant du manifeste de production. Il référence une page autonome
+`accueil-*.html`, le rapport complet `backtest-*.html` et l’archive
+`donnees-*.zip`. Conserver les fichiers versionnés et leurs reçus à côté
+du pointeur. Le générateur refuse un retour de date et vérifie les fichiers
+déjà présents. Pour une restauration explicite, vérifier le reçu
+`accueil-*.json` précédent et les trois SHA-256, puis réinstaller ce reçu
+comme `current.json` par remplacement atomique et resynchroniser le site.
+
+Le rapport complet conserve les versions économiques et l’analyse interactive.
+Le ZIP ne contient que les CSV de recherche autorisés, leurs empreintes et
+la date du signal. Aucun répertoire de travail ne doit être publié en bloc.
+Le navigateur lit la simulation sans scénario individuel. Les imports de
+positions, montants, quantités et feuilles d’ordres restent privés.
+
+Le moteur quotidien produit les statistiques et les fenêtres mensuelles.
+Une clôture estimée conserve son indicateur. Un mois encore ouvert garde un
+rendement final nul au sens de `null`, distinct de 0 %. Si un point provisoire
+est fourni, vérifier le mois, la date de décision, chaque poids et la devise
+avant de le montrer à part. Ni ce point ni le signal anticipé ne prolongent
+la courbe de performance clôturée.

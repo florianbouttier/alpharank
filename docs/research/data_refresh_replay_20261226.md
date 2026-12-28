@@ -306,3 +306,62 @@ des 32 768 arrondis retrouve les quantités de la vue. Chromium vérifie
 l’import local, les quantités protégées, les filtres, les thèmes, les
 valeurs invalides et l’export à 390 et 1 440 pixels. Le rapport complet
 conserve les onglets, les tableaux d’indicateurs et le calcul hors ligne.
+
+## Accueil AlphaRank du 28 décembre 2026
+
+`REPORT-037` rend la cible consultable sur [la première page](https://alpharank.net/).
+Le [contrat de publication](../performance_reporting_standard.md#accueil-public-alpharank)
+décrit la mise à jour et la reprise. La livraison `SITE-009` dans le dépôt
+consommateur porte uniquement sur la navigation et la copie des pièces.
+
+La [série d’origine](diversification_20261227.md) de `REPLAY-023` fournit
+3 857 clôtures EUR du 29 juillet 2011 au 30 novembre 2026, dont 92 estimées,
+et 184 mois complets. Le portefeuille et SPY terminent respectivement à
+16,03 et 9,68 par euro initial. La baisse maximale du mix atteint 34,73 %.
+Les indicateurs et années ont été rapprochés de ceux du moteur quotidien.
+Les données appartiennent au candidat
+`5d388a9cc4ae4f4cacb713a23619a9c219e63d3162d20b7f3bb4928efc1b8678`.
+Aucun changement des signaux, cours, hypothèses ou statuts de production.
+
+La [vue mensuelle](https://alpharank.net/#evolution) distingue deux dates
+supplémentaires. Les 18 lignes de décembre formées le 30 novembre concordent
+avec les poids de la valorisation provisoire au 24 décembre. Le point EUR
+s’élève à +4,28 % contre +3,21 % pour SPY. La cible de janvier de `REPLAY-024`
+repose sur une fin de mois simulée au 24 décembre. Ses 13 actions comprennent
+8 entrées et 5 maintiens. On dénombre 11 sorties. Les deux ETF sont suivis
+par exposition. Aucun de ces deux mois ne figure dans les statistiques
+clôturées. Le rejet de publication SEC décrit plus haut reste en vigueur.
+
+### Reproduire cet accueil
+
+Depuis la racine AlphaRank, après construction du composant React, lancer
+
+```sh
+.venv/bin/python scripts/research/build_portfolio_portal.py \
+  --replay-dir outputs/performance_reports/diversification_20261227 \
+  --signal-dir outputs/anticipation_20261224 \
+  --review-dir outputs/achat_research_20261228 \
+  --marks-dir outputs/performance_reports/portefeuille_20261226 \
+  --output-dir outputs/alpharank_portal
+```
+
+Le HTML historique est reconstruit avec les neuf versions économiques, sans
+le dimensionnement personnel ajouté à l’ancienne présentation. Le reçu
+conserve le hash de la source initiale. Les empreintes suivantes désignent
+les octets servis le 28 décembre. Une reconstruction avec un autre composant
+d’interface peut produire un rendu différent à calcul identique.
+
+| Pièce publique | SHA-256 |
+| --- | --- |
+| [Accueil](https://alpharank.net/research/index.html) | `969ca9e0bc1a6dff48fb8f59938ffb711ffebfbc036967cf409bc757708bb9a5` |
+| [Rapport complet](https://alpharank.net/research/backtest-49e2b6c06359656f.html) | `1ac1671fc7dc4dbb0a029b5c02d46665a1e4734d3241390ab29f83d8a3c039c0` |
+| [13 CSV et manifeste](https://alpharank.net/research/donnees-01c61c525d2beb3c.zip) | `01c61c525d2beb3ca8fcfce5a253a7ca320e2e3344d7d100a97703f2afcb8175` |
+
+Contrôles effectués avec 32 tests Python ciblés et 28 tests JavaScript,
+puis navigation Chromium à 1 366 et 390 px en local et sur le site.
+Les cinq rubriques, la sélection mensuelle, les deux sens de navigation et
+l’export des positions fonctionnent sans appel à l’API du compte. Le retour
+au compte a été vérifié en local. Les neuf versions ont été décompressées
+et contrôlées. Le passage à une archive puis le retour à la référence ont
+été vérifiés dans le navigateur. Les trois SHA-256 publics correspondent
+aux fichiers locaux.

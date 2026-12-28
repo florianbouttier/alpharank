@@ -33,3 +33,9 @@ Dossiers enfants : aucun. Le frontend appartient à `../analysis_ui/`.
 
 Interdit ici : téléchargement, entraînement, sélection de titres, mutation des
 entrées, publication tierce, exécution d'ordres et formules KPI locales.
+
+Pour l’[accueil AlphaRank](../../../../docs/performance_reporting_standard.md#accueil-public-alpharank),
+`portfolio_history.py` rapproche les cibles et les clôtures du moteur commun.
+`public_report.py` reconstruit le rapport autonome complet sans feuille privée.
+`portal.py` contrôle les sélections et assemble les pièces publiques. Le mois
+en cours et le panier anticipé restent séparés de la courbe clôturée.

@@ -61,9 +61,15 @@ def _public_row(row: dict[str, Any], cutoff: str) -> dict[str, Any]:
     return clean
 
 
-def _render_review(market: dict[str, Any], scenario: dict[str, Any] | None) -> str:
+def public_review(market: dict[str, Any]) -> dict[str, Any]:
+    """Project market inputs onto the account-free purchase review contract."""
     review = {key: market[key] for key in ("date", "windows", "spy", "fx", "fxUrl", "policy")}
     review["rows"] = [_public_row(row, market["date"]) for row in market["rows"]]
+    return review
+
+
+def _render_review(market: dict[str, Any], scenario: dict[str, Any] | None) -> str:
+    review = public_review(market)
     if scenario is not None:
         review["scenario"] = scenario
     return render_performance_report_html(

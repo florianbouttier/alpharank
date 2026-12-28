@@ -36,3 +36,9 @@ ne produit ni des cours quotidiens ni une estimation silencieuse d'un risque.
 Le même composant sert la copie anonyme et la simulation privée. Les mesures
 et le dimensionnement proviennent du moteur quotidien. Aucune saisie du
 compte ne rejoint le stockage du navigateur ou le réseau.
+
+`portal.jsx` affiche la dernière cible, les mois, les résultats du moteur et la
+bibliothèque. `portal.js` prépare les statuts, les mouvements des actions et
+les exports. La simulation `purchase.jsx` reste montée après ouverture afin de
+conserver la saisie locale entre rubriques. Le [contrat de publication](../../../../docs/performance_reporting_standard.md#accueil-public-alpharank)
+décrit les fichiers transmis au site et les données strictement locales.
