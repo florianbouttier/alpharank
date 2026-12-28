@@ -31,3 +31,8 @@ composants, interpolation d'un trou ou changement de données. Jour/semaine/mois
 ne changent que la résolution d'affichage.
 Une référence mensuelle reçue du moteur reste mensuelle à l'écran : son repli
 ne produit ni des cours quotidiens ni une estimation silencieuse d'un risque.
+
+`purchase.jsx` affiche la rubrique facultative [Avant achat](../../../../docs/performance_reporting_standard.md#avant-achat).
+Le même composant sert la copie anonyme et la simulation privée. Les mesures
+et le dimensionnement proviennent du moteur quotidien. Aucune saisie du
+compte ne rejoint le stockage du navigateur ou le réseau.

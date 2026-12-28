@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 210 | `REPORT-036` | expliquer la sélection avant achat, les comptes et les expositions indirectes | 2026-12-28 · [Vue, sources et contrôles](research/data_refresh_replay_20261226.md#lecture-avant-achat-du-28-décembre-2026) | fait |
 | 209 | `REPLAY-024` | recalculer la cible mixte au 24 décembre traité comme fin de mois | 2026-12-28 · [Sélections et contrôles](research/data_refresh_replay_20261226.md#clôture-anticipée-du-24-décembre-2026) | fait |
 | 207 | `DOC-031` | organiser la prise en main en quinze minutes | 2026-12-27 · [Parcours de reprise](../README.md#reprendre-le-projet-en-15-minutes) | fait |
 | 208 | `DOC-032` | préciser les prérequis de reprise de trois tâches ouvertes | 2026-12-27 · [Calendrier de novembre](research/data_refresh_replay_20261123.md) et [protocole](research/sector_champion_full_backtest_20261109.md#test-unique-et-scellement) | fait |

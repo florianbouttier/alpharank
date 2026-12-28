@@ -548,3 +548,32 @@ Un build consommateur est requis si ce consommateur change ; une tâche locale
 ne modifie pas Portfolio. L'artefact généré reste ignoré par Git dans AlphaRank ; son run,
 son snapshot, ses hashes et son statut sont conservés dans un rapport daté sous
 `docs/research/`.
+
+## Avant achat
+
+Le [générateur](../src/alpharank/reporting/purchase_review.py)
+`write_purchase_review(source_report, market_json, destination, local_scenario=...)`
+joint la simulation en tête d’un nouveau HTML complet. Le HTML source scellé,
+ses méthodes, filtres, indicateurs, versions et dates restent intacts. Le
+répertoire de destination doit être neuf. Pour le jeu de décembre, voir
+[les sources et contrôles](research/data_refresh_replay_20261226.md#lecture-avant-achat-du-28-décembre-2026).
+
+- Le marché fournit la date, trois bornes, SPY, le change de référence et les
+  données par instrument. Chaque ligne porte un poids, une devise de cotation,
+  une clôture brute, une série ajustée et les comptes datés ou la composition
+  du fonds. Un poids nul identifie une ligne à conserver, exclue de l’arrondi.
+- Le scénario local indique `asOf` au format ISO, `budget` et `reserve` en EUR,
+  `fx` en USD par EUR et `locked`, dictionnaire des quantités par symbole.
+  Le moteur [de simulation](../src/alpharank/portfolio/daily/browser_purchase.mjs)
+  utilise le budget hors réserve pour les achats en unités entières. Il retient
+  parmi les deux entiers voisins de chaque cible le panier finançable qui
+  minimise la somme des écarts au carré en euros, solde inutilisé compris.
+  Le calcul est limité à vingt achats et ne transmet aucun ordre.
+- Le poids direct a pour dénominateur le budget complet plus les positions
+  conservées. La décomposition sectorielle remplace chaque ETF par ses
+  sous-jacents. La colonne « Avec ETF » ajoute à l’émetteur ses parts
+  indirectes. Ne jamais la sommer avec le poids des fonds.
+- Les données du compte restent dans `mon_portefeuille.html` et
+  `backtest_performance_report.html` locaux. `avant_achat.html` est la seule
+  copie partageable. Elle s’ouvre sur un exemple et accepte un fichier privé
+  lu en mémoire. Aucun scénario personnel ne doit rejoindre Git ou le site.

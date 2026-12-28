@@ -243,3 +243,66 @@ le refus des entrées incomplètes, la remise à zéro et l’export des 15 lign
 | `boost.json` | `5b377b03c160ea7ed3dd8efde015d4b02a1f7534e6b6d7d4209189db42aabcc2` |
 | `boost_intervintage.json` | `87f096d357d02e81ff59dd1aa320bd45079728a06e1d55cc2aba333390c3049e` |
 | `receipt.json` | `de21bc5315a7d409b81f97857cacabf1325ab7366a85806fa68a745337aa1f23` |
+
+## Lecture avant achat du 28 décembre 2026
+
+`REPORT-036` utilise la cible anticipée et le reçu ci-dessus. La décision
+reste datée du 24 décembre. Le calcul ne réentraîne aucune stratégie et ne
+déplace aucun pointeur de production. Les données comptables servent à
+expliquer les lignes après la sélection. Les deux positions à conserver
+sont des paramètres de simulation privés, sans lien avec les votes du modèle.
+
+La vue présente les treize actions et deux ETF de la cible. Elle décompose
+les deux fonds selon les fichiers iShares du 24 décembre,
+[CSPX](https://www.ishares.com/uk/individual/en/products/253743/ishares-sp-500-b-ucits-etf-acc-fund?locale=en_GB)
+et [IMEU](https://www.ishares.com/uk/individual/en/products/251860/ishares-msci-europe-ucits-etf-inc-fund?switchLocale=y).
+Les treize émetteurs figurent aussi dans CSPX. Les secteurs descriptifs
+iShares sont communs aux fonds et actions. La taxonomie du backtest reste
+inchangée. Les prix de clôture non ajustés des quinze actions étudiées
+concordent au centime avec iShares. Le change de référence reste celui de
+la BCE au 24 décembre.
+
+Les comptes proviennent de [SEC Companyfacts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+et des dépôts antérieurs au 24. Le CA et le bénéfice dilué par action
+glissants prennent le dernier exercice plus le cumul courant moins le cumul
+comparable. Le PER est une estimation, sensible au nombre d’actions et aux
+arrondis. CRWD tient compte du fractionnement de juillet. Le trimestre de
+FICO est dérivé par différence avec neuf mois. Pour SN, le
+[comparatif déposé à la SEC](https://www.sec.gov/Archives/edgar/data/1957132/000162828025049846/exhibit993pressreleaseofsh.htm)
+complète la période de neuf mois de 2024. Un BPA négatif laisse le PER vide.
+Les ratios publiés des deux fonds suivent leur méthode propre.
+
+Les fenêtres ajustées partent des clôtures du 24 novembre 2026, du
+24 septembre 2026 et du 24 décembre 2025. Les 251 variations en USD
+sur un an incluent le 24 décembre 2026. Pour les deux ETF, les séries en EUR
+conservent Yahoo ajusté, complété sur cinq trous par les clôtures Euronext
+après la dernière distribution. Treize écarts de prix bruts par ETF entre
+fournisseurs concernent des dates intermédiaires, aucun les quatre bornes.
+Les dossiers locaux `financial/` et `etfs/` conservent les reçus, les
+calculs par dépôt et les écarts. La vue ne mesure aucun rendement réalisé
+par le futur portefeuille.
+
+### Reproduction et contrôle
+
+Dans `outputs/achat_research_20261228/`, `market.json` contient les seules
+données descriptives. Le générateur [Avant achat](../performance_reporting_standard.md#avant-achat)
+reprend le HTML complet `diversification_20261227/rapport/`, dont les
+huit archives demeurent lisibles. Seule la vue sans relevé est destinée
+au site. Le manifeste local sous `livraison/` distingue chaque fichier.
+Aucun solde, quantité personnelle ou identifiant de compte n’est versionné.
+
+| Élément | SHA-256 |
+| --- | --- |
+| HTML historique | `49e2b6c06359656fe885976f5d5d731408339c32a43013341a7b432b64b69a21` |
+| `financial/fundamentals.json` | `90bfbb7abed43c15339d2008f6ffc40fc5e5f3a855598862703ef8ffea302aeb` |
+| `etfs/funds_complete.json` | `d8c01026439c016cc7df69419c84b189a6c6d1668391e184207e81a7bc97854d` |
+| `market.json` | `ce3a288f8227e09b4461092058219439455e97a12f57342e79004a8062e3aad2` |
+| `avant_achat.html` pour Portfolio | `8b95f56ea1b42c43a39b72a10a68d52a18e8339e760319450127fa263987809b` |
+| HTML complet local | `67b19eab897bc3841f4b57e21680e961e2c9d17fabda508c0d1a86957d581a82` |
+
+Les 51 rendements sont rapprochés des clôtures, 60 mesures des statistiques
+Python et 105 paires de chacune des deux matrices du moteur. L’énumération
+des 32 768 arrondis retrouve les quantités de la vue. Chromium vérifie
+l’import local, les quantités protégées, les filtres, les thèmes, les
+valeurs invalides et l’export à 390 et 1 440 pixels. Le rapport complet
+conserve les onglets, les tableaux d’indicateurs et le calcul hors ligne.

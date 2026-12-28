@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test *.test.mjs",
-    "format:check": "prettier --check client.jsx charts.jsx tables.jsx audit.jsx controls.jsx coverage.jsx versions.jsx format.js offline_versions.js layout.css build.mjs *.test.mjs ../../portfolio/daily/browser_*.mjs"
+    "format:check": "prettier --check client.jsx purchase.jsx charts.jsx tables.jsx audit.jsx controls.jsx coverage.jsx versions.jsx format.js offline_versions.js layout.css build.mjs *.test.mjs ../../portfolio/daily/browser_*.mjs"
   },
   "dependencies": {
     "lightweight-charts": "5.3.0",

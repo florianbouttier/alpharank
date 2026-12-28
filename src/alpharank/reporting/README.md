@@ -19,6 +19,7 @@ Dossiers enfants :
 
 Modules maintenus :
 
+- `purchase_review.py` sépare la vue web du scénario local et conserve le rapport complet.
 - `selection_comparison.py` présente les indicateurs et cibles déjà calculés
   du comparatif de pondération avec le rapport complet et ses archives.
 

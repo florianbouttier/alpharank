@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { PurchaseReview } from "./purchase.jsx";
 import { analyzeOffline } from "../../portfolio/daily/browser_analysis.mjs";
 import { FinancialCharts, Frontiers } from "./charts.jsx";
 import { AnnualTable, Correlations, KpiTable, ModelCards } from "./tables.jsx";
@@ -759,7 +760,13 @@ globalThis.AlphaRankAnalysis = Object.freeze({
   decodeReportPayload,
   mount(element, payload) {
     const root = createRoot(element);
-    root.render(<App payload={payload} />);
+    root.render(
+      payload.purchase_review ? (
+        <PurchaseReview review={payload.purchase_review} />
+      ) : (
+        <App payload={payload} />
+      ),
+    );
     return root;
   },
   version: "react-19.3.1-lightweight-charts-5.3.0",

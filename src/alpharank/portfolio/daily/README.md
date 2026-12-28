@@ -25,6 +25,11 @@ grille distincte de fins de mois. Le même moteur mesure cette grille à 12
 observations/an, sans créer de cours quotidien ; ses limites sont définies dans
 le [contrat commun](../../../../docs/common_portfolio_backtest_engine.md#sealed-monthly-reference-report-028).
 
+`browser_purchase.mjs` dimensionne les achats sur les liquidités simulées
+et agrège les expositions des fonds et des lignes conservées. Il délègue
+les rendements, risques et corrélations à `browser_statistics.mjs`.
+Voir le [contrat Avant achat](../../../../docs/performance_reporting_standard.md#avant-achat).
+
 Dossiers enfants : aucun.
 
 Interdit ici : signal, classement, entraînement, remplissage silencieux de prix,

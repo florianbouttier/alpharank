@@ -1776,3 +1776,407 @@ body {
   font-weight: 500;
   white-space: nowrap;
 }
+
+/* Buy-side simulation. Scope every rule to the optional review. */
+.buy {
+  min-height: 0;
+  --buy-0: #1f3870;
+  --buy-1: #278a82;
+  --buy-2: #738ab0;
+  --buy-3: #b58233;
+  --buy-4: #c8d1dc;
+  --buy-muted: #54667e;
+  width: min(100%, 1600px);
+  margin: auto;
+  padding: 20px clamp(12px, 2.4vw, 36px) 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 0.925rem;
+}
+.buy[data-theme="dark"] {
+  --buy-0: #91b5ff;
+  --buy-1: #5fc5b4;
+  --buy-2: #8d9ab8;
+  --buy-3: #ddb46d;
+  --buy-muted: #b1bfd1;
+}
+.buy h1 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: -0.04em;
+  margin: 4px 0;
+}
+.buy h2,
+.buy h3 {
+  font-size: 1.04rem;
+  letter-spacing: -0.015em;
+}
+.buy-heading,
+.buy-tools,
+.buy-legend,
+.buy-form {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+.buy-heading {
+  justify-content: space-between;
+}
+.buy-stamp,
+.buy-totals span,
+.buy-history {
+  font:
+    500 0.72rem/1.5 "IBM Plex Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.035em;
+  color: var(--buy-muted);
+}
+.buy header p,
+.buy p.buy-note,
+.buy small,
+.buy dt,
+.buy-form label {
+  color: var(--buy-muted);
+  font-size: 0.8rem;
+}
+.buy p.buy-note {
+  margin-top: 7px;
+  line-height: 1.5;
+}
+.buy-form {
+  align-items: flex-end;
+  gap: 10px;
+}
+.buy-form label {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 106px;
+  max-width: 175px;
+}
+.buy-form label:first-child {
+  min-width: 137px;
+}
+.buy-form input {
+  width: 100%;
+  font-size: 0.925rem;
+}
+.buy-form .text-action {
+  height: 38px;
+}
+.buy-panel,
+.buy-totals,
+.buy-settings,
+.buy-distribution {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  min-width: 0;
+  padding: 16px 18px;
+}
+.buy-settings {
+  padding-block: 12px;
+}
+.buy-totals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 0;
+}
+.buy-totals > div {
+  display: grid;
+  gap: 5px;
+  border-right: 1px solid var(--line);
+}
+.buy-totals > div:last-child {
+  border: 0;
+}
+.buy-totals strong {
+  font-size: clamp(1rem, 2vw, 1.55rem);
+  letter-spacing: -0.03em;
+}
+.buy-totals span {
+  text-transform: uppercase;
+}
+.buy-distribution {
+  margin-top: -14px;
+  border-radius: 0 0 8px 8px;
+  padding-top: 13px;
+}
+.buy-stack {
+  display: flex;
+  overflow: hidden;
+  border-radius: 3px;
+  gap: 2px;
+  height: 13px;
+}
+.buy-legend {
+  justify-content: space-between;
+  font-size: 0.81rem;
+  margin-top: 12px;
+}
+.buy-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.buy-duo {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.buy-sectors {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+}
+.buy-sectors > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 40%) 1fr 60px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+.buy-sectors b {
+  text-align: right;
+  font-weight: 600;
+}
+.buy-sectors div div {
+  background: var(--soft);
+  height: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.buy-sectors i {
+  display: block;
+  height: 100%;
+  background: var(--buy-0);
+}
+.buy-overlap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 15px 0;
+}
+.buy-overlap > div {
+  display: grid;
+  gap: 3px;
+  font-size: 0.82rem;
+}
+.buy-overlap strong {
+  font-size: 1.35rem;
+}
+.buy-warning {
+  border-left: 3px solid var(--buy-3);
+  padding: 10px 12px;
+  background: var(--soft);
+  font-size: 0.83rem;
+}
+.buy-signals > div {
+  border-left: 3px solid var(--buy-3);
+  padding: 5px 12px;
+  font-size: 0.83rem;
+}
+.buy-tools {
+  margin: 12px 0 8px;
+  gap: 5px;
+}
+.buy-tools input {
+  margin-left: auto;
+  font-size: 0.87rem;
+}
+.buy-tools button {
+  border: 0;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 0.84rem;
+}
+.buy-tools button[aria-pressed="true"] {
+  background: var(--buy-0);
+  color: var(--paper);
+}
+.buy-scroll {
+  overflow: auto;
+  max-width: 100%;
+  margin: 12px -18px;
+  container-type: inline-size;
+}
+.buy-scroll:focus-visible {
+  outline-offset: -3px;
+}
+.buy table th:not(:first-child) {
+  text-align: right;
+}
+.buy table :is(th, td) {
+  padding: 10px;
+  font-size: 0.82rem;
+}
+.buy table th:first-child {
+  padding-left: 17px;
+}
+.buy table th button {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  text-align: inherit;
+  font-weight: 600;
+}
+.buy-table tbody th button {
+  color: var(--buy-0);
+}
+.buy-table tbody th small {
+  display: block;
+  font-weight: 400;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.72rem;
+  margin-top: 3px;
+}
+.buy-table tbody tr:not(:has(.buy-cell)) {
+  cursor: pointer;
+}
+.buy-table tbody tr:is(:hover, .is-open) > :is(th, td):not(.buy-cell),
+.buy-tools button[aria-pressed="false"]:hover {
+  background: var(--soft);
+}
+.buy .gain {
+  color: var(--positive);
+}
+.buy .loss {
+  color: var(--negative);
+}
+.buy .buy-cell {
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+  background: var(--canvas);
+}
+.buy-detail {
+  position: sticky;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: 100cqw;
+  gap: 24px;
+  padding: 20px;
+  align-items: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.buy-detail p,
+.buy-guide p {
+  margin: 9px 0;
+  font-size: 0.84rem;
+}
+.buy-detail dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.buy-detail dd {
+  margin: 3px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.buy-history {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.buy-history svg {
+  width: 100%;
+  overflow: visible;
+  cursor: crosshair;
+}
+.buy-history div:first-child span {
+  color: var(--buy-3);
+}
+.buy-guide summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .buy-duo,
+  .buy-detail {
+    grid-template-columns: 1fr;
+  }
+  .buy-tools input {
+    margin: 0;
+  }
+  .buy-detail {
+    padding: 14px;
+    gap: 14px;
+  }
+  .buy-totals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .buy-totals > div:nth-child(2) {
+    border-right: 0;
+  }
+}
+@media (max-width: 600px) {
+  .buy {
+    padding: 13px 10px;
+    gap: 10px;
+  }
+  .buy-panel,
+  .buy-totals,
+  .buy-distribution,
+  .buy-settings {
+    padding: 12px;
+  }
+  .buy-distribution {
+    margin-top: -10px;
+  }
+  .buy-scroll {
+    margin-inline: -12px;
+  }
+  .buy .buy-totals span {
+    font-size: 0.64rem;
+    letter-spacing: 0;
+  }
+  .buy-table tbody th small {
+    max-width: 91px;
+  }
+  .buy .buy-legend {
+    font-size: 0.78rem;
+  }
+  .buy .buy-heading {
+    gap: 7px;
+  }
+  .buy-form label,
+  .buy-form label:first-child {
+    min-width: calc(50% - 8px);
+    max-width: unset;
+  }
+  .buy-form input {
+    font-size: 1rem;
+  }
+  .buy-detail dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .buy-overlap > div {
+    font-size: 0.76rem;
+  }
+  .buy-sectors > div {
+    font-size: 0.76rem;
+  }
+  .buy-tools input {
+    width: 100%;
+  }
+  .buy table th:first-child {
+    padding-left: 10px;
+  }
+  .buy-tools button {
+    padding-inline: 7px;
+  }
+}
