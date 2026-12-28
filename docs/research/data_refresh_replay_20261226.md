@@ -160,3 +160,86 @@ distinct. Le retour au rapport antérieur reste possible sans changer les donné
 | HTML complet | `315ad21472d41a9df3d5686c47612cf1bd8d3c2966db7afd78cdc2e579a688b6` |
 | Catalogue des versions | `0eaadee12ac6d282428ce685edcd8f3dad6b5d2e0531deab98db0aa82808b88f` |
 | Manifeste de livraison | `7e86cedbe18e41c8cb2ea14fde24d98f1e0fa4d99e1525f72b16a21451c0bbec` |
+
+## Clôture anticipée du 24 décembre 2026
+
+Le 28 décembre, `REPLAY-024` simule une décision de fin de mois anticipée
+à la [clôture du 24 décembre à 13 h à New York](https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/).
+Le 25 était férié. Les 18 séances de décembre jusqu’au 24 servent à recalculer
+les deux sélections. Janvier est l’étiquette du mois suivant. Une entrée
+avant la clôture du 31 décembre s’écarte du calendrier mensuel classique.
+
+**Statut de recherche.** La tentative `20261227_011506` est bloquée avant
+publication. Son calendrier officiel s’arrête en novembre et la dernière
+date commune obtenue sur cet ancien univers est le 1er décembre. Le rejet
+SEC décrit plus haut reste en vigueur. Les deux profils utilisent les prix,
+sans valorisation par les fondamentaux refusés. Aucun changement de pointeur,
+d’apprentissage, de score historique publié ou de portefeuille officiel.
+
+### Entrées et vérifications
+
+- Le calcul local sous `outputs/anticipation_20261224/` utilise le code
+  `2af20c1`. Les neuf empreintes du candidat `5d388a9cc4ae` sont vérifiées.
+  Pour 499 membres et SPY, les rendements ajustés des cours Yahoo reçus
+  le 27 prolongent le préfixe scellé au 1er décembre via
+  `_scale_tail_from_validated_anchor`. À la jonction du 30 novembre au
+  1er décembre, l’écart absolu maximal de rendement vaut 9,06 × 10⁻⁸ au plus.
+  Conserver séparément les prix négociés non ajustés pour le dimensionnement.
+- Le calendrier reconstitué au 24 intègre les changements S&P DJI du
+  [2 décembre](https://press.spglobal.com/2026-11-23-SharkNinja-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600),
+  du [4 décembre](https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500)
+  et du [21 décembre](https://press.spglobal.com/2026-12-04-Cheniere-Energy-and-Roivant-Sciences-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600).
+  Le 28, une extraction Yahoo complète depuis 2005 ou le début disponible,
+  bornée au 24, complète SN, RKT, LNG et ROIV. Les 19 observations communes
+  par entrant, ancre incluse, concordent à moins de 1 point de base sur
+  les prix contrôlés. Les 503 clôtures du 24 concordent avec le contrôle
+  d’univers du 26. Les observations reçues après la séance peuvent inclure
+  des révisions. Ce calcul ne certifie pas leur disponibilité en temps réel.
+- 502 titres sont admissibles après exclusion de `SW.US`. Legacy reprend
+  les quatre calibrations de janvier 2026 du run `20261226_134310`, sans
+  contrainte sectorielle active. Boosting H6 réutilise le modèle du pli 16.
+  La prolongation du calendrier à décembre conserve les bornes d’entraînement
+  et de validation de ce pli. Aucun rendement de janvier ne filtre les titres.
+- En revenant à la dernière décision antérieure du 30 novembre avec les
+  nouvelles entrées, les dix titres, votes et poids de Legacy, les 502 scores
+  et les dix titres, rangs et poids de Boosting concordent exactement.
+  Ce contrôle ciblé laisse ouverts les écarts historiques des anciens millésimes.
+
+### Cible théorique avant arrondi
+
+| Source | Poids du portefeuille | Sélection |
+| --- | ---: | --- |
+| Legacy Fréquence | 20 % | 4 votes chacun pour BIIB, MRNA, OKTA, PANW et SN, 2 pour CRL, 1 pour CRWD et ROIV, sur 24 votes |
+| Boosting Top 10 natif | 20 % | MRNA, SN, FIS, FICO, OKTA, DELL, PANW, COIN, CRWD et CHTR dans cet ordre, équipondérés |
+| S&P 500 | 40 % | Référence SPY, dimensionnement en [CSPX Amsterdam](https://live.euronext.com/en/product/etfs/IE00B5BMR087-XAMS) |
+| Europe | 20 % | Référence VGK, dimensionnement en [IMEU Amsterdam](https://live.euronext.com/en/product/etfs/IE00B1YZSC51-XAMS) |
+
+La fonction `source_anchor` consolide 13 actions, dont cinq communes.
+Cette référence conserve les poids d’origine. Les variantes de
+[diversification](diversification_20261227.md) restent distinctes.
+Sur les 252 variations précédant la séance du signal, PANW et CRWD ont
+une corrélation brute de 0,863 et une corrélation de 0,847 sur leurs
+rendements diminués de ceux de SPY. Les poids directs de PANW, CRWD et
+OKTA totalisent 13,5 % avant exposition indirecte via les indices.
+
+Les deux ETF UCITS peuvent s’écarter des références historiques. Les quinze
+clôtures ont été vérifiées par une nouvelle requête Yahoo. La [BCE](https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261224.pdf)
+donne 1,0695 USD par euro au 24. `scripts/portfolio_allocation.py` fournit
+les quantités fractionnaires de contrôle. L’arrondi compare les deux entiers
+voisins par ligne sous contrainte de budget et de réserve. Le change et les
+cours d’exécution restent inconnus. La fiche de calcul locale ne transmet
+aucun ordre. Le budget, les quantités et les fichiers générés restent hors Git.
+
+Le reçu `receipt.json` relie les entrées, les sélections et les livrables.
+Les 65 tests ciblés couvrent notamment Legacy, le scoring H6, les poids,
+les risques et le raccord des prix. Le contrôle Chromium hors ligne à 390 et
+1 440 pixels vérifie les quantités, la modification des prix et du change,
+le refus des entrées incomplètes, la remise à zéro et l’export des 15 lignes.
+
+| Reçu local | SHA-256 |
+| --- | --- |
+| `inputs.json` | `69fe7979328898ef1a8255185a6b6e236f3028d5926924371eb0e372708164f8` |
+| `legacy.json` | `ac3746644bf4faa3dfeab92a103e1a62015989599495ed3da2d58d3c7357a146` |
+| `boost.json` | `5b377b03c160ea7ed3dd8efde015d4b02a1f7534e6b6d7d4209189db42aabcc2` |
+| `boost_intervintage.json` | `87f096d357d02e81ff59dd1aa320bd45079728a06e1d55cc2aba333390c3049e` |
+| `receipt.json` | `de21bc5315a7d409b81f97857cacabf1325ab7366a85806fa68a745337aa1f23` |
