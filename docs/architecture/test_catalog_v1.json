@@ -1731,6 +1731,39 @@
     {
       "domain": "reporting",
       "duration_class": "fast",
+      "duration_seconds": 0.067,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/reporting/test_portfolio_history.py",
+      "suite": "unit",
+      "test_case_count": 9
+    },
+    {
+      "domain": "reporting",
+      "duration_class": "fast",
+      "duration_seconds": 0.006,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/reporting/test_portfolio_portal.py",
+      "suite": "unit",
+      "test_case_count": 9
+    },
+    {
+      "domain": "reporting",
+      "duration_class": "fast",
+      "duration_seconds": 0.002,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/reporting/test_purchase_review.py",
+      "suite": "unit",
+      "test_case_count": 2
+    },
+    {
+      "domain": "reporting",
+      "duration_class": "fast",
       "duration_seconds": 0.001,
       "failure_count": 0,
       "network_requirement": "none",
@@ -1862,9 +1895,9 @@
     }
   ],
   "measurement": {
-    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=outputs/git_conventions_20261227/targeted.xml tests/unit/quality/test_roadmap_commits.py",
+    "command": "python -m pytest -q -p no:cacheprovider --junitxml=outputs/code_027/targeted.xml tests/unit/quality/test_roadmap_commits.py tests/unit/reporting/test_portfolio_history.py tests/unit/reporting/test_portfolio_portal.py tests/unit/reporting/test_purchase_review.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
-    "measured_at": "2026-12-27"
+    "measured_at": "2026-12-31"
   },
   "policy_id": "pytest_suite_classification_v1",
   "schema_version": 1,
@@ -1877,21 +1910,21 @@
       "portfolio": 20,
       "quality_tooling": 18,
       "replay_governance": 24,
-      "reporting": 12
+      "reporting": 15
     },
-    "duration_seconds": 276.763,
+    "duration_seconds": 276.838,
     "failure_count": 0,
-    "file_count": 169,
+    "file_count": 172,
     "outcome_counts": {
-      "passed": 169
+      "passed": 172
     },
     "suite_counts": {
       "integration": 43,
       "network": 3,
       "production": 4,
       "replay": 17,
-      "unit": 102
+      "unit": 105
     },
-    "test_case_count": 962
+    "test_case_count": 982
   }
 }

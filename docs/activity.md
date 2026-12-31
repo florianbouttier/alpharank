@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 213 | `CODE-027` | recenser les producteurs du portail de recommandations, ses lecteurs et ses 20 tests manquants dans les inventaires | 2026-12-31 · [Carte et inventaires du portail](architecture/repository_map.md#retrouver-la-cible-affichée-sur-le-site) | fait |
 | 211 | `REPORT-037` | publier l’accueil AlphaRank avec cible, historique et bibliothèque du backtest | 2026-12-28 · [Accueil et pièces vérifiées](research/data_refresh_replay_20261226.md#accueil-alpharank-du-28-décembre-2026) | fait |
 | 210 | `REPORT-036` | expliquer la sélection avant achat, les comptes et les expositions indirectes | 2026-12-28 · [Vue, sources et contrôles](research/data_refresh_replay_20261226.md#lecture-avant-achat-du-28-décembre-2026) | fait |
 | 209 | `REPLAY-024` | recalculer la cible mixte au 24 décembre traité comme fin de mois | 2026-12-28 · [Sélections et contrôles](research/data_refresh_replay_20261226.md#clôture-anticipée-du-24-décembre-2026) | fait |

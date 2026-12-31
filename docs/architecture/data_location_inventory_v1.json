@@ -58,7 +58,8 @@
         "src/alpharank/replay/causal_snapshot.py",
         "src/alpharank/replay/common_strategy.py",
         "src/alpharank/replay/experiments/sequence_research/study.py",
-        "src/alpharank/replay/validation.py"
+        "src/alpharank/replay/validation.py",
+        "src/alpharank/reporting/strategy_analysis/portal.py"
       ],
       "size_bytes": 49379487694,
       "target_role": "routing_only"
@@ -1096,7 +1097,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 322,
+    "reader_edge_count": 323,
     "static_reference_count": 63
   }
 }

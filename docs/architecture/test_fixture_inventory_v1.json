@@ -56,6 +56,12 @@
     },
     {
       "autouse": false,
+      "name": "replay",
+      "path": "tests/unit/reporting/test_portfolio_history.py",
+      "scope": "function"
+    },
+    {
+      "autouse": false,
       "name": "source",
       "path": "tests/unit/reporting/test_selection_comparison.py",
       "scope": "function"

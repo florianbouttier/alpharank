@@ -104,6 +104,22 @@ frontières utilisent aussi ces trajectoires. Préserver les imports publics
 et vérifier les poids, les coûts, la valorisation et les dates sur le même
 snapshot avant de changer ces frontières.
 
+### Retrouver la cible affichée sur le site
+
+Partir du [contrat de publication](../performance_reporting_standard.md#accueil-public-alpharank).
+Le [générateur](../../scripts/research/build_portfolio_portal.py) appelle
+`reporting/strategy_analysis/portal.py` pour rapprocher les sélections et
+les poids de la vue préparée par `reporting/purchase_review.py`.
+`portfolio_history.py` relit les simulations et `public_report.py` prépare
+le rapport partageable. Ces deux modules vivent dans `reporting/strategy_analysis/`.
+Le dépôt Portfolio consomme les pièces désignées par le reçu vérifié.
+La cible affichée ne renseigne ni les ordres ni les positions du courtier.
+
+Les [dépendances](code_dependency_inventory_v1.json), les
+[lecteurs des données](data_location_inventory_v1.json) et le
+[catalogue des tests](test_catalog_v1.json) permettent de retrouver les
+contrôles du portail, de l’historique et de la vue avant achat.
+
 ## 3. Pourquoi `data/` semble incohérent
 
 Trois générations se superposent actuellement :
