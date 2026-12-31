@@ -578,6 +578,73 @@ répertoire de destination doit être neuf. Pour le jeu de décembre, voir
   copie partageable. Elle s’ouvre sur un exemple et accepte un fichier privé
   lu en mémoire. Aucun scénario personnel ne doit rejoindre Git ou le site.
 
+## Journaliser une recommandation
+
+Le [journal des recommandations](research/recommendations.md) conserve les
+décisions AlphaRank communiquées, y compris dans le chat. La première fiche
+reprend la cible du 28 décembre 2026 à partir de ses preuves. Les études
+antérieures restent dans le [catalogue de recherche](research/README.md).
+Le [panier bloqué en novembre](research/data_refresh_replay_20261123.md#verdict-du-24-novembre),
+les [scénarios du 7 décembre](research/data_refresh_replay_20261206.md#rapport-et-entrée-hypothétique-du-lundi)
+et les mois reconstruits par un backtest ne constituent pas une suite de
+recommandations émises à ces dates.
+
+### Avant de décider
+
+1. Identifier la demande, le périmètre, la devise et la date de décision.
+   Relire les fiches liées au même mandat, leurs corrections et les preuves
+   dans le [journal d’activité](activity.md). Une consultation cite la fiche.
+   Une nouvelle décision prend un identifiant `RECO-*` libre dans la
+   [roadmap](../ROADMAP.md), y compris si elle confirme les mêmes poids.
+2. Distinguer la [production mensuelle Legacy](monthly_portfolio_runbook.md)
+   d’une étude anticipée ou mixte. Pour cette dernière, vérifier séparément
+   les [signaux Legacy et Boosting](legacy_boosting_methodology.md), les dates
+   de disponibilité, l’univers, les exclusions, les votes, les rangs et les
+   [règles d’allocation](common_portfolio_backtest_engine.md). Comparer les
+   variantes à données, calendrier et coûts identiques. Une étude de plafond,
+   de corrélation ou de Sharpe ne modifie pas à elle seule la méthode retenue.
+3. Vérifier les manifestes, les empreintes des reçus et le statut des contrôles
+   du [replay](data_refresh_replay_contract.md). Conserver les pièces de chaque
+   tentative dans un emplacement distinct, y compris après un échec. Si une
+   preuve manque, consigner le blocage et le prochain contrôle dans la roadmap.
+   Ne pas déduire une nouvelle décision de l’accueil, de la date d’un fichier
+   ou des achats du compte.
+
+### Conserver la décision
+
+Ajouter en fin de journal une ligne vide, puis un titre `## RECO-...` identique
+à la tâche. Reprendre les dix champs de la [première fiche](research/recommendations.md#reco-001)
+dans le même ordre, une puce par champ. Réserver les sous-titres de niveau
+trois au détail de la fiche.
+
+| Champ | Information à conserver |
+| --- | --- |
+| Diffusion | Date de la proposition au format AAAA-MM-JJ. Pour une reprise historique, préciser aussi la date de reconstitution dans le détail. |
+| Signal | Instant économique avec fuseau, date de connaissance, calendrier, horizon et entrée envisagée. |
+| Statut | Production ou recherche, provisoire ou validée, restrictions de publication. |
+| Filiation | Après la fiche d’origine, écrire `succède à RECO-001`, `confirme RECO-001`, `corrige RECO-001` ou `retire RECO-001` avec l’identifiant réellement visé. |
+| Motif | Objectif, justification, options écartées et écarts de titres ou de poids par rapport à la fiche visée. |
+| Méthode | Versions des stratégies, paramètres, contraintes, devise, benchmark, frais et règles de consolidation. |
+| Cible | Détail complet avant arrondi par instrument et par source, ETF et liquidités inclus. Un retrait explicite indique la portée du retrait. |
+| Sources | Liens vers les preuves datées, code, snapshot ou candidat, run, modèle et reçus identifiables sans pointeur mobile. |
+| Empreinte | SHA-256 du reçu de décision en minuscules entre accents graves. Pour un retrait, identifier et sceller aussi la justification. |
+| Limites | Données tardives, contrôles échoués, hypothèses d’exécution, risques et résultats encore inconnus. |
+
+Rapprocher chaque ligne du reçu, les doublons, les totaux par poche et le
+total de 100 % avec les liquidités. Vérifier séparément la concentration et
+les corrélations des rendements bruts et relatifs à SPY. Conserver les poids
+exacts ou leur règle de calcul. Garder hors Git les montants personnels,
+positions du compte, ordres, identifiants et relevés. Leur rapprochement et
+le débrief quotidien relèvent du dépôt Portfolio.
+
+Appliquer le [cycle Git](standards/git.md#16-contrôle-du-lien-entre-tâche-et-commit)
+avec un lien vers la fiche dans le journal d’activité. Vérifier le push et la
+clôture avant de citer la fiche comme publiée. Si une erreur apparaît, ajouter
+une fiche liée, même à date identique. Pour revenir à une cible antérieure,
+documenter explicitement la nouvelle décision et sa justification. Conserver
+les reçus, fichiers et fiches d’origine. Un nouveau rendu à cible inchangée
+se trace dans sa tâche de rapport sans dupliquer la décision.
+
 ## Accueil public AlphaRank
 
 [AlphaRank](https://alpharank.net/) présente en premier la dernière cible de
@@ -589,6 +656,9 @@ commune ne forme qu’une ligne. Les mouvements ne comptent pas la substitution
 des ETF SPY et VGK du test par les deux supports européens.
 
 ### Mettre à jour la rubrique
+
+Pour une nouvelle cible, [journaliser la décision](#journaliser-une-recommandation)
+et rapprocher la fiche des pièces publiées avant la synchronisation du site.
 
 1. Préparer explicitement le replay, le reçu de sélection anticipée et la
    [vue avant achat](#avant-achat) du même candidat. Le quatrième paquet,

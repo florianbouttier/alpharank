@@ -17,6 +17,7 @@ Pour une tâche précise, aller directement au contrat concerné.
 | [`README.md`](../README.md) | onboarding court |
 | [`ROADMAP.md`](../ROADMAP.md) | priorités et dépendances des tâches ouvertes |
 | [Journal d’activité](activity.md) | tâches terminées, commits et preuves |
+| [Historique des recommandations](research/recommendations.md) | décisions communiquées et corrections, selon la [procédure](performance_reporting_standard.md#journaliser-une-recommandation) |
 | [Roadmap du 27 décembre 2026](archive/roadmap_20261227.md) | critères et preuves détaillés avant la séparation des tâches |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | normes de développement actives |
 | [`METHODOLOGY_AUDIT_ROADMAP.md`](../METHODOLOGY_AUDIT_ROADMAP.md) | registre détaillé et historique des remédiations méthodologiques |

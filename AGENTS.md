@@ -75,6 +75,16 @@ Lire `docs/standards/git.md` avant tout commit.
   production important exige une preuve dans le journal et le document
   canonique concerné, puis son commit et son push, même lorsque les données,
   sorties et journaux générés restent volontairement ignorés par Git.
+- Toute demande de produire une nouvelle recommandation AlphaRank, même livrée
+  dans le chat, suit la [procédure de journalisation](docs/performance_reporting_standard.md#journaliser-une-recommandation).
+  Relire les [fiches antérieures](docs/research/recommendations.md). Ouvrir
+  une tâche `RECO-*` par décision, y compris confirmation, correction ou
+  retrait. Ajouter la fiche sans modifier les précédentes. Citer son
+  identifiant dans la réponse. Une simple consultation cite la fiche existante.
+  Garder les informations du compte et les ordres hors du dépôt.
+- Conserver pour chaque travail les choix, essais écartés, blocages, contrôles
+  et écarts constatés dans sa preuve canonique. Pour une tâche inachevée,
+  garder le statut réel et la prochaine vérification dans la roadmap.
 - Relation stricte **1 tâche de roadmap = 1 commit = 1 identifiant**.
 - Si une tâche nécessite plusieurs commits, la découper dans la roadmap avant
   de coder. Si deux tâches semblent tenir dans un commit, les séparer.

@@ -1522,13 +1522,13 @@
     {
       "domain": "quality_tooling",
       "duration_class": "slow",
-      "duration_seconds": 9.397,
+      "duration_seconds": 14.0,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/quality/test_roadmap_commits.py",
       "suite": "unit",
-      "test_case_count": 31
+      "test_case_count": 46
     },
     {
       "domain": "quality_tooling",
@@ -1895,7 +1895,7 @@
     }
   ],
   "measurement": {
-    "command": "python -m pytest -q -p no:cacheprovider --junitxml=outputs/code_027/targeted.xml tests/unit/quality/test_roadmap_commits.py tests/unit/reporting/test_portfolio_history.py tests/unit/reporting/test_portfolio_portal.py tests/unit/reporting/test_purchase_review.py",
+    "command": "python -m pytest -q -p no:cacheprovider --junitxml=outputs/reco_001/targeted.xml tests/unit/quality/test_roadmap_commits.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2026-12-31"
   },
@@ -1912,7 +1912,7 @@
       "replay_governance": 24,
       "reporting": 15
     },
-    "duration_seconds": 276.838,
+    "duration_seconds": 281.441,
     "failure_count": 0,
     "file_count": 172,
     "outcome_counts": {
@@ -1925,6 +1925,6 @@
       "replay": 17,
       "unit": 105
     },
-    "test_case_count": 982
+    "test_case_count": 997
   }
 }

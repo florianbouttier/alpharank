@@ -18,6 +18,11 @@ Les 15 minutes couvrent la lecture, hors installation et calculs. Un clone
 de `main` suffit pour lire le code et tester les contrats sur des exemples
 synthétiques. Rejouer un résultat exige ses fichiers locaux.
 
+**Pour reprendre les recommandations**, lire le [journal des cibles communiquées](docs/research/recommendations.md)
+et la [procédure de décision et de correction](docs/performance_reporting_standard.md#journaliser-une-recommandation).
+Chaque fiche conserve les poids, les raisons du choix, les sources et les
+limites à sa date. Le portefeuille réel reste dans Portfolio.
+
 ## Comment fonctionne AlphaRank
 
 1. Les données passent de `raw` à `stg`, puis `def` et `mart`. Une publication

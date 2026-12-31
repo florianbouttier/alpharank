@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 982,
+  "node_count": 997,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -704,9 +704,24 @@
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[missing]",
     "test_roadmap_commits.py::test_invalid_subject_or_detached_trailer[type]",
     "test_roadmap_commits.py::test_only_the_staged_master_table_counts",
+    "test_roadmap_commits.py::test_other_task_preserves_all_recommendations[append]",
+    "test_roadmap_commits.py::test_other_task_preserves_all_recommendations[delete]",
+    "test_roadmap_commits.py::test_other_task_preserves_all_recommendations[rewrite]",
+    "test_roadmap_commits.py::test_other_task_preserves_all_recommendations[unchanged]",
     "test_roadmap_commits.py::test_pre_push_checks_intermediate_changes_before_updating_main[False]",
     "test_roadmap_commits.py::test_pre_push_checks_intermediate_changes_before_updating_main[True]",
+    "test_roadmap_commits.py::test_push_detects_a_temporary_rewrite_of_an_earlier_recommendation",
     "test_roadmap_commits.py::test_range_checks_every_commit_but_excludes_historical_base",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[crlf]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[date]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[double]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[field]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[hash]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[omitted]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[parent]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[rewrite]",
+    "test_roadmap_commits.py::test_recommendation_requires_one_complete_append[wrong-id]",
+    "test_roadmap_commits.py::test_same_day_correction_appends_and_ignores_unstaged_changes",
     "test_roadmap_commits.py::test_split_keeps_index_history_and_handoff_in_sync",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[duplicate]",
     "test_roadmap_commits.py::test_unrelated_duplicate_or_multiple_completions_are_rejected[missing]",
@@ -985,7 +1000,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "8eb94350fbd1f4016f633869126a016b8bc02074c823c90c15490bdd9986aeb4",
+  "node_ids_sha256": "80dd3adb9a09a47afebe1a8953631a6c651a90efdff4d96df76739356d62550b",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

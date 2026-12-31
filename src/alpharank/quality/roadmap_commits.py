@@ -6,6 +6,7 @@ import re
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 _TASK = r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[0-9]+"
@@ -16,6 +17,19 @@ _TRAILER = re.compile(r"^\s*Roadmap-Task\s*:", re.IGNORECASE | re.MULTILINE)
 _MASTER = "## 2. Priorités actives"
 _JOURNAL = "docs/activity.md"
 _CLOSED = "## Tâches terminées"
+_RECOMMENDATIONS = "docs/research/recommendations.md"
+_FIELDS = (
+    "Diffusion",
+    "Signal",
+    "Statut",
+    "Filiation",
+    "Motif",
+    "Méthode",
+    "Cible",
+    "Sources",
+    "Empreinte",
+    "Limites",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,16 +37,22 @@ class _Register:
     tasks: frozenset[str]
     done: frozenset[str]
     split: bool
+    recommendations: str | None
 
 
 def _git(root: Path, *args: str, stdin: str | None = None) -> str:
-    """Retain the index selected by Git, including an alternate commit index."""
+    """Keep Git's selected index and original blob line endings for prefix comparisons."""
     result = subprocess.run(
-        ["git", *args], cwd=root, input=stdin, capture_output=True, encoding="utf-8", check=False
+        ["git", *args],
+        cwd=root,
+        input=stdin.encode("utf-8") if stdin is not None else None,
+        capture_output=True,
+        check=False,
     )
     if result.returncode:
-        raise ValueError(f"git {args[0]}: {result.stderr.strip() or 'échec du contrôle'}")
-    return result.stdout
+        reason = result.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"git {args[0]}: {reason or 'échec du contrôle'}")
+    return result.stdout.decode("utf-8")
 
 
 def _message_task(root: Path, message: str) -> str:
@@ -83,9 +103,13 @@ def _register(root: Path, revision: str) -> _Register:
     """Resolve both tables from the same commit, or both from the actual Git index."""
     roadmap = _table(root, revision, "ROADMAP.md", _MASTER)
     listing = ("ls-tree", "--name-only", revision) if revision else ("ls-files", "--cached")
-    if not _git(root, *listing, "--", _JOURNAL):
+    paths = _git(root, *listing, "--", _JOURNAL, _RECOMMENDATIONS).splitlines()
+    history = None
+    if _RECOMMENDATIONS in paths:
+        history = _git(root, "cat-file", "blob", f"{revision}:{_RECOMMENDATIONS}")
+    if _JOURNAL not in paths:
         done = frozenset(task for task, status in roadmap.items() if status == "fait")
-        return _Register(frozenset(roadmap), done, False)
+        return _Register(frozenset(roadmap), done, False, history)
     journal = _table(root, revision, _JOURNAL, _CLOSED)
     overlap = roadmap.keys() & journal.keys()
     if overlap:
@@ -94,7 +118,48 @@ def _register(root: Path, revision: str) -> _Register:
         raise ValueError("ROADMAP.md : seules les tâches ouvertes sont admises.")
     if set(journal.values()) != {"fait"}:
         raise ValueError(f"{_JOURNAL} doit contenir uniquement des tâches faites.")
-    return _Register(frozenset(roadmap.keys() | journal.keys()), frozenset(journal), True)
+    return _Register(frozenset(roadmap.keys() | journal.keys()), frozenset(journal), True, history)
+
+
+def _check_record(entry: str, previous: str) -> None:
+    """Check record structure and lineage without interpreting model weights."""
+    pairs = re.findall(r"^- \*\*(\w+)\*\* (\S[^\n]*)$", entry, re.MULTILINE)
+    if tuple(key for key, _ in pairs) != _FIELDS:
+        raise ValueError(f"{_RECOMMENDATIONS} : champs attendus dans cet ordre : {_FIELDS}.")
+    fields = dict(pairs)
+    try:
+        issued = date.fromisoformat(fields["Diffusion"])
+    except ValueError as exc:
+        raise ValueError(f"{_RECOMMENDATIONS} : date de diffusion invalide.") from exc
+    if issued.isoformat() != fields["Diffusion"]:
+        raise ValueError(f"{_RECOMMENDATIONS} : date de diffusion attendue au format AAAA-MM-JJ.")
+    if not re.fullmatch(r"`[a-f0-9]{64}`", fields["Empreinte"]):
+        raise ValueError(f"{_RECOMMENDATIONS} : empreinte SHA-256 attendue entre accents graves.")
+    if not previous and fields["Filiation"] == "origine":
+        return
+    parent = re.fullmatch(
+        r"(?:succède à|corrige|retire|confirme) (RECO-[0-9]+)", fields["Filiation"]
+    )
+    if not parent or f"## {parent.group(1)}" not in previous.splitlines():
+        raise ValueError(f"{_RECOMMENDATIONS} : filiation vers une fiche antérieure requise.")
+
+
+def _check_recommendations(task: str, before: str | None, after: str | None) -> None:
+    """Allow one new section per RECO task. Published bytes are never editable."""
+    if not re.fullmatch(r"RECO-[0-9]+", task):
+        if before != after:
+            raise ValueError(f"{_RECOMMENDATIONS} : ajout réservé à une tâche RECO.")
+        return
+    previous = before or ""
+    if not after or not after.startswith(previous):
+        raise ValueError(f"{_RECOMMENDATIONS} : historique supprimé ou réécrit.")
+    addition = after[len(previous) :]
+    heading = f"## {task}"
+    if re.findall(r"^## .*$", addition, re.MULTILINE) != [heading]:
+        raise ValueError(f"{_RECOMMENDATIONS} : une seule nouvelle fiche « {heading} » attendue.")
+    if previous and not addition.startswith(f"\n{heading}\n"):
+        raise ValueError(f"{_RECOMMENDATIONS} : ajout uniquement en fin de journal.")
+    _check_record(addition.partition(heading)[2], previous)
 
 
 def _check_transition(root: Path, message: str, parent: str, target: str) -> str:
@@ -112,6 +177,7 @@ def _check_transition(root: Path, message: str, parent: str, target: str) -> str
         raise ValueError(
             f"ROADMAP.md : seule {task} doit passer à fait. Transitions : {sorted(current - previous)}."
         )
+    _check_recommendations(task, before.recommendations, after.recommendations)
     return task
 
 

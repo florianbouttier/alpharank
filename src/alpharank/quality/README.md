@@ -31,4 +31,7 @@ This package is the first strict Mypy scope. A later package may join the
 `roadmap_commits.py` compare le sujet, le champ final lu par Git et la seule
 tâche clôturée. Il lit la roadmap et son éventuel journal dans la même
 révision ou dans l’index. Il refuse les doublons et les pertes de tâches
-au passage du tableau unique aux deux registres.
+au passage du tableau unique aux deux registres. Il protège aussi le
+[journal des recommandations](../../../docs/research/recommendations.md)
+contre les réécritures et valide la structure de chaque ajout, sans calcul
+financier.

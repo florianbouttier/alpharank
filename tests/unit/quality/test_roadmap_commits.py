@@ -306,3 +306,111 @@ def test_invalid_split_fails_closed(tmp_path: Path, active: str, journal: str) -
     _journal(tmp_path, journal)
     with pytest.raises(ValueError, match="ROADMAP|activity"):
         validate_staged(tmp_path, _MESSAGE)
+
+
+_RECOMMENDATIONS = "docs/research/recommendations.md"
+_FIRST = """# Recommandations
+
+## RECO-001
+
+- **Diffusion** 2026-01-02
+- **Signal** 2025-12-31, janvier 2026
+- **Statut** recherche
+- **Filiation** origine
+- **Motif** Proposition initiale
+- **Méthode** Pondération égale
+- **Cible** A 50 %, B 50 %
+- **Sources** [Décision](decision.md)
+- **Empreinte** `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
+- **Limites** Hors coûts
+"""
+_CORRECTION = (
+    _FIRST[_FIRST.index("\n## ") :]
+    .replace("RECO-001", "RECO-002")
+    .replace("origine", "corrige RECO-001")
+)
+
+
+def _stage_history(root: Path, text: str) -> None:
+    path = root / _RECOMMENDATIONS
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    _git(root, "add", _RECOMMENDATIONS)
+
+
+def _with_first_recommendation(root: Path) -> None:
+    _repository(root)
+    _git(root, "config", "core.autocrlf", "false")
+    row = _NEW.replace("3 | `GIT-004", "4 | `RECO-001")
+    _stage(root, _NEW.replace("fait", "en cours"))
+    _journal(root, _OLD + row)
+    _stage_history(root, _FIRST)
+    message = _MESSAGE.replace("GIT-004", "RECO-001")
+    assert validate_staged(root, message) == "RECO-001"
+    _git(root, "commit", "-qm", message)
+    _journal(root, _OLD + row + row.replace("4 | `RECO-001", "5 | `RECO-002"))
+
+
+def test_same_day_correction_appends_and_ignores_unstaged_changes(tmp_path: Path) -> None:
+    _with_first_recommendation(tmp_path)
+    _stage_history(tmp_path, _FIRST + _CORRECTION)
+    (tmp_path / _RECOMMENDATIONS).write_text("draft", encoding="utf-8")
+    message = _MESSAGE.replace("GIT-004", "RECO-002")
+    assert validate_staged(tmp_path, message) == "RECO-002"
+    _git(tmp_path, "commit", "-qm", message)
+    assert validate_commit(tmp_path, "HEAD") == "RECO-002"
+    assert validate_commit(tmp_path, "HEAD^") == "RECO-001"
+
+
+def test_push_detects_a_temporary_rewrite_of_an_earlier_recommendation(tmp_path: Path) -> None:
+    from alpharank.quality.roadmap_commits import validate_range
+
+    _with_first_recommendation(tmp_path)
+    _stage_history(tmp_path, _FIRST.replace("A 50 %", "A 40 %") + _CORRECTION)
+    _git(tmp_path, "commit", "-qm", _MESSAGE.replace("GIT-004", "RECO-002"))
+    changed = _git(tmp_path, "rev-parse", "HEAD").stdout.strip()
+    _stage_history(tmp_path, _FIRST + _CORRECTION)
+    _stage(tmp_path, "")
+    journal = tmp_path / "docs/activity.md"
+    journal.write_text(journal.read_text(encoding="utf-8") + _NEW, encoding="utf-8")
+    _git(tmp_path, "commit", "-qam", _MESSAGE)
+    with pytest.raises(ValueError, match=rf"{changed[:12]}.*historique"):
+        validate_range(tmp_path, "HEAD^^", "HEAD")
+
+
+@pytest.mark.parametrize(
+    "history",
+    [
+        _FIRST,
+        _FIRST.replace("A 50 %", "A 40 %") + _CORRECTION,
+        _FIRST.replace("\n", "\r\n") + _CORRECTION,
+        _FIRST + _CORRECTION.replace("RECO-002", "RECO-001"),
+        _FIRST + _CORRECTION * 2,
+        _FIRST + _CORRECTION.replace("corrige RECO-001", "corrige RECO-003"),
+        _FIRST + _CORRECTION.replace("**Cible**", "**Autre**"),
+        _FIRST + _CORRECTION.replace("a" * 64, "invalid"),
+        _FIRST + _CORRECTION.replace("2026-01-02", "2026-02-31"),
+    ],
+    ids=["omitted", "rewrite", "crlf", "wrong-id", "double", "parent", "field", "hash", "date"],
+)
+def test_recommendation_requires_one_complete_append(tmp_path: Path, history: str) -> None:
+    _with_first_recommendation(tmp_path)
+    _stage_history(tmp_path, history)
+    with pytest.raises(ValueError, match="recommendations"):
+        validate_staged(tmp_path, _MESSAGE.replace("GIT-004", "RECO-002"))
+
+
+@pytest.mark.parametrize("change", ["delete", "append", "rewrite", "unchanged"])
+def test_other_task_preserves_all_recommendations(tmp_path: Path, change: str) -> None:
+    _with_first_recommendation(tmp_path)
+    _stage(tmp_path, "")
+    _journal(tmp_path, _OLD + _NEW.replace("3 | `GIT-004", "4 | `RECO-001") + _NEW)
+    if change == "unchanged":
+        assert validate_staged(tmp_path, _MESSAGE) == "GIT-004"
+        return
+    if change == "delete":
+        _git(tmp_path, "rm", "--cached", _RECOMMENDATIONS)
+    else:
+        _stage_history(tmp_path, _FIRST + _CORRECTION if change == "append" else "new")
+    with pytest.raises(ValueError, match="recommendations"):
+        validate_staged(tmp_path, _MESSAGE)

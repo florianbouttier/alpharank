@@ -3,6 +3,8 @@
 Ce dossier contient le registre chronologique Boosting et des packages
 d'expérience datés. Il ne remplace pas les contrats méthodologiques courants.
 
+- [Historique des recommandations](recommendations.md) pour retrouver chaque
+  cible communiquée, ses origines et ses éventuelles corrections.
 - `boosting_signal_copy_model_catalog.md` : synthèse courante et index des
   décisions Boosting/Legacy-copy.
 - `boosting_signal_copy_log_20260614_20260627.md` : premiers diagnostics,

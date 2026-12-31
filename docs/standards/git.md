@@ -411,6 +411,15 @@ Une seule tâche supplémentaire doit être terminée. Les tâches déjà faites
 le restent. Le sujet, le champ final reconnu par Git et la tâche clôturée
 doivent porter le même identifiant.
 
+Une tâche `RECO-*` ajoute exactement une fiche au
+[journal des recommandations](../research/recommendations.md) selon la
+[procédure de décision](../performance_reporting_standard.md#journaliser-une-recommandation).
+Les autres tâches laissent ce fichier intact. Le contrôle compare le contenu
+Git au parent, octet pour octet sur la partie existante. Il vérifie le titre,
+les champs, le format de la date et du SHA-256 et la référence à une fiche
+antérieure. La preuve métier exige aussi de vérifier les pièces et les poids.
+Une correction, même typographique, passe par une nouvelle fiche liée.
+
 Pour diagnostiquer un message avant le commit ou vérifier un commit existant,
 utiliser le même contrôle en lecture seule.
 

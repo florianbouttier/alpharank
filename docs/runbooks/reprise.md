@@ -24,6 +24,13 @@ La [roadmap](../../ROADMAP.md) porte les priorités. Rechercher la dernière
 réalisation du domaine dans le [journal](../activity.md). La
 [carte du dépôt](../architecture/repository_map.md) indique où intervenir.
 
+Pour reprendre une recommandation sans le chat, ouvrir le
+[journal des recommandations](../research/recommendations.md) et suivre
+les fiches liées jusqu’à la dernière décision applicable. Lire ensuite la
+[procédure de journalisation](../performance_reporting_standard.md#journaliser-une-recommandation).
+Les poids et motifs se lisent sur un clone neuf. Les données, modèles et
+reçus locaux sont nécessaires pour refaire le calcul.
+
 ## 2. Sélectionner l’environnement
 
 **Poste existant.** Activer son environnement, par exemple
