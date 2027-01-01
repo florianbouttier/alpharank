@@ -1312,6 +1312,11 @@
     {
       "kind": "import",
       "source": "scripts/open_source/ingestion/run_ingestion.py",
+      "target": "src/alpharank/data/ingestion/transaction.py"
+    },
+    {
+      "kind": "import",
+      "source": "scripts/open_source/ingestion/run_ingestion.py",
       "target": "src/alpharank/data/open_source/__init__.py"
     },
     {
@@ -7407,6 +7412,7 @@
       "has_main_guard": true,
       "imports": [
         "src/alpharank/data/ingestion/refresh_policy.py",
+        "src/alpharank/data/ingestion/transaction.py",
         "src/alpharank/data/open_source/__init__.py",
         "src/alpharank/observability.py"
       ],
@@ -9329,6 +9335,7 @@
       "module": "alpharank.data.ingestion.transaction",
       "path": "src/alpharank/data/ingestion/transaction.py",
       "readers": [
+        "scripts/open_source/ingestion/run_ingestion.py",
         "src/alpharank/data/ingestion/orchestration.py"
       ]
     },
@@ -14100,7 +14107,7 @@
   "source_policy": "tracked_files_only",
   "summary": {
     "active_entrypoint_count": 172,
-    "internal_edge_count": 1134,
+    "internal_edge_count": 1135,
     "library_count": 305,
     "python_file_count": 484,
     "script_count": 179,

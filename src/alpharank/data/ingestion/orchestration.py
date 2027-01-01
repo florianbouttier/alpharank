@@ -260,7 +260,10 @@ from alpharank.data.ingestion.storage import (
     utc_now_iso,
     write_run_manifest,
 )
-from alpharank.data.ingestion.transaction import OpenSourceStoreTransaction
+from alpharank.data.ingestion.transaction import (
+    OpenSourceStoreTransaction,
+    require_ingestion_capacity,
+)
 from alpharank.data.sources.yahoo import YahooFinanceClient
 from alpharank.data.prices import (
     combine_stock_split_evidence,
@@ -989,6 +992,7 @@ def run_open_source_ingestion(
     sec_parent = resolve_sec_cumulative_parent(
         sec_cumulative_parent_manifest, cutoff=end_date or date.today().isoformat()
     )
+    require_ingestion_capacity(official_dir)
     try:
         with OpenSourceStoreTransaction(official_dir=official_dir):
             return _run_open_source_ingestion_in_place(
@@ -1731,6 +1735,7 @@ def _run_open_source_ingestion_in_place(
     validate_price_gate_report(
         {"blocking_reasons": acquisition_status["price_publication_blocking_reasons"]}
     )
+    require_ingestion_capacity(official_dir, before_write=True)
     clean_prices.write_parquet(paths.clean_dir / "prices_open_source.parquet")
     clean_price_lineage.write_parquet(paths.clean_dir / "prices_open_source_lineage.parquet")
     persistent_price_history_registry.write_parquet(

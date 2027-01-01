@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 997,
+  "node_count": 1000,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -452,8 +452,11 @@
     "test_open_source_sec_overlay_package.py::test_merge_financials_does_not_duplicate_same_date_with_conflicting_quarter_labels",
     "test_open_source_sec_overlay_package.py::test_merge_financials_keeps_primary_and_fills_missing_quarter_from_secondary",
     "test_open_source_sec_overlay_package.py::test_merge_financials_preserves_existing_overlay_origins_across_multiple_secondaries",
+    "test_open_source_storage.py::test_capacity_accounts_for_physical_backup_replacement_and_history",
+    "test_open_source_storage.py::test_capacity_cli_is_read_only_for_a_new_store",
     "test_open_source_storage.py::test_json_lock_blocks_live_pid_and_can_be_released",
     "test_open_source_storage.py::test_json_lock_reclaims_stale_pid",
+    "test_open_source_storage.py::test_low_space_blocks_ingestion_before_transaction_or_transport_cleanup",
     "test_open_source_storage.py::test_process_lock_fails_closed_when_publication_is_running",
     "test_open_source_storage.py::test_upsert_parquet_replaces_overlapping_keys_with_latest_row",
     "test_open_source_transaction.py::test_clean_worktree_symlink_resolves_one_physical_data_root",
@@ -1000,7 +1003,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "80dd3adb9a09a47afebe1a8953631a6c651a90efdff4d96df76739356d62550b",
+  "node_ids_sha256": "76b9c1db2e8ed098caf44b6e415acca8367a7ca8905ea6e6dac6fcb6d9ced96a",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

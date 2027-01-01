@@ -1,12 +1,73 @@
 from __future__ import annotations
 
+import json
+import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import json
 from pathlib import Path
-import shutil
+from shutil import disk_usage
 
 from alpharank.data.publishing.snapshot_storage import copy_snapshot_file
+
+_MIB = 1024**2
+
+
+def _protected_paths(official: Path) -> tuple[Path, ...]:
+    return (
+        official / "raw",
+        official / "target",
+        official / "manifests" / "latest_run.json",
+        official / "manifests" / "raw_store_quarantine.json",
+        official.parent / "output",
+    )
+
+
+def _logical_bytes(path: Path) -> int:
+    if not path.exists():
+        return 0
+    if path.is_file():
+        return path.stat().st_size
+    return sum(file.stat().st_size for file in path.rglob("*") if file.is_file())
+
+
+def ingestion_capacity(official_dir: Path, *, before_write: bool = False) -> dict[str, int]:
+    """Estimate free bytes needed on the store volume without creating any files."""
+    official = official_dir.resolve()
+    volume = official
+    while not volume.exists():
+        volume = volume.parent
+    sizes = {path: _logical_bytes(path) for path in _protected_paths(official)}
+    backup = 0 if before_write else sum(sizes.values())
+    output = sizes[official.parent / "output"]
+    # Budget physical copies even on volumes that usually support copy-on-write.
+    replacement = sizes[official / "target"] + output
+    if not before_write:
+        replacement += sizes[official / "raw"]
+    replacement = max(replacement, 512 * _MIB)
+    history = max(output, 256 * _MIB)
+    acquisition = 0 if before_write else 256 * _MIB
+    reserve = 512 * _MIB
+    required = backup + replacement + history + acquisition + reserve
+    free = disk_usage(volume).free
+    return {
+        "backup_bytes": backup,
+        "replacement_bytes": replacement,
+        "history_bytes": history,
+        "acquisition_bytes": acquisition,
+        "reserve_bytes": reserve,
+        "required_bytes": required,
+        "free_bytes": free,
+        "shortfall_bytes": max(0, required - free),
+    }
+
+
+def require_ingestion_capacity(official_dir: Path, *, before_write: bool = False) -> None:
+    """Block acquisition or publication when the store lacks free space."""
+    budget = ingestion_capacity(official_dir, before_write=before_write)
+    if budget["shortfall_bytes"]:
+        phase = "before_write" if before_write else "before_acquisition"
+        details = " ".join(f"{key}={value}" for key, value in budget.items())
+        raise RuntimeError(f"Insufficient disk space {phase} at {official_dir}: {details}")
 
 
 @dataclass(frozen=True)
@@ -30,13 +91,7 @@ class OpenSourceStoreTransaction:
     def __enter__(self) -> OpenSourceStoreTransaction:
         recover_interrupted_transactions(self.root_dir)
         self.transaction_dir.mkdir(parents=True, exist_ok=False)
-        candidates = (
-            self.official_dir / "raw",
-            self.official_dir / "target",
-            self.official_dir / "manifests" / "latest_run.json",
-            self.official_dir / "manifests" / "raw_store_quarantine.json",
-            self.root_dir / "output",
-        )
+        candidates = _protected_paths(self.official_dir)
         for index, live in enumerate(candidates):
             backup = self.transaction_dir / "backup" / str(index)
             existed = live.exists()

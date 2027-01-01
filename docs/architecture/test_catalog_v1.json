@@ -158,13 +158,13 @@
     {
       "domain": "data",
       "duration_class": "fast",
-      "duration_seconds": 0.014,
+      "duration_seconds": 0.439,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/integration/ingestion/test_open_source_storage.py",
       "suite": "integration",
-      "test_case_count": 4
+      "test_case_count": 7
     },
     {
       "domain": "data",
@@ -1895,9 +1895,9 @@
     }
   ],
   "measurement": {
-    "command": "python -m pytest -q -p no:cacheprovider --junitxml=outputs/reco_001/targeted.xml tests/unit/quality/test_roadmap_commits.py",
+    "command": "python -m pytest -q -p no:cacheprovider tests/integration/ingestion/test_open_source_storage.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
-    "measured_at": "2026-12-31"
+    "measured_at": "2027-01-01"
   },
   "policy_id": "pytest_suite_classification_v1",
   "schema_version": 1,
@@ -1912,7 +1912,7 @@
       "replay_governance": 24,
       "reporting": 15
     },
-    "duration_seconds": 281.441,
+    "duration_seconds": 281.866,
     "failure_count": 0,
     "file_count": 172,
     "outcome_counts": {
@@ -1925,6 +1925,6 @@
       "replay": 17,
       "unit": 105
     },
-    "test_case_count": 997
+    "test_case_count": 1000
   }
 }

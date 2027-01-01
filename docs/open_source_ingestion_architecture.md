@@ -16,6 +16,36 @@ Important scope note:
 - the SEC-only fundamentals package has its own contract in `docs/sec_fundamentals_contract.md`
 - the June 2026 replayability and data-drift incident is tracked in `docs/sec_data_robustness_plan.md`
 
+## Capacité avant ingestion
+
+Depuis la racine, contrôler le volume du magasin sans réseau, verrou ni écriture.
+Ajouter `--live-dir` pour un magasin de travail distinct.
+
+```bash
+python scripts/open_source/ingestion/run_ingestion.py --check-capacity
+```
+
+Le JSON indique les octets libres, requis et manquants (`shortfall_bytes`).
+La commande retourne 0 si le budget est couvert et 1 en cas de déficit.
+L’ingestion complète, nocturne comprise, applique le contrôle avant la
+transaction et les téléchargements, puis à nouveau avant les tables nettoyées.
+Un refus est explicite dans le statut nocturne. Aucun nettoyage automatique
+des archives ne sert à franchir le seuil.
+
+Le premier budget additionne la taille logique des chemins protégés par la
+transaction, leur réécriture hors manifestes (minimum 512 Mio), une copie
+de la sortie pour l’historique (minimum 256 Mio), 256 Mio pour les acquisitions
+et 512 Mio de réserve. Le second contrôle ne recompte ni la sauvegarde, ni
+l’acquisition, ni la réécriture des RAW. Les copies physiques restent possibles
+même sur APFS. Le budget suppose le magasin et l’archive RAW sur le même volume.
+Il ne réserve pas les octets et ne garantit pas la taille des données à venir.
+
+Le 1er janvier 2027, les seules traces du run `20270101_011505` et ses événements
+Yahoo occupaient environ 53 et 118 Mio. Le diagnostic local demandait
+2 190 824 134 octets avant acquisition et a refusé le lancement avec moins de
+500 Mio libres. Les tests de stockage couvrent le seuil exact, le déficit
+d’un octet, la seconde vérification et la préservation des fichiers existants.
+
 ## Official Fundamental Contract: SEC/GAAP Only
 
 Official model fundamentals come exclusively from the SEC package documented

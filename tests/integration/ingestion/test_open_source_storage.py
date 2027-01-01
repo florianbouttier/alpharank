@@ -1,17 +1,84 @@
 from __future__ import annotations
 
+import json
 import os
+import subprocess
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import polars as pl
 import pytest
 
+from alpharank.data.ingestion import transaction
+from alpharank.data.ingestion.orchestration import run_open_source_ingestion
 from alpharank.data.ingestion.storage import (
     acquire_process_json_lock,
     release_json_lock,
     try_acquire_json_lock,
     upsert_parquet,
 )
+
+
+def test_capacity_accounts_for_physical_backup_replacement_and_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    official = tmp_path / "official"
+    volumes = [(official / "raw", 20), (official / "target", 40), (tmp_path / "output", 8)]
+    for folder, size in volumes:
+        folder.mkdir(parents=True)
+        with (folder / "file").open("wb") as stream:
+            stream.truncate(size * 1024**2)
+    history = tmp_path / "history"
+    history.mkdir()
+    (history / "proof").write_text("unchanged")
+    report = transaction.ingestion_capacity(official)
+    assert report["backup_bytes"] == 68 * 1024**2
+    assert report["history_bytes"] == 256 * 1024**2
+    required = report["required_bytes"]
+    monkeypatch.setattr(transaction, "disk_usage", lambda _: SimpleNamespace(free=required))
+    transaction.require_ingestion_capacity(official)
+    monkeypatch.setattr(transaction, "disk_usage", lambda _: SimpleNamespace(free=required - 1))
+    with pytest.raises(RuntimeError, match="shortfall_bytes=1"):
+        transaction.require_ingestion_capacity(official)
+    second = transaction.ingestion_capacity(official, before_write=True)
+    assert second["backup_bytes"] == second["acquisition_bytes"] == 0
+    assert second["required_bytes"] < required
+    with (tmp_path / "output" / "file").open("wb") as stream:
+        stream.truncate(300 * 1024**2)
+    assert transaction.ingestion_capacity(official)["history_bytes"] == 300 * 1024**2
+    monkeypatch.setattr(transaction, "disk_usage", lambda _: SimpleNamespace(free=0))
+    with pytest.raises(RuntimeError, match="before_write"):
+        transaction.require_ingestion_capacity(official, before_write=True)
+    assert (history / "proof").read_text() == "unchanged"
+
+
+def test_low_space_blocks_ingestion_before_transaction_or_transport_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "store"
+    cache = root / "_cache"
+    cache.mkdir(parents=True)
+    (cache / "sentinel").write_text("preserved")
+    monkeypatch.setattr(transaction, "disk_usage", lambda _: SimpleNamespace(free=0))
+    with pytest.raises(RuntimeError, match="Insufficient disk space.*before_acquisition"):
+        run_open_source_ingestion(live_dir=root / "official", tickers=("AAPL",))
+    assert list(root.iterdir()) == [cache]
+    assert (cache / "sentinel").read_text() == "preserved"
+
+
+def test_capacity_cli_is_read_only_for_a_new_store(tmp_path: Path) -> None:
+    script = Path(__file__).resolve().parents[3] / "scripts/open_source/ingestion/run_ingestion.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--check-capacity", "--live-dir", str(tmp_path / "new")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    budget = json.loads(result.stdout)
+    assert result.returncode == int(budget["shortfall_bytes"] > 0)
+    assert budget["required_bytes"] > 0
+    assert not list(tmp_path.iterdir())
 
 
 def test_upsert_parquet_replaces_overlapping_keys_with_latest_row(tmp_path: Path) -> None:

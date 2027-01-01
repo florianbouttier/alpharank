@@ -524,6 +524,7 @@
         "scripts/open_source/ingestion/refresh_sec_companyfacts_from_cache.py",
         "scripts/open_source/ingestion/repair_price_history.py",
         "scripts/open_source/ingestion/restore_price_tickers_from_snapshot.py",
+        "scripts/open_source/ingestion/run_ingestion.py",
         "scripts/open_source/publication/build_output_package.py",
         "scripts/open_source/publication/build_sec_output_package.py",
         "scripts/open_source/publication/build_sec_output_package_with_backfill.py",
@@ -778,7 +779,7 @@
   "static_references": [
     {
       "location_id": "data_root",
-      "reader_count": "46",
+      "reader_count": "47",
       "reference": "data"
     },
     {
@@ -923,7 +924,7 @@
     },
     {
       "location_id": "open_source_official",
-      "reader_count": "13",
+      "reader_count": "14",
       "reference": "data/open_source/official"
     },
     {
@@ -1097,7 +1098,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 323,
+    "reader_edge_count": 324,
     "static_reference_count": 63
   }
 }
