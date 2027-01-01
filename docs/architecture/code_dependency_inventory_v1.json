@@ -1322,6 +1322,11 @@
     {
       "kind": "import",
       "source": "scripts/open_source/ingestion/run_ingestion.py",
+      "target": "src/alpharank/data/quality/freshness.py"
+    },
+    {
+      "kind": "import",
+      "source": "scripts/open_source/ingestion/run_ingestion.py",
       "target": "src/alpharank/observability.py"
     },
     {
@@ -7414,6 +7419,7 @@
         "src/alpharank/data/ingestion/refresh_policy.py",
         "src/alpharank/data/ingestion/transaction.py",
         "src/alpharank/data/open_source/__init__.py",
+        "src/alpharank/data/quality/freshness.py",
         "src/alpharank/observability.py"
       ],
       "invokes": [],
@@ -10101,6 +10107,7 @@
       "module": "alpharank.data.quality.freshness",
       "path": "src/alpharank/data/quality/freshness.py",
       "readers": [
+        "scripts/open_source/ingestion/run_ingestion.py",
         "src/alpharank/data/ingestion/orchestration.py",
         "src/alpharank/data/publishing/price_roll_forward.py"
       ]
@@ -14107,7 +14114,7 @@
   "source_policy": "tracked_files_only",
   "summary": {
     "active_entrypoint_count": 172,
-    "internal_edge_count": 1135,
+    "internal_edge_count": 1136,
     "library_count": 305,
     "python_file_count": 484,
     "script_count": 179,

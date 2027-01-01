@@ -1735,6 +1735,17 @@ def _run_open_source_ingestion_in_place(
     validate_price_gate_report(
         {"blocking_reasons": acquisition_status["price_publication_blocking_reasons"]}
     )
+    constituents_frame = pl.read_csv(reference_data_dir / "SP500_Constituents.csv", try_parse_dates=True)
+    data_freshness = build_data_freshness_summary(
+        prices=clean_prices,
+        benchmark_prices=clean_benchmark_prices,
+        financials=consolidated_financials,
+        earnings_sec_calendar=sec_raw.calendar,
+        constituents=constituents_frame,
+        terminal_tickers=terminal_price_tickers,
+    )
+    validate_data_freshness(data_freshness, expected_through=end_date)
+
     require_ingestion_capacity(official_dir, before_write=True)
     clean_prices.write_parquet(paths.clean_dir / "prices_open_source.parquet")
     clean_price_lineage.write_parquet(paths.clean_dir / "prices_open_source_lineage.parquet")
@@ -1750,17 +1761,6 @@ def _run_open_source_ingestion_in_place(
     source_summary.write_parquet(paths.clean_dir / "financials_open_source_source_summary.parquet")
     general_reference.write_parquet(paths.clean_dir / "general_reference.parquet")
     general_reference_lineage.write_parquet(paths.clean_dir / "general_reference_lineage.parquet")
-
-    constituents_frame = pl.read_csv(reference_data_dir / "SP500_Constituents.csv", try_parse_dates=True)
-    data_freshness = build_data_freshness_summary(
-        prices=clean_prices,
-        benchmark_prices=clean_benchmark_prices,
-        financials=consolidated_financials,
-        earnings_sec_calendar=sec_raw.calendar,
-        constituents=constituents_frame,
-        terminal_tickers=terminal_price_tickers,
-    )
-    validate_data_freshness(data_freshness, expected_through=end_date)
 
     legacy_paths = export_legacy_compatible_outputs(
         clean_prices=clean_prices,

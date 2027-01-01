@@ -179,6 +179,7 @@
         "scripts/open_source/audit/probe_sp500_entry_pe_coverage.py",
         "scripts/open_source/ingestion/refresh_current_constituent_prices.py",
         "scripts/open_source/ingestion/refresh_sp500_constituents.py",
+        "scripts/open_source/ingestion/run_ingestion.py",
         "scripts/open_source/publication/build_acquired_price_package.py",
         "scripts/open_source/publication/build_output_package.py",
         "scripts/open_source/publication/build_roll_forward_price_package.py",
@@ -1098,7 +1099,7 @@
     "file_location_count": 10,
     "location_count": 35,
     "package_location_count": 25,
-    "reader_edge_count": 324,
+    "reader_edge_count": 325,
     "static_reference_count": 63
   }
 }

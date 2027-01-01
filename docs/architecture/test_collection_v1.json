@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 1000,
+  "node_count": 1002,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -349,8 +349,10 @@
     "test_open_source_financial_audit.py::test_build_financial_statement_audit_dashboard_writes_expected_outputs",
     "test_open_source_financial_versions.py::test_sec_raw_upsert_preserves_distinct_filing_versions",
     "test_open_source_freshness.py::test_confirmed_terminal_member_does_not_stale_the_refreshable_universe",
+    "test_open_source_freshness.py::test_diagnose_attempt_uses_recorded_cutoff_without_rewriting_inputs",
     "test_open_source_freshness.py::test_freshness_gate_rejects_stale_sec_and_membership_layers",
     "test_open_source_freshness.py::test_freshness_summary_separates_period_end_from_filing_date",
+    "test_open_source_freshness.py::test_stale_members_show_distinct_last_dates_and_exclude_reviewed_terminals",
     "test_open_source_fundamental_quality.py::test_fundamental_quality_accepts_large_but_plausible_split",
     "test_open_source_fundamental_quality.py::test_fundamental_quality_rejects_share_unit_discontinuity",
     "test_open_source_fundamental_quality.py::test_share_candidate_quarantine_has_no_false_examples_with_null_filing_dates",
@@ -1003,7 +1005,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "76b9c1db2e8ed098caf44b6e415acca8367a7ca8905ea6e6dac6fcb6d9ced96a",
+  "node_ids_sha256": "7d64145dc93cca5fceef8be39794f0a40510445aaad31f81357c4bef70baadcb",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

@@ -161,5 +161,10 @@ def test_full_ingestion_guards_historical_revisions_before_publication() -> None
     assert "assert_no_extreme_adjusted_price_moves(" not in price_source
     assert companyfacts_position < acquisition_status_position < price_validation_position
     assert price_validation_position < publish_position
+    freshness_position = source.index("validate_data_freshness(")
+    assert acquisition_status_position < freshness_position < source.index(
+        ".write_parquet(paths.clean_dir"
+    )
+    assert freshness_position < source.index("export_legacy_compatible_outputs(")
     assert guard_position < publish_position
     assert "latest_composed_manifest_path" in source

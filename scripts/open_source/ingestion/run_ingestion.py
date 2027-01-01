@@ -9,15 +9,37 @@ from pathlib import Path
 from alpharank.data.ingestion.refresh_policy import PRODUCTION_SOURCE_REFRESH_POLICY
 from alpharank.data.ingestion.transaction import ingestion_capacity
 from alpharank.data.open_source import OpenSourceIngestionResult, run_open_source_ingestion
+from alpharank.data.quality.freshness import diagnose_member_dates
 from alpharank.observability import configure_run_logging
+
+
+def _inspect_inputs(args: argparse.Namespace) -> None:
+    official = args.live_dir or Path(__file__).resolve().parents[3] / "data/open_source/official"
+    if args.check_capacity:
+        budget = ingestion_capacity(official)
+        print(json.dumps({"official_dir": str(official.resolve()), **budget}, indent=2))
+        raise SystemExit(int(budget["shortfall_bytes"] > 0))
+    if args.diagnose_members:
+        reference = args.reference_data_dir or official.resolve().parent.parent
+        report = diagnose_member_dates(args.diagnose_members, reference / "SP500_Constituents.csv")
+        print(json.dumps(report, indent=2))
+        mismatch = report["reference_month"] != report["expected_month"]
+        raise SystemExit(int(bool(report["invalid_members"]) or mismatch))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Unified bootstrap/daily/audit ingestion for open-source market data.")
-    parser.add_argument(
+    diagnostic = parser.add_mutually_exclusive_group()
+    diagnostic.add_argument(
         "--check-capacity",
         action="store_true",
         help="Print the byte budget without acquiring data or a lock. Exit 1 if space is low.",
+    )
+    diagnostic.add_argument(
+        "--diagnose-members",
+        type=Path,
+        metavar="RUN_DIR",
+        help="Inspect archived active prices and the reference month without ingesting data.",
     )
     parser.add_argument("--mode", choices=("bootstrap", "daily"), default="daily")
     parser.add_argument("--start-date", default="2005-01-01")
@@ -63,11 +85,7 @@ def main() -> None:
         help="Migration-only override for reviewed historical price row removals.",
     )
     args = parser.parse_args()
-    if args.check_capacity:
-        official = args.live_dir or Path(__file__).resolve().parents[3] / "data/open_source/official"
-        budget = ingestion_capacity(official)
-        print(json.dumps({"official_dir": str(official.resolve()), **budget}, indent=2))
-        raise SystemExit(int(budget["shortfall_bytes"] > 0))
+    _inspect_inputs(args)
     configure_run_logging()
     revision_review_note = (args.historical_revision_review_note or "").strip() or None
     if args.allow_historical_revisions and revision_review_note is None:

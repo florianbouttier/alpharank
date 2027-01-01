@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 217 | `DATA-077` | identifier les cours en retard avant l’écriture des tables nettoyées | 2027-01-01 · [Contrôle des 503 membres, sources et blocages](open_source_ingestion_architecture.md#diagnostic-des-membres-en-retard) | fait |
 | 216 | `OPS-001` | contrôler l’espace disque avant l’acquisition et l’écriture des tables | 2027-01-01 · [Budget, mesure en lecture seule et refus préventif](open_source_ingestion_architecture.md#capacité-avant-ingestion) | fait |
 | 214 | `DOC-033` | fixer l’objectif de surperformer le SPY après frais et juger le risque par les pertes et les corrélations | 2027-01-01 · [Critères de décision](research_governance.md#objectif-économique) et [mesures absolues et relatives](common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy). Documentation et liens validés, 48 tests réussis. Aucun calcul ni portefeuille modifié. | fait |
 | 212 | `RECO-001` | protéger le journal des recommandations et y consigner la cible anticipée du 28 décembre avec ses 15 poids vérifiés | 2026-12-31 · [Première fiche, sources et limites](research/recommendations.md#reco-001) | fait |

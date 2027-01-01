@@ -1,9 +1,57 @@
 from __future__ import annotations
 
+import json
 from datetime import date
+from pathlib import Path
 from typing import Any, Sequence
 
 import polars as pl
+
+_PRICE_AGE_LIMIT = 7
+
+
+def _invalid_member_dates(
+    last_dates: dict[str, str | None], expected: date, limit: int
+) -> dict[str, str | None]:
+    return {
+        ticker: day
+        for ticker, day in sorted(last_dates.items())
+        if day is None or not 0 <= (expected - date.fromisoformat(day)).days <= limit
+    }
+
+
+def diagnose_member_dates(run_dir: Path, reference: Path) -> dict[str, Any]:
+    """Inspect one attempt's active dates and the supplied CSV without certifying a run."""
+    contract = json.loads((run_dir / "source_refresh_contract.json").read_text(encoding="utf-8"))
+    end = contract["source_semantics"]["yfinance_prices"]["window"]["end_date"]
+    expected = date.fromisoformat(end)
+    prices = pl.read_parquet(
+        run_dir / "persistent_price_history_registry.parquet",
+        columns=["ticker", "last_date", "current_active", "terminal_carry_forward"],
+    )
+    if prices["current_active"].null_count() or prices["terminal_carry_forward"].null_count():
+        raise ValueError("Missing membership or terminal status in the selected price registry")
+    active = prices.filter(pl.col("current_active") & ~pl.col("terminal_carry_forward"))
+    if (
+        active.is_empty()
+        or active["ticker"].null_count()
+        or active["ticker"].n_unique() != len(active)
+    ):
+        raise ValueError("Missing or duplicate active ticker in the selected price registry")
+    dates = dict(active.select("ticker", pl.col("last_date").cast(pl.String)).iter_rows())
+    members = pl.read_csv(reference, columns=["Date"], try_parse_dates=True)
+    reference_month = _max_date(members, "Date")
+    return {
+        "scope": "diagnostic_only",
+        "run_directory": str(run_dir.resolve()),
+        "expected_through": end,
+        "max_price_age_days": _PRICE_AGE_LIMIT,
+        "active_count": len(dates),
+        "invalid_members": _invalid_member_dates(dates, expected, _PRICE_AGE_LIMIT),
+        "reference_file": str(reference.resolve()),
+        "reference_month": reference_month,
+        "expected_month": str(expected.replace(day=1)),
+    }
 
 
 def build_data_freshness_summary(
@@ -44,7 +92,7 @@ def validate_data_freshness(
     summary: dict[str, Any],
     *,
     expected_through: str | date,
-    max_price_age_days: int = 7,
+    max_price_age_days: int = _PRICE_AGE_LIMIT,
     max_sec_filing_age_days: int = 45,
 ) -> None:
     expected = date.fromisoformat(str(expected_through))
@@ -62,16 +110,22 @@ def validate_data_freshness(
             "prices.current_member_missing_count="
             f"{missing_members} examples={summary['prices'].get('current_member_missing_examples', [])}"
         )
-    latest_common = _parse_required_date(
-        summary["prices"].get("current_member_latest_common_market_date"),
-        "prices.current_member_latest_common_market_date",
+    invalid = _invalid_member_dates(
+        summary["prices"].get("current_member_last_dates", {}), expected, max_price_age_days
     )
-    common_age = (expected - latest_common).days
-    if common_age < 0 or common_age > max_price_age_days:
-        failures.append(
-            "prices.current_member_latest_common_market_date="
-            f"{latest_common} age_days={common_age} limit={max_price_age_days}"
-        )
+    common = summary["prices"].get("current_member_latest_common_market_date")
+    if common is None:
+        failures.append("missing prices.current_member_latest_common_market_date")
+    else:
+        common_age = (expected - date.fromisoformat(str(common))).days
+        if common_age < 0 or common_age > max_price_age_days:
+            failures.append(
+                "prices.current_member_latest_common_market_date="
+                f"{common} age_days={common_age} limit={max_price_age_days}"
+            )
+    if invalid:
+        examples = ", ".join(f"{key}={value}" for key, value in list(invalid.items())[:20])
+        failures.append(f"prices.invalid_member_count={len(invalid)} examples=[{examples}]")
 
     filing_date = _parse_required_date(
         summary["financials"]["max_sec_filing_date"],
@@ -161,10 +215,13 @@ def _current_member_price_coverage(
         .group_by("ticker")
         .agg(pl.col("date").max().alias("max_date"))
     )
-    joined = members.join(coverage, on="ticker", how="left")
+    joined = members.join(coverage, on="ticker", how="left").sort("ticker")
     missing = joined.filter(pl.col("max_date").is_null())
     latest_common = joined.select(pl.col("max_date").min()).item()
     return {
+        "current_member_last_dates": dict(
+            joined.select("ticker", pl.col("max_date").cast(pl.String)).iter_rows()
+        ),
         "current_member_count": all_members.height,
         "current_member_refreshable_count": members.height,
         "current_member_terminal_exclusion_count": terminal_members.height,

@@ -565,6 +565,40 @@ The publish gate records and validates:
 - latest SEC earnings-calendar filing date;
 - latest S&P 500 membership month.
 
+### Diagnostic des membres en retard
+
+L’ingestion complète conserve les reçus d’acquisition, contrôle les dates
+avant les douze écritures de tables nettoyées et refuse la publication si
+le contrôle échoue. Le message précise le nombre de titres en défaut et
+jusqu’à vingt exemples avec la dernière date. Seules les exclusions terminales
+déjà instruites sont appliquées.
+
+Pour examiner une tentative sans relancer les fournisseurs, passer le dossier
+du run et, si nécessaire, le dossier de référence avec `--reference-data-dir`.
+
+```bash
+python scripts/open_source/ingestion/run_ingestion.py \
+  --diagnose-members data/open_source/official/runs/20270101_011505
+```
+
+Le diagnostic lit la borne demandée du contrat source et les dernières dates
+du registre de prix des titres actifs hors reports terminaux. Il contrôle
+séparément le mois du CSV fourni au moment de la commande. Ce CSV peut avoir
+changé depuis le run. Un écart donne le code 1. Le code 0 ne qualifie ni
+la complétude des cours ajustés, ni les événements, ni le snapshot.
+
+Le 1er janvier 2027, le registre compte 501 titres au 30 décembre sur 503.
+Les derniers prix de TECH et AES datent respectivement des 1er et 4 décembre.
+Le CSV s’arrête en novembre 2026 pour janvier 2027 attendu. S&P a annoncé
+les remplacements [AES par SN](https://press.spglobal.com/2026-11-23-SharkNinja-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600)
+et [TECH par RKT](https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500)
+aux ouvertures des 2 et 4 décembre. Les dates de sortie d’indice et de
+dernière cotation sont distinctes. Le [candidat de recherche](research/data_refresh_replay_20261206.md)
+ne remplace pas la composition officielle. Rapprocher tous les événements
+jusqu’au mois cible et les reçus SEC avant toute promotion.
+
+### Publication freshness limits
+
 Price and benchmark dates may lag the requested end by at most seven calendar
 days. The latest SEC filing may lag by at most 45 days. Membership must include
 the first day of the requested end month. The active universe must also have a
