@@ -44,7 +44,6 @@ conditionne `METH-023`. Les essais de diversification de décembre ne clôturent
 | 151 | `METH-020` | comparer largeur et tampon de rotation à coûts comparables | Sur référence qualifiée, mesurer concentration et rotation à risque, calendrier et coûts communs. | à faire |
 | 173 | `METH-023` | isoler l'apport de la rentabilité brute aux modèles de séquence | Attend les contextes annuels et identités historiques de DATA-075 avant comparaison à méthode constante. | bloqué |
 | 174 | `DATA-075` | sceller les contextes annuels SEC versionnés par accession | Vérifier GrossProfit et Assets par accession, date de disponibilité et émetteur sur la grille METH-022. | à faire |
-| 215 | `REPORT-038` | compléter le [bilan des pertes face au SPY](docs/common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy) dans le moteur commun et le HTML | Dater les pires mois et années en absolu et en écart au SPY, les drawdowns en capital et en richesse relative et les récupérations. Tester la parité Python et navigateur sur minima décalés, périodes partielles et lacunes. | à faire |
 
 ## 3. Suivre une réalisation
 

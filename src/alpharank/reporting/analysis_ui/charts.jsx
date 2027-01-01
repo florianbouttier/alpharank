@@ -91,7 +91,7 @@ function addLines(chart, names, data, field, resolution) {
           type: "custom",
           minMove: 0.0001,
           formatter: (value) =>
-            field === "drawdown"
+            field.endsWith("drawdown")
               ? format(value, "pct")
               : `${format(value, "wealth")}×`,
         },
@@ -120,6 +120,8 @@ export function FinancialCharts({
   const monthly = data.frequency === "monthly";
   const displayResolution = monthly ? "D1" : resolution;
   const field = relative ? "relative_wealth" : "wealth";
+  const drawdownField = relative ? "relative_drawdown" : "drawdown";
+  const drawdownLabel = relative ? "Drawdown relatif au SPY" : "Drawdown";
   useEffect(() => {
     if (!capitalRef.current || !data || !names.length) return;
     const capital = createChart(
@@ -141,7 +143,7 @@ export function FinancialCharts({
       drawdown,
       names,
       data,
-      "drawdown",
+      drawdownField,
       displayResolution,
     );
     const lookup = new Map(
@@ -198,7 +200,9 @@ export function FinancialCharts({
         );
       }
     };
-    capital.subscribeCrosshairMove(move(drawdown, drawdownLines, "drawdown"));
+    capital.subscribeCrosshairMove(
+      move(drawdown, drawdownLines, drawdownField),
+    );
     drawdown.subscribeCrosshairMove(move(capital, capitalLines, field));
     capital
       .timeScale()
@@ -213,7 +217,13 @@ export function FinancialCharts({
     setHover(null);
     setZoom(null);
     capitalRef.current.dataset.chartEngine = "lightweight-charts";
-    capitalRef.current._analysisView = { data, names, field, resolution };
+    capitalRef.current._analysisView = {
+      data,
+      names,
+      field,
+      drawdownField,
+      resolution,
+    };
     capitalRef.current._chartApi = capital;
     return () => {
       cancelAnimationFrame(frame);
@@ -221,7 +231,7 @@ export function FinancialCharts({
       capital.remove();
       drawdown.remove();
     };
-  }, [data, names.join("|"), field, displayResolution, dark]);
+  }, [data, names.join("|"), field, drawdownField, displayResolution, dark]);
   const selectedRows =
     hover?.rows ||
     names.map((name) => ({ name, point: data.series[name]?.points.at(-1) }));
@@ -251,6 +261,12 @@ export function FinancialCharts({
                 ? "indisponible"
                 : `${format(point[field], "wealth")}×`}
             </strong>
+            <small
+              title={drawdownLabel}
+              aria-label={`${drawdownLabel} ${format(point?.[drawdownField], "pct")}`}
+            >
+              {format(point?.[drawdownField], "pct")}
+            </small>
           </div>
         ))}
       </div>
@@ -259,18 +275,25 @@ export function FinancialCharts({
         id="capital-chart"
         ref={capitalRef}
         role="img"
-        aria-label={`Capital ${monthly ? "mensuel" : "quotidien"} des stratégies sélectionnées`}
+        aria-label={`Capital ${relative ? "relatif au SPY " : ""}${monthly ? "mensuel" : "quotidien"} des stratégies sélectionnées`}
       />
       <div className="drawdown-label">
-        <h3>{monthly ? "Drawdown aux fins de mois" : "Drawdown"}</h3>
-        <span>Depuis le plus-haut de cette fenêtre</span>
+        <h3>
+          {drawdownLabel}
+          {monthly && " aux fins de mois"}
+        </h3>
+        <span>
+          {relative
+            ? "Depuis le sommet du ratio capital / SPY"
+            : "Depuis le plus-haut de cette fenêtre"}
+        </span>
       </div>
       <div
         className="drawdown-chart"
         id="daily-drawdown-chart"
         ref={drawdownRef}
         role="img"
-        aria-label={`Drawdown ${monthly ? "mensuel" : "quotidien"}, même fenêtre et même sélection`}
+        aria-label={`${drawdownLabel} ${monthly ? "mensuel" : "quotidien"}, même fenêtre et même sélection`}
       />
       <footer className="chart-foot">
         <span>Molette : zoom · glisser : déplacer</span>
@@ -388,7 +411,11 @@ function FrontierScatter({ frontier, kind, dark }) {
           ? "Rendement / volatilité"
           : "Rendement / drawdown"}
       </h3>
-      <p>Plus haut : plus de rendement. Plus à gauche : moins de risque.</p>
+      <p>
+        {kind === "drawdown"
+          ? "À perte maximale comparable, le point le plus haut a le meilleur CAGR."
+          : "La volatilité mesure la dispersion des rendements. Elle ne donne pas la perte maximale."}
+      </p>
       {!points.length && (
         <p className="frontier-incomplete" role="status">
           Aucun mélange admissible n’a un risque observable sur cette fenêtre.
@@ -438,6 +465,7 @@ function FrontierScatter({ frontier, kind, dark }) {
             fill={active?.index === point.index ? "#315cf4" : "#a9b9cc"}
             onMouseEnter={() => setActive(point)}
             onFocus={() => setActive(point)}
+            onClick={() => setActive(point)}
             tabIndex="0"
             role="button"
             aria-label={`${weightsText(point.weights, frontier.strategy_order)}, CAGR ${format(point.cagr, "pct")}`}
@@ -455,6 +483,7 @@ function FrontierScatter({ frontier, kind, dark }) {
             fill={colorFor(point.name)}
             onMouseEnter={() => setActive(point)}
             onFocus={() => setActive(point)}
+            onClick={() => setActive(point)}
             tabIndex="0"
             role="button"
             aria-label={`${shortName(point.name)}, CAGR ${format(point.cagr, "pct")}, risque ${format(point.x, "pct")}`}
@@ -477,6 +506,7 @@ function FrontierScatter({ frontier, kind, dark }) {
             className="text-action"
             onMouseEnter={() => setActive(point)}
             onFocus={() => setActive(point)}
+            onClick={() => setActive(point)}
           >
             <i
               className="series-dot"
@@ -495,12 +525,13 @@ function FrontierScatter({ frontier, kind, dark }) {
                 : weightsText(active.weights, frontier.strategy_order)}
             </strong>
             <span>
-              CAGR {format(active.cagr, "pct")} · risque{" "}
-              {format(active.x, "pct")}
+              CAGR {format(active.cagr, "pct")} · drawdown maximal{" "}
+              {format(active.max_drawdown, "pct")} · volatilité{" "}
+              {format(active.annualized_volatility, "pct")}
             </span>
           </>
         ) : (
-          "Survolez un point pour lire sa composition et ses mesures."
+          "Touchez ou survolez un point pour lire sa composition et ses mesures."
         )}
       </div>
     </article>
@@ -518,10 +549,16 @@ export function Frontiers({ data, dark }) {
   return (
     <section className="frontier-view">
       <p className="method-note">
-        Diagnostic post-hoc : trois poches, poids longs par pas de 5 %, plafond
-        de 70 %, {sourcePolicy(data.source).frontier}. Ces profils ne sont pas
-        des recommandations causales.
+        Comparez chaque mélange au carré SPY. Au-dessus, son rendement annualisé
+        est supérieur. À gauche sur le premier graphique, sa perte maximale est
+        plus faible. La ligne relie les meilleurs rendements observés pour
+        chaque niveau de risque. Les profils sont descriptifs. Trois poches par
+        pas de 5 %, plafond de 70 %, {sourcePolicy(data.source).frontier}.
       </p>
+      <div className="frontier-panels">
+        <FrontierScatter frontier={frontier} kind="drawdown" dark={dark} />
+        <FrontierScatter frontier={frontier} kind="volatility" dark={dark} />
+      </div>
       <div className="profile-strip">
         {Object.entries(frontier.recommendations || {}).map(([key, index]) => {
           const point = frontier.points?.[index];
@@ -541,10 +578,6 @@ export function Frontiers({ data, dark }) {
             )
           );
         })}
-      </div>
-      <div className="frontier-panels">
-        <FrontierScatter frontier={frontier} kind="volatility" dark={dark} />
-        <FrontierScatter frontier={frontier} kind="drawdown" dark={dark} />
       </div>
     </section>
   );

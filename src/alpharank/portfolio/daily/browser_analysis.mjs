@@ -1,7 +1,6 @@
 // Browser counterpart of daily/analysis.py and reporting/strategy_analysis/service.py.
 import {
   closeMetrics,
-  finiteMetric,
   numeric,
   observationPeriods,
   operationMetrics,
@@ -10,6 +9,7 @@ import {
   yearViews,
   yearsBetween,
 } from "./browser_statistics.mjs";
+import { coveredEnd, lossProjection } from "./browser_loss_risk.mjs";
 import {
   combineSleeves,
   mixLabel,
@@ -163,7 +163,9 @@ function sliceLedger(ledger, days, benchmark) {
   const reference = sliced.get(benchmark);
   if (
     reference?.dates.length !== days.length ||
-    reference.columns.wealth.includes(null)
+    reference.columns.wealth.some(
+      (value) => !Number.isFinite(value) || value <= 0,
+    )
   ) {
     throw new Error("The benchmark lacks a required observed daily close.");
   }
@@ -180,20 +182,6 @@ function sliceLedger(ledger, days, benchmark) {
   return sliced;
 }
 
-function chartPoints(wealth, benchmark, dates) {
-  let peak = 1;
-  return dates.map((date, index) => {
-    const value = wealth[index] / wealth[0];
-    peak = Number.isFinite(value) ? Math.max(peak, value) : NaN;
-    return {
-      date,
-      wealth: finiteMetric(value),
-      drawdown: finiteMetric(value / peak - 1),
-      relative_wealth: finiteMetric(value / (benchmark[index] / benchmark[0])),
-    };
-  });
-}
-
 function seriesView(frame, benchmark, window) {
   const { dates, columns } = frame;
   const { frequency } = window;
@@ -201,7 +189,7 @@ function seriesView(frame, benchmark, window) {
   const years = yearsBetween(dates[0], dates.at(-1));
   const yearly = yearViews(wealth, benchmark, dates, window);
   return {
-    points: chartPoints(wealth, benchmark, dates),
+    ...lossProjection(wealth, benchmark, dates, window),
     metrics: {
       ...closeMetrics(wealth, benchmark, dates, frequency),
       ...operationMetrics(sliceFrame(frame, 1).columns, years),
@@ -355,7 +343,7 @@ export function analyzeOffline(payload, query) {
   const days = windowDays(captured.dates, start, end);
   const window = {
     start: start > captured.dates[0] ? start : addDays(captured.dates[0], 1),
-    end: end < captured.dates.at(-1) ? end : captured.dates.at(-1),
+    end,
     anchor: days[0],
     frequency: source === monthlySource ? "monthly" : "daily",
     benchmark: offline.benchmark_strategy,
@@ -364,6 +352,19 @@ export function analyzeOffline(payload, query) {
   if (sleeves.length)
     ledger.set(mixLabel, combineSleeves(ledger, sleeves, window.policy));
   const sliced = sliceLedger(ledger, days, window.benchmark);
+  const monthly =
+    source === "history" ? offline.ledgers.monthly_reference : null;
+  const monthlySpy = monthly?.series[window.benchmark];
+  const closes = monthlySpy
+    ? (monthlySpy.date_indices?.map((index) => monthly.dates[index]) ??
+      monthly.dates)
+    : null;
+  window.end = coveredEnd(
+    sliced.get(window.benchmark),
+    end,
+    source === monthlySource,
+    closes,
+  );
   if (frontier && !payload.strategy_frontiers?.strategy_order) {
     throw new Error(
       "Cette version n'archive pas de politique de frontière ; aucune n'est inventée.",

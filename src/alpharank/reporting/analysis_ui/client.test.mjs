@@ -18,12 +18,15 @@ const rendered = buildSync({
   stdin: {
     contents: `import React from 'react';
       import {renderToStaticMarkup} from 'react-dom/server';
-      import {Frontiers} from './charts.jsx';
+      import {FinancialCharts, Frontiers} from './charts.jsx';
+      import {LossReview} from './losses.jsx';
       import {CoverageNotice} from './coverage.jsx';
       import {PeriodControls} from './controls.jsx';
       import {VersionBar, VersionFacts, VersionMetrics, versionHref, comparisonMatches} from './versions.jsx';
       import {Correlations, KpiTable} from './tables.jsx';
       export const frontier = data => renderToStaticMarkup(React.createElement(Frontiers, {data, dark:false}));
+      export const charts = props => renderToStaticMarkup(React.createElement(FinancialCharts, props));
+      export const losses = props => renderToStaticMarkup(React.createElement(LossReview, props));
       export const coverage = props => renderToStaticMarkup(React.createElement(CoverageNotice, props));
       export const controls = props => renderToStaticMarkup(React.createElement(PeriodControls, props));
       export const versions = props => renderToStaticMarkup(React.createElement(VersionBar, props));
@@ -78,6 +81,138 @@ test("frontier keeps complete references when no mix has observable risk", () =>
   assert.equal((html.match(/<svg/g) || []).length, 2);
   assert.equal((html.match(/<rect/g) || []).length, 4);
   assert.match(html, /Aucun mélange admissible/);
+  assert.ok(
+    html.indexOf("Rendement / drawdown") <
+      html.indexOf("Rendement / volatilité"),
+  );
+});
+
+test("the net CAGR gap leads and a relative chart always labels the relative drawdown", () => {
+  const data = {
+    frequency: "monthly",
+    series: {
+      Alpha: {
+        metrics: { annualized_excess_return: 0.031, cagr: 0.151 },
+        points: [
+          {
+            date: "2025-11-28",
+            wealth: 1.1,
+            relative_wealth: 0.9,
+            drawdown: 0,
+            relative_drawdown: -0.1,
+          },
+        ],
+      },
+      [BENCHMARK]: {
+        metrics: { annualized_excess_return: 0, cagr: 0.12 },
+        points: [],
+      },
+    },
+  };
+  const props = { data, names: ["Alpha", BENCHMARK] };
+  const table = renderedModule.exports.kpis(props);
+  assert.match(table, /\+3,10\spt/);
+  assert.ok(table.indexOf("Écart de CAGR") < table.indexOf("Volatilité"));
+  const chart = renderedModule.exports.charts({ ...props, relative: true });
+  assert.match(chart, /Drawdown relatif au SPY/);
+  assert.match(chart, /-10,00\s%/);
+  assert.doesNotMatch(
+    renderedModule.exports.charts(props),
+    /Drawdown relatif au SPY/,
+  );
+});
+
+test("losses keep independent lows, paired returns and unfinished relative recovery distinct", () => {
+  const episode = {
+    depth: -0.16,
+    peak_date: "2024-01-03",
+    trough_date: "2024-02-01",
+    recovery_date: "2024-03-01",
+    recovery_days: 29,
+    duration_days: 58,
+  };
+  const loss_risk = {
+    drawdown: episode,
+    max_drawdown_gap: -0.04,
+    relative_drawdown: {
+      ...episode,
+      depth: -0.18,
+      recovery_date: null,
+      recovery_days: null,
+      duration_days: 364,
+    },
+    worst_month: {
+      start_date: "2024-02-01",
+      end_date: "2024-02-29",
+      return: -0.16,
+      benchmark_return: -0.12,
+      excess_return: -0.04,
+    },
+    worst_month_excess: {
+      start_date: "2024-04-01",
+      end_date: "2024-04-30",
+      return: 0.02,
+      benchmark_return: 0.09,
+      excess_return: -0.07,
+    },
+    down_months: {
+      count: 3,
+      mean_return: -0.02,
+      mean_benchmark_return: -0.01,
+      mean_excess_return: -0.01,
+    },
+  };
+  const data = {
+    frequency: "daily",
+    series: {
+      Alpha: {
+        metrics: { annualized_excess_return: 0.054, correlation: 0.67 },
+        loss_risk,
+      },
+      [BENCHMARK]: {
+        metrics: { max_drawdown: -0.12 },
+        loss_risk: { drawdown: { ...episode, depth: -0.12 } },
+      },
+    },
+  };
+  const html = renderedModule.exports.losses({
+    data,
+    names: ["Alpha", BENCHMARK],
+  });
+  assert.match(html, /29 j/);
+  assert.match(html, /En cours/);
+  assert.match(html, /févr\. 2024/);
+  assert.match(html, /avr\. 2024.*2,00\s%.*9,00\s%.*-7,00\spt/);
+  assert.match(html, /-4,00\spt/);
+  assert.match(html, /0,67/);
+  assert.match(html, /-1,00\spt/);
+});
+
+test("the composer distinguishes missing coverage, no declines and a gross follow-up", () => {
+  const data = {
+    source: "recent",
+    frequency: "daily",
+    series: {
+      "Portefeuille composé": {
+        metrics: { max_drawdown: null, unavailable_years: 1 },
+        loss_risk: { unavailable_months: 2, down_months: { count: null } },
+      },
+      [BENCHMARK]: {
+        metrics: { max_drawdown: 0 },
+        loss_risk: { drawdown: null },
+      },
+    },
+  };
+  const html = renderedModule.exports.losses({
+    data,
+    names: ["Portefeuille composé", BENCHMARK],
+  });
+  assert.match(html, /Mon portefeuille/);
+  assert.match(html, /brut de frais/);
+  assert.match(html, /Indisponible/);
+  assert.match(html, /Aucune baisse/);
+  assert.match(html, /2 mois/);
+  assert.doesNotMatch(html, /0,00\s%|Aucun mois de baisse/);
 });
 
 test("source policy never labels the frozen gross cohort as monthly net rebalancing", () => {

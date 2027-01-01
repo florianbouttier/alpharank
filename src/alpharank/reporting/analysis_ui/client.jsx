@@ -5,6 +5,7 @@ import { PurchaseReview } from "./purchase.jsx";
 import { analyzeOffline } from "../../portfolio/daily/browser_analysis.mjs";
 import { FinancialCharts, Frontiers } from "./charts.jsx";
 import { AnnualTable, Correlations, KpiTable, ModelCards } from "./tables.jsx";
+import { LossReview } from "./losses.jsx";
 import { Holdings, Methods, Sources } from "./audit.jsx";
 import { PeriodControls } from "./controls.jsx";
 import { CoverageNotice } from "./coverage.jsx";
@@ -43,6 +44,7 @@ function useAnalysis(payload, query) {
     const initial = settings.initial_view;
     const matches =
       initial &&
+      (!settings.offline || initial.series?.[BENCHMARK]?.loss_risk) &&
       query.start === (initial.requested_start || settings.default_start) &&
       query.end === (initial.requested_end || settings.default_end) &&
       query.source === (settings.default_source || "history") &&
@@ -535,7 +537,12 @@ function Analysis({ payload, dark, followup = false }) {
                       onAnalyzeZoom={analyzeZoom}
                     />
                     <div className="kpi-heading">
-                      <h2>La même période, en chiffres</h2>
+                      <h2>
+                        {data.source === "recent"
+                          ? "Rendements bruts et risques"
+                          : "Rendements nets et risques"}{" "}
+                        face au SPY
+                      </h2>
                       <span>
                         {data.frequency === "monthly"
                           ? "12 mois/an · risques de fin de mois"
@@ -545,6 +552,7 @@ function Analysis({ payload, dark, followup = false }) {
                     </div>
                     <KpiTable data={data} names={names} />
                   </div>
+                  <LossReview data={data} names={names} />
                   <div className="analysis-details">
                     <details className="disclosure" id="full-kpis-drawer">
                       <summary>

@@ -3802,6 +3802,16 @@
     {
       "kind": "import",
       "source": "src/alpharank/portfolio/daily/analysis.py",
+      "target": "src/alpharank/portfolio/daily/ledger.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/daily/analysis.py",
+      "target": "src/alpharank/portfolio/daily/loss_risk.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/daily/analysis.py",
       "target": "src/alpharank/portfolio/daily/statistics.py"
     },
     {
@@ -3833,6 +3843,16 @@
       "kind": "import",
       "source": "src/alpharank/portfolio/daily/ledger.py",
       "target": "src/alpharank/portfolio/daily/contracts.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/daily/loss_risk.py",
+      "target": "src/alpharank/portfolio/daily/contracts.py"
+    },
+    {
+      "kind": "import",
+      "source": "src/alpharank/portfolio/daily/loss_risk.py",
+      "target": "src/alpharank/portfolio/daily/statistics.py"
     },
     {
       "kind": "import",
@@ -11601,6 +11621,8 @@
       "has_main_guard": false,
       "imports": [
         "src/alpharank/portfolio/daily/contracts.py",
+        "src/alpharank/portfolio/daily/ledger.py",
+        "src/alpharank/portfolio/daily/loss_risk.py",
         "src/alpharank/portfolio/daily/statistics.py"
       ],
       "invokes": [],
@@ -11639,6 +11661,7 @@
         "src/alpharank/portfolio/daily/analysis.py",
         "src/alpharank/portfolio/daily/frontiers.py",
         "src/alpharank/portfolio/daily/ledger.py",
+        "src/alpharank/portfolio/daily/loss_risk.py",
         "src/alpharank/portfolio/daily/statistics.py",
         "src/alpharank/reporting/strategy_analysis/dataset.py",
         "src/alpharank/reporting/strategy_analysis/portfolio_history.py",
@@ -11677,7 +11700,24 @@
       "module": "alpharank.portfolio.daily.ledger",
       "path": "src/alpharank/portfolio/daily/ledger.py",
       "readers": [
-        "src/alpharank/portfolio/daily/__init__.py"
+        "src/alpharank/portfolio/daily/__init__.py",
+        "src/alpharank/portfolio/daily/analysis.py"
+      ]
+    },
+    {
+      "declared_public_entrypoint": false,
+      "has_main_guard": false,
+      "imports": [
+        "src/alpharank/portfolio/daily/contracts.py",
+        "src/alpharank/portfolio/daily/statistics.py"
+      ],
+      "invokes": [],
+      "layer": "library",
+      "lifecycle": "active",
+      "module": "alpharank.portfolio.daily.loss_risk",
+      "path": "src/alpharank/portfolio/daily/loss_risk.py",
+      "readers": [
+        "src/alpharank/portfolio/daily/analysis.py"
       ]
     },
     {
@@ -11708,6 +11748,7 @@
       "readers": [
         "src/alpharank/portfolio/daily/analysis.py",
         "src/alpharank/portfolio/daily/frontiers.py",
+        "src/alpharank/portfolio/daily/loss_risk.py",
         "src/alpharank/reporting/strategy_analysis/portfolio_history.py"
       ]
     },
@@ -14120,9 +14161,9 @@
   "source_policy": "tracked_files_only",
   "summary": {
     "active_entrypoint_count": 172,
-    "internal_edge_count": 1137,
-    "library_count": 305,
-    "python_file_count": 484,
+    "internal_edge_count": 1141,
+    "library_count": 306,
+    "python_file_count": 485,
     "script_count": 179,
     "unread_node_count": 181
   }

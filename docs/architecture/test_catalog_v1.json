@@ -1269,6 +1269,17 @@
     {
       "domain": "portfolio",
       "duration_class": "fast",
+      "duration_seconds": 0.03,
+      "failure_count": 0,
+      "network_requirement": "none",
+      "observed_outcome": "passed",
+      "path": "tests/unit/portfolio/test_loss_risk.py",
+      "suite": "unit",
+      "test_case_count": 11
+    },
+    {
+      "domain": "portfolio",
+      "duration_class": "fast",
       "duration_seconds": 0.012,
       "failure_count": 0,
       "network_requirement": "none",
@@ -1687,13 +1698,13 @@
     {
       "domain": "reporting",
       "duration_class": "slow",
-      "duration_seconds": 2.032,
+      "duration_seconds": 2.294,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/reporting/test_daily_analysis_service.py",
       "suite": "unit",
-      "test_case_count": 17
+      "test_case_count": 21
     },
     {
       "domain": "reporting",
@@ -1895,7 +1906,7 @@
     }
   ],
   "measurement": {
-    "command": "python -m pytest -q -p no:cacheprovider tests/unit/legacy/test_legacy_search_protocol.py tests/unit/quality/test_dependency_sync.py",
+    "command": "python -m pytest -q -p no:cacheprovider tests/unit/portfolio/test_loss_risk.py tests/unit/reporting/test_daily_analysis_service.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2027-01-01"
   },
@@ -1907,24 +1918,24 @@
       "boosting": 5,
       "data": 75,
       "legacy": 8,
-      "portfolio": 20,
+      "portfolio": 21,
       "quality_tooling": 18,
       "replay_governance": 24,
       "reporting": 15
     },
-    "duration_seconds": 281.987,
+    "duration_seconds": 282.279,
     "failure_count": 0,
-    "file_count": 172,
+    "file_count": 173,
     "outcome_counts": {
-      "passed": 172
+      "passed": 173
     },
     "suite_counts": {
       "integration": 43,
       "network": 3,
       "production": 4,
       "replay": 17,
-      "unit": 105
+      "unit": 106
     },
-    "test_case_count": 1010
+    "test_case_count": 1025
   }
 }

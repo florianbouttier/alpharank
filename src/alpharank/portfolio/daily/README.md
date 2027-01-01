@@ -13,6 +13,11 @@ Les modules `browser_*.mjs` calculent ces vues dans le rapport autonome à parti
 des ledgers scellés. Les tests comparent les résultats, la couverture et les
 dates effectives au moteur Python sur les mêmes entrées.
 
+`loss_risk.py` et `browser_loss_risk.mjs` datent les épisodes de baisse en
+capital et en richesse relative, les pires périodes et les rendements des
+mois où le SPY baisse. Les [conventions communes](../../../../docs/common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy)
+précisent les effets des lacunes, des bornes partielles et de la fréquence.
+
 `ledger.py` conserve le mode strict par défaut. La politique explicite
 `last_observed_mark_v1` porte le dernier cours ajusté connu depuis l'ancre
 du mois pour le seul titre sans clôture. Les dates/valeurs conservées, les

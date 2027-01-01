@@ -36,6 +36,33 @@ class AnalysisQuery:
     frontier: bool = False
 
 
+def _evaluation_ledger(
+    dataset: AnalysisDataset, query: AnalysisQuery, policy: Literal["monthly", "entry"]
+) -> pl.DataFrame:
+    """Add the requested mix and mark confirmed SPY month ends without importing returns."""
+    ledger = dataset.ledgers[query.source]
+    allowed = tuple(dataset.payload["portfolio_composer"]["strategy_order"])
+    if len(set(query.sleeves)) != len(query.sleeves) or not set(query.sleeves).issubset(allowed):
+        raise ValueError("Unknown or duplicate portfolio sleeve.")
+    if query.sleeves:
+        allocations = dict.fromkeys(query.sleeves, 1.0 / len(query.sleeves))
+        mix = combine_daily_sleeves(ledger, allocations, rebalance=policy)
+        evaluated = pl.concat([ledger, mix], how="diagonal_relaxed")
+    else:
+        evaluated = ledger
+    if query.source == "history" and "monthly_reference" in dataset.ledgers:
+        closes = (
+            dataset.ledgers["monthly_reference"]
+            .filter(pl.col("strategy") == dataset.benchmark_strategy)
+            .sort("valuation_date")["valuation_date"]
+            .slice(1)
+        )
+        evaluated = evaluated.with_columns(
+            pl.col("valuation_date").is_in(closes.implode()).alias("monthly_reference_close")
+        )
+    return evaluated
+
+
 def query_analysis(dataset: AnalysisDataset, query: AnalysisQuery) -> dict[str, Any]:
     """Resolve a cohort and delegate an exact-period comparison to the common engine."""
     if query.source not in dataset.ledgers:
@@ -54,15 +81,7 @@ def query_analysis(dataset: AnalysisDataset, query: AnalysisQuery) -> dict[str, 
     if frequency == "monthly":
         require_complete_months(query.start, query.end)
     policy: Literal["monthly", "entry"] = "entry" if query.source == "recent" else "monthly"
-    allowed = tuple(dataset.payload["portfolio_composer"]["strategy_order"])
-    if len(set(query.sleeves)) != len(query.sleeves) or not set(query.sleeves).issubset(allowed):
-        raise ValueError("Unknown or duplicate portfolio sleeve.")
-    if query.sleeves:
-        allocations = dict.fromkeys(query.sleeves, 1.0 / len(query.sleeves))
-        mix = combine_daily_sleeves(ledger, allocations, rebalance=policy)
-        evaluated = pl.concat([ledger, mix], how="diagonal_relaxed")
-    else:
-        evaluated = ledger
+    evaluated = _evaluation_ledger(dataset, query, policy)
     view: dict[str, Any] = dict(
         daily_period_analysis(
             evaluated,

@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 1010,
+  "node_count": 1025,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -109,7 +109,11 @@
     "test_daily_analysis.py::test_two_constant_daily_returns_have_observed_zero_volatility",
     "test_daily_analysis.py::test_unavailable_full_year_is_not_silently_removed_from_worst_year_or_beat_count",
     "test_daily_analysis.py::test_zero_weight_sleeve_does_not_introduce_a_spurious_missing_price",
+    "test_daily_analysis_service.py::test_browser_matches_compound_losses_on_sealed_years_weekends_and_gaps",
     "test_daily_analysis_service.py::test_collection_keeps_strict_and_estimated_economic_versions_distinct",
+    "test_daily_analysis_service.py::test_daily_holiday_needs_a_matching_sealed_calendar_in_both_engines[15-True-0]",
+    "test_daily_analysis_service.py::test_daily_holiday_needs_a_matching_sealed_calendar_in_both_engines[28-False-0]",
+    "test_daily_analysis_service.py::test_daily_holiday_needs_a_matching_sealed_calendar_in_both_engines[28-True-1]",
     "test_daily_analysis_service.py::test_daily_writer_keeps_complete_payload_and_refuses_to_overwrite",
     "test_daily_analysis_service.py::test_economic_version_ignores_ui_time_and_frozen_price_followup",
     "test_daily_analysis_service.py::test_explicit_valuation_policy_is_captured_hashed_and_keeps_source_payload",
@@ -227,6 +231,17 @@
     "test_legacy_valuation.py::test_registry_assigns_one_causal_reason_per_candidate",
     "test_legacy_valuation.py::test_registry_rejects_ambiguous_ticker_month_valuation",
     "test_legacy_valuation.py::test_selection_universe_rejects_unknown_policy",
+    "test_loss_risk.py::test_daily_terminal_stamp_requires_a_complete_benchmark_month[last_close0-1.0-0]",
+    "test_loss_risk.py::test_daily_terminal_stamp_requires_a_complete_benchmark_month[last_close1-1.0-0]",
+    "test_loss_risk.py::test_daily_terminal_stamp_requires_a_complete_benchmark_month[last_close2-1.1-0]",
+    "test_loss_risk.py::test_daily_terminal_stamp_requires_a_complete_benchmark_month[last_close3-1.0-1]",
+    "test_loss_risk.py::test_initial_capital_recovery_plateau_and_longest_open_drawdown_are_distinct",
+    "test_loss_risk.py::test_interior_missing_close_invalidates_path_but_not_matched_month_endpoints",
+    "test_loss_risk.py::test_matched_rolling_year_and_calendar_years_are_not_interchangeable",
+    "test_loss_risk.py::test_month_end_gap_invalidates_both_adjacent_months_and_calendar_minima",
+    "test_loss_risk.py::test_no_loss_has_no_artificial_episode_and_active_ties_keep_first_month",
+    "test_loss_risk.py::test_unsealed_midmonth_data_cannot_supply_a_future_month_end",
+    "test_loss_risk.py::test_worst_month_and_worst_excess_use_distinct_aligned_returns",
     "test_max_sharpe.py::test_binding_cap_gives_constrained_optimum",
     "test_max_sharpe.py::test_collinear_assets_remain_invested_and_permutation_equivariant",
     "test_max_sharpe.py::test_feasible_but_suboptimal_solver_success_is_rejected",
@@ -1013,7 +1028,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "155c8cb95dd67d51143e57316e9a94a5fdce1a9ef2d1adb56e05ec1de40acb29",
+  "node_ids_sha256": "3bc4fbf74fa9048e16b22934356e7ce1b6ba45e200abf415c5b2d2b065436539",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from copy import deepcopy
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from threading import Thread
 from typing import Any
@@ -19,6 +19,7 @@ import polars as pl
 import pytest
 
 from alpharank.governance_contracts.common import sha256_path
+from alpharank.portfolio.daily.monthly_reference import build_monthly_reference_ledger
 from alpharank.reporting.strategy_analysis import (
     AnalysisQuery,
     prepare_analysis_dataset,
@@ -225,6 +226,105 @@ def test_offline_browser_matches_canonical_windows_frontier_and_gaps(tmp_path: P
     results = _browser_queries(node, dataset, queries)
     for query, browser in zip(queries, results, strict=True):
         _assert_same_analysis(browser, query_analysis(dataset, query))
+
+
+def test_browser_matches_compound_losses_on_sealed_years_weekends_and_gaps(tmp_path: Path) -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node is required for browser/Python parity.")
+    base = prepare_analysis_dataset(_payload(tmp_path))
+    months = pl.date_range(date(2021, 12, 1), date(2023, 12, 1), "1mo", eager=True)
+    days = [
+        day - timedelta(days=max(0, day.weekday() - 4)) for day in months.dt.month_end().to_list()
+    ]
+    calendar = pl.DataFrame({"strategy": [BENCHMARK] * len(days), "valuation_date": days})
+    monthly = pl.DataFrame(
+        [
+            {"strategy": name, "holding_month": month, "net_return": value, "transaction_cost": 0.0}
+            for name, returns in [
+                ("Alpha", [-0.1, 0.02] + [0.001] * 10 + [0.004, 0.006] * 6),
+                ("Beta", [-0.01, 0.07] + [0.003] * 10 + [0.002, 0.006] * 6),
+                ("Gamma", [-0.12, 0.01] + [0.008] * 10 + [0.001, 0.003] * 6),
+                (BENCHMARK, [-0.2, 0.09] + [0.001] * 10 + [0.009, 0.015] * 6),
+            ]
+            for month, value in zip(months.to_list()[1:], returns, strict=True)
+        ]
+    )
+    ledger = build_monthly_reference_ledger(monthly, calendar, benchmark_strategy=BENCHMARK)
+    gap = (pl.col("strategy") == "Gamma") & (pl.col("valuation_date") == date(2022, 12, 30))
+    strict = ledger.with_columns(
+        pl.when(gap).then(None).otherwise(pl.col("wealth")).alias("wealth")
+    )
+    bounds = {"min_date": "2022-01-01", "max_date": "2023-12-31"}
+    dataset = replace(
+        base,
+        ledgers={"history": strict, "monthly_reference": ledger},
+        sources={"history": bounds, "monthly_reference": bounds},
+    )
+    queries = [
+        AnalysisQuery(date(2022, 1, 1), date(2023, 12, 31), source, ("Alpha", "Beta"))
+        for source in ("history", "monthly_reference")
+    ]
+    queries.append(AnalysisQuery(date(2022, 1, 15), date(2023, 12, 15)))
+    results = _browser_queries(node, dataset, queries)
+    for query, browser in zip(queries, results, strict=True):
+        canonical = query_analysis(dataset, query)
+        for name, row in canonical["series"].items():
+            observed = browser["series"][name]
+            _assert_same_analysis(observed["loss_risk"], row["loss_risk"])
+            _assert_same_analysis(observed["points"], row["points"])
+    for result in results[:2]:
+        assert result["end_date"] == "2023-12-29"
+        mix = result["series"]["Portefeuille composé"]["loss_risk"]
+        assert (mix["complete_months"], mix["complete_12m"]) == (24, 13)
+        assert mix["worst_month"]["start_date"] == "2022-01-01"
+        assert mix["worst_month_excess"]["start_date"] == "2022-02-01"
+        assert mix["worst_year"]["start_date"] == "2022-01-01"
+        assert mix["worst_year_excess"]["end_date"] == "2023-12-31"
+    missing = results[0]["series"]["Gamma"]["loss_risk"]
+    assert missing["unavailable_months"] == missing["unavailable_12m"] == 2
+    assert missing["worst_12m"] is missing["worst_year_excess"] is None
+    assert results[1]["series"]["Gamma"]["loss_risk"]["unavailable_months"] == 0
+    partial = results[2]["series"]["Alpha"]["loss_risk"]
+    assert partial["complete_months"] == 22
+    assert partial["worst_year"] is None
+
+
+@pytest.mark.parametrize(
+    ("last_close", "include_calendar", "expected"),
+    [(15, True, 0), (28, False, 0), (28, True, 1)],
+)
+def test_daily_holiday_needs_a_matching_sealed_calendar_in_both_engines(
+    tmp_path: Path, last_close: int, include_calendar: bool, expected: int
+) -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node is required for browser/Python parity.")
+    base = prepare_analysis_dataset(_payload(tmp_path))
+    ledgers = {}
+    for source, frame in base.ledgers.items():
+        if source == "monthly_reference" and not include_calendar:
+            continue
+        terminal_day = 28 if source == "monthly_reference" else last_close
+        dates = {
+            date(2026, 1, 30): date(2024, 2, 29),
+            date(2026, 2, 2): date(2024, 3, 1),
+            date(2026, 2, 3): date(2024, 3, 14),
+            date(2026, 2, 27): date(2024, 3, terminal_day),
+        }
+        ledgers[source] = frame.with_columns(
+            pl.col("valuation_date").replace_strict(dates),
+            pl.lit(date(2024, 3, 1)).alias("holding_month"),
+        )
+    bounds = {"min_date": "2024-03-01", "max_date": "2024-03-31"}
+    dataset = replace(base, ledgers=ledgers, sources=dict.fromkeys(ledgers, bounds))
+    queries = [AnalysisQuery(date(2024, 3, 1), date(2024, 3, day)) for day in (28, 31)]
+    for query, browser in zip(queries, _browser_queries(node, dataset, queries), strict=True):
+        canonical = query_analysis(dataset, query)
+        _assert_same_analysis(browser, canonical)
+        expected_months = expected if query.end.day == 31 else 0
+        assert canonical["series"]["Alpha"]["loss_risk"]["complete_months"] == expected_months
+        assert canonical["end_date"] == date(2024, 3, last_close).isoformat()
 
 
 def test_preparation_rejects_price_hash_drift_instead_of_using_revised_quotes(

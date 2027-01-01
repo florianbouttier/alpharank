@@ -35,7 +35,7 @@ function metricCell(data, name, field) {
         : "—"
       : format(value, type);
   const comparison =
-    delta !== null && type !== "years"
+    delta !== null && type !== "years" && type !== "points"
       ? `${delta > 0 ? "+" : ""}${format(type === "pct" ? delta * 100 : delta)} ${type === "pct" ? "points" : ""} vs SPY`
       : name === BENCHMARK
         ? "Référence SPY"
@@ -166,7 +166,7 @@ export function KpiTable({ data, names, full = false }) {
   );
 }
 
-function EstimateTag({ data, name }) {
+export function EstimateTag({ data, name }) {
   const count = data.series[name]?.coverage?.estimated_closes || 0;
   return count > 0 ? (
     <small

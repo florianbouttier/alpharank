@@ -250,24 +250,51 @@ panier archivé est une action séparée dans le contexte de version, intitulée
 Un maintien au-delà du mois prévu est hypothétique. Aucun suivi récent n'est
 ajouté aux rendements mensuels historiques ou présenté comme un nouveau signal.
 
-Le résumé répond au rendement, CAGR, volatilité, max drawdown, pire année,
-pire année vs SPY et nombre d'années devant SPY. Les années partielles restent
+Le résumé présente en premier l’écart de CAGR au SPY, puis le CAGR, le drawdown
+maximal, la pire année en absolu et face au SPY, la corrélation et le nombre
+d’années devant SPY. Le rendement cumulé et la volatilité complètent cette
+lecture. Les années partielles restent
 visibles mais ne déterminent pas les pires années complètes ni leur décompte.
 Les indicateurs détaillés et leurs définitions restent accessibles dans le
 même panneau. Un écart au SPY compare deux KPI de même fréquence et période ;
 les mesures descriptives sans ordre économique restent neutres.
-
-Pour les [mesures de perte face au SPY](common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy),
-le résumé actuel ne fournit pas encore les pires mois absolu et relatif ni
-le drawdown maximal de la richesse relative. Le passage au graphique relatif
-laisse le drawdown en capital. Signaler les mesures manquantes dans la
-conclusion jusqu’à leur intégration et leur validation dans le moteur commun.
 
 Une année complète dont les bornes sont manquantes reste comptée dans le nombre
 d'années attendues ; elle ne disparaît pas pour rendre le ratio gagnant plus
 favorable. Le résumé des pires années et années devant SPY est alors indisponible
 avec le nombre d'années non calculables. En scénario réparable, les mêmes années
 redeviennent calculables sous l'hypothèse de valorisation, explicitement estimée.
+
+### Bilan des pertes face au SPY
+
+En comparaison et en composition, sélectionner la série à examiner parmi les
+courbes actives. Le panneau reprend les [mesures du moteur commun](common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy)
+sur la fenêtre choisie. Il précise la fréquence des rendements corrélés, les
+frais simulés ou le suivi brut et signale les valorisations avec repli.
+
+- Lire séparément les pertes du portefeuille, celles du SPY et la baisse du
+  ratio des deux capitaux. L’écart des drawdowns maximaux est en points.
+  Le bouton « Vs SPY » synchronise le graphique du ratio et son drawdown.
+- « Plus forte baisse » et « Plus longue durée » peuvent désigner deux épisodes
+  différents. La durée court du sommet au retour, en jours calendaires.
+  « En cours » indique le minimum de jours observé à la dernière clôture.
+- Pour le mois civil, l’année civile et les douze mois glissants, une ligne
+  date le pire rendement, une autre date la plus forte sous-performance.
+  Chaque ligne montre les deux rendements aux mêmes dates et leur écart en
+  points. Les mois de baisse du SPY font aussi l’objet d’un décompte et
+  d’une comparaison des rendements moyens.
+- Les périodes de bord incomplètes sont exclues. Une borne manquante sur
+  une période attendue laisse le minimum concerné indisponible. Une vue
+  mensuelle peut masquer des pertes survenues en cours de mois.
+
+Le 1er janvier 2027, `REPORT-038` a été contrôlé par des tests de parité
+Python et navigateur, dont des minima décalés, une récupération inachevée,
+des clôtures manquantes et une archive arrêtée le 15 décembre. Le rapport
+autonome reprend les 13 séries sur 184 mois de la version de recherche
+`bt-430dbb30cdf4b623` et les huit autres versions du catalogue. Les données
+décompressées de la version principale et les huit archives embarquées sont
+identiques à la source. Cette vérification ne rejoue aucune stratégie et ne
+modifie ni les frais, ni les positions, ni le snapshot publié.
 
 ### Référence mensuelle conservée
 
@@ -379,8 +406,8 @@ recalcule les indicateurs et les profils de cette grille. Le
 [test de parité](../tests/unit/reporting/test_daily_analysis_service.py)
 compare les résultats à Python sur la même fenêtre. L’archive conserve aussi
 la grille mensuelle `constrained_strategy_frontier_grid()` et ses fenêtres annuelles.
-Les deux plans montrent CAGR face à la volatilité annualisée,
-puis CAGR face à la valeur absolue du max drawdown. Un point appartient à la
+Le premier graphique montre le CAGR face à la valeur absolue du drawdown
+maximal, le second face à la volatilité annualisée. Un point appartient à la
 frontière si aucune autre composition n'offre simultanément un risque inférieur
 ou égal et un CAGR supérieur ou égal, avec au moins une inégalité stricte.
 

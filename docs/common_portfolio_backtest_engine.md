@@ -468,8 +468,63 @@ les deux pires mois pris séparément serait une erreur. Un mois à +2 % face
 Exclure les périodes de bord incomplètes des minima calendaires. Signaler toute
 période complète non mesurable et laisser le minimum concerné indisponible.
 Un drawdown aux clôtures mensuelles peut manquer un creux intramensuel.
-Les [limites du rapport actuel](performance_reporting_standard.md#kpi-et-filtres-temporels)
-restent explicites pour les mesures à intégrer au moteur commun.
+
+#### Épisodes et minima datés (`REPORT-038`)
+
+Sur la fenêtre du [rapport](performance_reporting_standard.md#kpi-et-filtres-temporels),
+chaque série, SPY et portefeuille composé compris, expose un bloc `loss_risk`.
+Les rendements et les écarts sont stockés en fractions. Un écart de `−0,05`
+s’affiche comme −5 points. Le calcul concerne uniquement les séries affichables
+et laisse la grille des frontières et ses critères de sélection inchangés.
+
+- Les courbes `drawdown` et `relative_drawdown` des points partent du capital
+  initial à la clôture d’ancrage. `max_drawdown_gap` soustrait le drawdown
+  maximal de SPY à celui du portefeuille. `max_relative_drawdown` mesure la
+  baisse maximale du ratio des capitaux depuis son propre sommet.
+- Pour chaque courbe, conserver l’épisode le plus profond et le plus long
+  séparément. Dater le dernier sommet avant la baisse, le premier creux le
+  plus bas puis le premier retour au niveau du sommet ou au-dessus. La durée
+  totale court du sommet au retour, ou à la dernière clôture si l’épisode
+  reste ouvert. Dans ce dernier cas la durée est un minimum observé, la date
+  de récupération et le délai creux–retour restent à `null`. Les
+  durées sont en jours calendaires. En cas d’égalité, retenir le premier
+  épisode. Une série sans baisse a un maximum nul et aucun épisode.
+- Une lacune invalide les statistiques des deux courbes sur la fenêtre.
+  Les points de drawdown restent indisponibles dès cette lacune car un sommet
+  peut manquer. La richesse relative redevient calculable si l’ancre et les
+  deux clôtures du jour sont connues. SPY doit rester strictement positif.
+- Pour chaque mois civil, année civile et fenêtre glissante de douze mois
+  civils complets, calculer les rendements entre la dernière clôture du mois
+  précédent et la dernière clôture du mois de fin. Avancer d’un mois pour
+  chaque fenêtre glissante. Les dates rendues sont les bornes civiles incluses.
+  Une sélection arrêtée avant la fin civile reste partielle.
+- Si la fin civile demandée suit la dernière séance observée, la colonne
+  `sealed_monthly_return`, répétée chaque jour, ne suffit pas à valider le
+  mois. Vérifier le mois de détention, l’ancre du mois précédent et l’accord
+  entre la variation du capital SPY, son facteur mensuel à la clôture et son
+  rendement scellé. Si seuls des jours de week-end suivent, ce rapprochement
+  suffit. Pour une fermeture supplémentaire en semaine, le journalier exige
+  aussi que la référence mensuelle scellée porte la même date de clôture
+  SPY. Seul son calendrier intervient, aucun rendement ne lui est emprunté.
+  Si plus d’un jour de semaine reste sans séance, ou si une preuve manque,
+  garder le mois et les horizons se terminant sur ce mois incomplets. La date
+  effective et les courbes s’arrêtent toujours à la dernière séance observée.
+- Chaque minimum conserve les deux rendements et leur différence aux mêmes
+  dates. À égalité, la première période prévaut. La tolérance de comparaison
+  des rendements et des profondeurs est `1e-12`. Le nombre de périodes
+  attendues inclut celles dont une borne manque. Dans ce cas les deux minima
+  de cet horizon sont indisponibles. Un trou intérieur laisse mesurable un
+  rendement dont les bornes sont connues, y compris sur douze mois.
+- `down_months` compte les mois complets où SPY baisse et donne les moyennes
+  arithmétiques des deux rendements et de leur écart sur ces seuls mois.
+  Sans mois de baisse, le compte vaut zéro et les moyennes sont indisponibles.
+  Sans mois complet ou si une borne mensuelle manque, tout le bilan
+  conditionnel reste indisponible.
+
+Les [cas limites](../tests/unit/portfolio/test_loss_risk.py) et la
+[parité Python et navigateur](../tests/unit/reporting/test_daily_analysis_service.py)
+couvrent notamment les minima décalés, une récupération ouverte, les périodes
+partielles, les lacunes et le portefeuille composé.
 
 ## Frozen-Basket Price Valuation
 

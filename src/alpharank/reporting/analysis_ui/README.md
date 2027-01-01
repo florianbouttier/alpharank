@@ -10,7 +10,9 @@ payload)` et transmet les fenêtres au moteur navigateur de `portfolio/daily/`.
 Sorties : bundle autonome, styles, survol/zoom et filtres. Aucun Plotly, CDN ou
 police distante. `client.jsx`, `charts.jsx`, `tables.jsx`, `audit.jsx` et
 `format.js` séparent état, graphiques, mesures, audit et formatage ;
-`controls.jsx` porte les bornes/fréquences et `coverage.jsx` le diagnostic
+`losses.jsx` présente les baisses, récupérations et pires périodes face au SPY
+pour chaque série ou portefeuille composé. `controls.jsx` porte les
+bornes/fréquences et `coverage.jsx` le diagnostic
 titre/séance et le choix explicite du repli mensuel. `versions.jsx` porte le
 sélecteur global des vrais runs, leurs fiches de provenance, la navigation
 HTTP/fichier et leur comparaison aux mêmes dates. `offline_versions.js` ouvre

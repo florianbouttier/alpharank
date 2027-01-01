@@ -79,11 +79,10 @@ export const METRICS = {
     "Pire année complète",
     "pct",
     "Rendement de la pire année civile entièrement couverte.",
-    "higher",
   ],
   worst_year_excess: [
     "Pire année vs SPY",
-    "pct",
+    "points",
     "Plus faible écart annuel de rendement au SPY, en points, sur les années complètes.",
     "higher",
   ],
@@ -124,8 +123,8 @@ export const METRICS = {
     "higher",
   ],
   annualized_excess_return: [
-    "Excès annualisé",
-    "pct",
+    "Écart de CAGR vs SPY",
+    "points",
     "CAGR stratégie moins CAGR SPY sur la même fenêtre.",
     "higher",
   ],
@@ -300,13 +299,15 @@ export function metricDefinition(field, frequency = "daily") {
 }
 
 export const PRIMARY_METRICS = [
-  "total_return",
+  "annualized_excess_return",
   "cagr",
-  "annualized_volatility",
   "max_drawdown",
   "worst_year_return",
   "worst_year_excess",
+  "correlation",
   "years_beating_benchmark",
+  "total_return",
+  "annualized_volatility",
 ];
 export const colorFor = (name) => COLORS[name] || "#526d82";
 export const shortName = (name) =>
@@ -336,6 +337,14 @@ export const dateLabel = (value, options = {}) =>
     : "—";
 export function format(value, type = "num") {
   if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  if (type === "points")
+    return (
+      new Intl.NumberFormat("fr-FR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        signDisplay: "exceptZero",
+      }).format(value * 100) + " pt"
+    );
   if (type === "pct")
     return new Intl.NumberFormat("fr-FR", {
       style: "percent",

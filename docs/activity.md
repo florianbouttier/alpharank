@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 215 | `REPORT-038` | compléter le bilan des pertes face au SPY dans le moteur et le rapport | 2027-01-01 · [Bilan et vérifications](performance_reporting_standard.md#bilan-des-pertes-face-au-spy) | fait |
 | 218 | `GOV-006` | figer l’environnement et le profil de calibration Legacy | 2027-01-01 · [Verrous de production et confrontation aux propositions archivées](legacy_boosting_methodology.md#reproduire-la-calibration-legacy) | fait |
 | 217 | `DATA-077` | identifier les cours en retard avant l’écriture des tables nettoyées | 2027-01-01 · [Contrôle des 503 membres, sources et blocages](open_source_ingestion_architecture.md#diagnostic-des-membres-en-retard) | fait |
 | 216 | `OPS-001` | contrôler l’espace disque avant l’acquisition et l’écriture des tables | 2027-01-01 · [Budget, mesure en lecture seule et refus préventif](open_source_ingestion_architecture.md#capacité-avant-ingestion) | fait |
