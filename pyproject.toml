@@ -44,6 +44,11 @@ dev = [
 [tool.alpharank.dependencies]
 conda-environment-name = "alpharank"
 conda-python = "3.11"
+legacy-python = "3.11.15"
+
+[tool.alpharank.dependencies.legacy-lock-sha256]
+aarch64-apple-darwin = "579575c5b4a6fd6318c4d65bf599db5069585da8e27b45f0f534e417f07d6606"
+x86_64-unknown-linux-gnu = "a7c21eadcbef0778fa0d555adcde1ca18d81b2977926af9a805e65737acf67bf"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

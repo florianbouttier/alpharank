@@ -19,6 +19,9 @@ same task.
 
 ### Official monthly command
 
+Use the [locked Legacy environment](legacy_boosting_methodology.md#reproduire-la-calibration-legacy).
+The pipeline checks the interpreter and locked dependencies before reading the snapshot.
+
 Before starting, check freshness, the decision calendar and the publication
 evidence described below. From the repository root with the project environment
 active, run the following command only when a monthly production run is requested.

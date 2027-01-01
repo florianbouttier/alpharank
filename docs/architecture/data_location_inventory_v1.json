@@ -835,12 +835,12 @@
     },
     {
       "location_id": "data_root",
-      "reader_count": "5",
+      "reader_count": "4",
       "reference": "data/model_inputs"
     },
     {
       "location_id": "model_input_manifests",
-      "reader_count": "5",
+      "reader_count": "4",
       "reference": "data/model_inputs/manifests"
     },
     {

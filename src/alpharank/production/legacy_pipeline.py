@@ -73,7 +73,12 @@ from alpharank.strategy.legacy_valuation import (
     NO_SEC_FUNDAMENTALS_POLICY_ID,
     build_legacy_selection_universe,
 )
-from alpharank.strategy.search_protocol import write_legacy_search_audit
+from alpharank.strategy.search_protocol import (
+    LOCKED_TRACK_SEEDS,
+    legacy_sampler_profile,
+    require_legacy_runtime,
+    write_legacy_search_audit,
+)
 from alpharank.utils.frame_backend import (
     normalize_polars_date_columns,
     normalize_year_month_to_period,
@@ -695,6 +700,7 @@ def run_pipeline(
 ) -> PipelineOutput:
     backend = "polars"
     project_root = Path(__file__).resolve().parents[3]
+    dependency_lock = require_legacy_runtime(project_root)
     mart_input: MartInputResolution | None = None
     if data_dir is not None and open_source_run_id is not None:
         raise ValueError("Use either data_dir or open_source_run_id, not both.")
@@ -702,13 +708,7 @@ def run_pipeline(
         data_dir = _resolve_open_source_output_by_run_id(project_root, open_source_run_id)
     else:
         if data_dir is None:
-            mart_pointer_path = (
-                project_root
-                / "data"
-                / "model_inputs"
-                / "manifests"
-                / "latest.json"
-            )
+            mart_pointer_path = project_root / "data/model_inputs/manifests/latest.json"
             pointer_payload = _read_json_if_exists(mart_pointer_path)
             if pointer_payload is not None and pointer_payload.get("contract") is not None:
                 if pointer_payload.get("contract") != SNAPSHOT_POINTER_CONTRACT:
@@ -788,6 +788,8 @@ def run_pipeline(
     )
     run_config = {
         "backend": backend,
+        "dependency_lock": dependency_lock,
+        "sampler_profile": legacy_sampler_profile(),
         "n_trials": n_trials,
         "n_jobs": n_jobs,
         "first_date": first_date,
@@ -850,13 +852,16 @@ def run_pipeline(
         command_argv=[sys.executable, *sys.argv],
         resolved_config=run_config,
         seeds={
-            "frequency_split_1": 42,
-            "frequency_split_2": 41,
-            "equal_split_1": 42,
-            "equal_split_2": 41,
+            "frequency_split_1": LOCKED_TRACK_SEEDS["11"],
+            "frequency_split_2": LOCKED_TRACK_SEEDS["12"],
+            "equal_split_1": LOCKED_TRACK_SEEDS["21"],
+            "equal_split_2": LOCKED_TRACK_SEEDS["22"],
         },
         critical_files=(
             "scripts/run_legacy.py",
+            "pyproject.toml",
+            dependency_lock["file"],
+            "src/alpharank/strategy/search_protocol.py",
             "src/alpharank/production/legacy_pipeline.py",
             "src/alpharank/causal_snapshot.py",
             "src/alpharank/data/processing.py",
@@ -885,9 +890,7 @@ def run_pipeline(
             ),
             "input_snapshot_dir": str(input_snapshot_dir.resolve()),
             "source_input_sha256": run_config["source_input_sha256"],
-            "ticker_exclusion_registry_id": run_config[
-                "ticker_exclusion_registry_id"
-            ],
+            "ticker_exclusion_registry_id": run_config["ticker_exclusion_registry_id"],
         },
         patch_path=run_day_dir / "runtime_git_patch.json",
     )
@@ -1089,7 +1092,7 @@ def run_pipeline(
         temp=10 * 12,
         n_jobs=n_jobs,
         mode="mean",
-        seed=42,
+        seed=LOCKED_TRACK_SEEDS["11"],
         backend=backend,
     )
     optuna_output_12 = StrategyLearner.learning_process_optuna_full(
@@ -1104,7 +1107,7 @@ def run_pipeline(
         temp=10 * 12,
         n_jobs=n_jobs,
         mode="mean",
-        seed=41,
+        seed=LOCKED_TRACK_SEEDS["12"],
         backend=backend,
     )
     optuna_output_21 = StrategyLearner.learning_process_optuna_full(
@@ -1119,7 +1122,7 @@ def run_pipeline(
         temp=10 * 12,
         n_jobs=n_jobs,
         mode="mean",
-        seed=42,
+        seed=LOCKED_TRACK_SEEDS["21"],
         backend=backend,
     )
     optuna_output_22 = StrategyLearner.learning_process_optuna_full(
@@ -1134,7 +1137,7 @@ def run_pipeline(
         temp=10 * 12,
         n_jobs=n_jobs,
         mode="mean",
-        seed=41,
+        seed=LOCKED_TRACK_SEEDS["22"],
         backend=backend,
     )
     optuna_outputs = {

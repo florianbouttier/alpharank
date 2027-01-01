@@ -1,6 +1,6 @@
 # Legacy And Boosting Methodologies
 
-Last updated: 2026-08-29
+Last updated: 2027-01-01
 
 This document is the source of truth for signal generation in the two methods
 compared by the common replay. Portfolio simulation, benchmarks,
@@ -324,6 +324,92 @@ The single code owner is `src/alpharank/data/price_eligibility.py`. Every run
 records the policy id and three thresholds in its manifest. Legacy also writes
 `monthly_price_eligibility.parquet`. A Legacy/Boosting replay fails closed if
 raw hashes, full-trajectory exclusions, or the monthly policy differ.
+
+## Reproduire la calibration Legacy
+
+Depuis `GOV-006`, une nouvelle calibration par le pipeline Legacy exige
+CPython 3.11.15 et les versions de production de sa plateforme. Le
+[projet Python](../pyproject.toml) déclare les dépendances directes, la version
+de Python et les empreintes des deux verrous. Le
+[verrou macOS arm64](../requirements-legacy-aarch64-apple-darwin.lock) couvre
+62 distributions, dont les dépendances transitives. Le
+[verrou Linux x86_64](../requirements-legacy-x86_64-unknown-linux-gnu.lock)
+en couvre 61. La CI AlphaRank utilise ce dernier. Les outils de développement
+et l’option de recherche sur séquences restent séparés.
+
+Dans un environnement virtuel neuf, depuis la racine, sélectionner le verrou
+qui correspond à la plateforme puis installer les roues vérifiées par pip.
+
+```bash
+lock=requirements-legacy-aarch64-apple-darwin.lock
+# Sous Linux x86_64, utiliser la ligne suivante à la place.
+# lock=requirements-legacy-x86_64-unknown-linux-gnu.lock
+python -m pip install --only-binary=:all: --require-hashes -r "$lock"
+python -m pip install --no-deps -e .
+python -m pip check
+python -c 'from pathlib import Path; from alpharank.strategy.search_protocol import require_legacy_runtime; print(require_legacy_runtime(Path.cwd()))'
+```
+
+Le [pipeline](../src/alpharank/production/legacy_pipeline.py) contrôle la
+plateforme, Python, le SHA-256 du verrou, les versions installées et Optuna
+avant de réserver un run. Un écart bloque le calcul. Le contrôle des versions
+ne certifie pas rétroactivement les octets d’une installation existante.
+`data_input_manifest.json` conserve le verrou, le profil du sampler et les
+empreintes des fichiers critiques dans la provenance du run.
+
+Le [protocole](../src/alpharank/strategy/search_protocol.py)
+`legacy-optuna-search-v1` conserve la grille, les ancres et le départage.
+Le profil `legacy-tpe-single-objective-v1` crée à chaque split une étude
+indépendante qui maximise un seul score avec Optuna 5.0.0. Le `TPESampler`
+utilise `multivariate=True`, `group=False`, `constant_liar=True`, sans
+fonction de contrainte. Il démarre par 10 essais aléatoires puis examine
+24 candidats internes par proposition. Les options obsolètes de l’API,
+dont `gamma` et `weights`, gardent le comportement de la version verrouillée.
+L’ordre des paramètres est `n_long`, `n_short`, `n_asset`, `n_max_per_sector`.
+La graine vaut 42 pour les pistes 11 et 21, 41 pour les pistes 12 et 22.
+Seuls les essais séquentiels (`n_jobs=1`) respectent le protocole de production.
+
+`legacy_search_protocol.json` décrit le profil attendu dans
+`protocol.sampler_profile` et le profil observé, graine comprise, dans
+`experiments[].sampler`. Une étude sans profil ou avec une graine incompatible
+ne peut pas justifier une promotion. Les archives antérieures restent lisibles
+sans réécriture. Pour identifier leur version, consulter
+`code_context.package_versions.optuna` dans le manifeste d’entrée. Une
+reproduction de 4.9.0 exige son code et son environnement historiques.
+
+### Contrôler une évolution
+
+Avec l’extra `dev` installé, les [tests de calibration](../tests/unit/legacy/test_legacy_search_protocol.py)
+comparent les 30 propositions de chaque graine sur des scores synthétiques
+fixés. Les [tests du verrou](../tests/unit/quality/test_dependency_sync.py)
+vérifient les deux empreintes et les dépendances directes. Sur une plateforme
+de référence, ils parcourent aussi les dépendances installées.
+
+Pour contrôler la résolution Linux sans installation, avec `uv 0.10.9`,
+utiliser la commande suivante. Répéter pour `aarch64-apple-darwin`.
+
+```bash
+target=x86_64-unknown-linux-gnu
+python scripts/quality/check_dependencies.py --compile-legacy-lock "$target" \
+  --constraints "requirements-legacy-$target.lock"
+```
+
+Pour changer les versions, résoudre avec les contraintes révisées et
+`--write`, examiner le diff des deux fichiers puis reporter les SHA-256
+affichés dans `pyproject.toml`. Sans `--constraints`, la commande demande
+une résolution neuve. Un changement du sampler demande un profil distinct
+et une nouvelle comparaison des propositions avant tout replay.
+
+Le contrôle de `GOV-006` a comparé chaque proposition à l’archive avant
+de restituer le score enregistré à Optuna par `study.tell`. Les 62 versions
+macOS correspondent aux manifestes de `20261031_184502` (candidat) et
+`20261226_134310`. Les 2 040 propositions de chacun de ces deux runs
+coïncident (68 études de 30 essais). Avec les scores du candidat
+`20261024_172912` sous Optuna 4.9.0, les 68 études coïncident sur les
+dix premiers essais puis divergent au onzième. La comparaison s’arrête à
+la première divergence de chaque étude. Elle vérifie les propositions à
+scores fixés. Elle laisse à vérifier les scores recalculés, les portefeuilles
+et leurs performances lors du prochain replay complet.
 
 ## Complete Legacy Pseudocode
 

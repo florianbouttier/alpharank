@@ -25,6 +25,7 @@ conserve les audits et incidents historiques.
 
 | N° | TASK-ID | Travail | Date et preuve | Statut |
 | ---: | --- | --- | --- | --- |
+| 218 | `GOV-006` | figer l’environnement et le profil de calibration Legacy | 2027-01-01 · [Verrous de production et confrontation aux propositions archivées](legacy_boosting_methodology.md#reproduire-la-calibration-legacy) | fait |
 | 217 | `DATA-077` | identifier les cours en retard avant l’écriture des tables nettoyées | 2027-01-01 · [Contrôle des 503 membres, sources et blocages](open_source_ingestion_architecture.md#diagnostic-des-membres-en-retard) | fait |
 | 216 | `OPS-001` | contrôler l’espace disque avant l’acquisition et l’écriture des tables | 2027-01-01 · [Budget, mesure en lecture seule et refus préventif](open_source_ingestion_architecture.md#capacité-avant-ingestion) | fait |
 | 214 | `DOC-033` | fixer l’objectif de surperformer le SPY après frais et juger le risque par les pertes et les corrélations | 2027-01-01 · [Critères de décision](research_governance.md#objectif-économique) et [mesures absolues et relatives](common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy). Documentation et liens validés, 48 tests réussis. Aucun calcul ni portefeuille modifié. | fait |

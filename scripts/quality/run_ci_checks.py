@@ -45,6 +45,7 @@ TARGETED_CI_TESTS = (
         "tests/unit/quality/test_code_inventory.py",
         "tests/unit/quality/test_data_location_inventory.py",
         "tests/unit/quality/test_dependency_sync.py",
+        "tests/unit/legacy/test_legacy_search_protocol.py",
         "tests/unit/quality/test_documentation_structure.py",
         "tests/unit/quality/test_error_handling_policy.py",
         "tests/replay/test_future_mutation_invariance.py",

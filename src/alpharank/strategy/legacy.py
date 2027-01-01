@@ -6,6 +6,7 @@ from alpharank.data.processing import IndexDataManager, PricesDataPreprocessor, 
 from alpharank.strategy.search_protocol import (
     LEGACY_SEARCH_SPACE,
     LOCKED_LEGACY_ANCHORS,
+    create_legacy_study,
 )
 from alpharank.features.indicators import TechnicalIndicators
 from alpharank.strategy.legacy_aggregation import aggregate_portfolios
@@ -631,8 +632,7 @@ class StrategyLearner:
         train_prices = prices[prices['year_month'] < split].copy()
         train_prices = train_prices.dropna(subset=['close_vs_index']).sort_values(by=['ticker', 'date'])
         optuna.logging.set_verbosity(optuna.logging.WARNING)
-        study = optuna.create_study(direction="maximize",
-                                    sampler=optuna.samplers.TPESampler(seed=seed))
+        study = create_legacy_study(seed=seed)
         objective = StrategyLearner()._objective_builder(df = train_prices.copy(),
                                                          index = index,
                                                          column_price='close_vs_index',

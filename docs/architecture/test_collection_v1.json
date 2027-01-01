@@ -1,6 +1,6 @@
 {
   "canonicalization": "test filename plus selectors; parent directories ignored",
-  "node_count": 1002,
+  "node_count": 1010,
   "node_ids": [
     "test_acquisition_status.py::test_acquisition_status_names_reconciled_provider_revisions",
     "test_acquisition_status.py::test_acquisition_status_separates_download_from_publication_gate",
@@ -140,6 +140,9 @@
     "test_definitive_prices.py::test_def_uses_current_valid_row_and_preserves_exact_previous_key_when_missing",
     "test_dependency_sync.py::test_dependency_rendering_keeps_runtime_and_dev_roles_separate",
     "test_dependency_sync.py::test_dependency_views_are_generated_from_pyproject",
+    "test_dependency_sync.py::test_production_locks_match_source_and_seal_wheel_hashes[aarch64-apple-darwin-Darwin-arm64]",
+    "test_dependency_sync.py::test_production_locks_match_source_and_seal_wheel_hashes[x86_64-unknown-linux-gnu-Linux-x86_64]",
+    "test_dependency_sync.py::test_reference_runtime_has_complete_transitive_lock",
     "test_diversification.py::test_anchor_is_required_and_validated[None]",
     "test_diversification.py::test_anchor_is_required_and_validated[anchor1]",
     "test_diversification.py::test_anchor_is_required_and_validated[anchor2]",
@@ -210,7 +213,12 @@
     "test_legacy_rank_match.py::test_rejects_missing_legacy_candidate_or_disagreeing_realized_return",
     "test_legacy_rank_match.py::test_selected_mature_missing_return_fails_instead_of_substituting_a_lower_score",
     "test_legacy_rank_match.py::test_unselected_missing_return_does_not_block_replay",
+    "test_legacy_search_protocol.py::test_frozen_scores_reproduce_all_legacy_proposals[41]",
+    "test_legacy_search_protocol.py::test_frozen_scores_reproduce_all_legacy_proposals[42]",
+    "test_legacy_search_protocol.py::test_historical_study_remains_readable_without_claiming_current_profile",
     "test_legacy_search_protocol.py::test_legacy_search_protocol_is_locked",
+    "test_legacy_search_protocol.py::test_preflight_rejects_an_unlocked_transitive_package",
+    "test_legacy_search_protocol.py::test_unlocked_optuna_cannot_start_a_calibration",
     "test_legacy_v2_replay.py::test_legacy_v2_ranks_only_holding_month_members",
     "test_legacy_v2_replay.py::test_legacy_v2_run_is_replayable",
     "test_legacy_valuation.py::test_matched_universe_filters_before_ranking",
@@ -1005,7 +1013,7 @@
     "test_warehouse_migration.py::test_snapshot_publication_detects_any_later_mart_file",
     "test_warehouse_paths.py::test_warehouse_paths_expose_raw_stg_def_and_mart"
   ],
-  "node_ids_sha256": "7d64145dc93cca5fceef8be39794f0a40510445aaad31f81357c4bef70baadcb",
+  "node_ids_sha256": "155c8cb95dd67d51143e57316e9a94a5fdce1a9ef2d1adb56e05ec1de40acb29",
   "registry_id": "alpharank_test_collection_v1",
   "schema_version": 1
 }

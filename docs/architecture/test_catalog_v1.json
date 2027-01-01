@@ -1181,13 +1181,13 @@
     {
       "domain": "legacy",
       "duration_class": "fast",
-      "duration_seconds": 0.001,
+      "duration_seconds": 0.095,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/legacy/test_legacy_search_protocol.py",
       "suite": "unit",
-      "test_case_count": 1
+      "test_case_count": 6
     },
     {
       "domain": "legacy",
@@ -1456,13 +1456,13 @@
     {
       "domain": "quality_tooling",
       "duration_class": "fast",
-      "duration_seconds": 0.001,
+      "duration_seconds": 0.057,
       "failure_count": 0,
       "network_requirement": "none",
       "observed_outcome": "passed",
       "path": "tests/unit/quality/test_dependency_sync.py",
       "suite": "unit",
-      "test_case_count": 2
+      "test_case_count": 5
     },
     {
       "domain": "quality_tooling",
@@ -1895,7 +1895,7 @@
     }
   ],
   "measurement": {
-    "command": "python -m pytest -q -p no:cacheprovider tests/integration/ingestion/test_open_source_freshness.py tests/integration/ingestion/test_open_source_revision_guard.py",
+    "command": "python -m pytest -q -p no:cacheprovider tests/unit/legacy/test_legacy_search_protocol.py tests/unit/quality/test_dependency_sync.py",
     "junit_source": "targeted_rerun_with_retained_other_file_measurements",
     "measured_at": "2027-01-01"
   },
@@ -1912,7 +1912,7 @@
       "replay_governance": 24,
       "reporting": 15
     },
-    "duration_seconds": 281.837,
+    "duration_seconds": 281.987,
     "failure_count": 0,
     "file_count": 172,
     "outcome_counts": {
@@ -1925,6 +1925,6 @@
       "replay": 17,
       "unit": 105
     },
-    "test_case_count": 1002
+    "test_case_count": 1010
   }
 }

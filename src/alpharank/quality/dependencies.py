@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -57,6 +59,42 @@ def render_requirements(source: DependencySource) -> str:
     """Render the pip runtime compatibility view without resolving versions."""
 
     return "\n".join(source.runtime_dependencies) + "\n"
+
+
+def compile_production_lock(root: Path, target: str, *, constraints: Path | None) -> str:
+    """Resolve the runtime only. Export hashes of compatible wheels without local paths."""
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    policy = project["tool"]["alpharank"]["dependencies"]
+    python = _require_string(policy["legacy-python"], "legacy-python")
+    if target not in policy["legacy-lock-sha256"]:
+        raise ValueError(f"Unknown Legacy production target: {target}")
+    command = [
+        "uv",
+        "pip",
+        "compile",
+        "pyproject.toml",
+        "--format",
+        "pylock.toml",
+        "--no-build",
+        "--no-cache",
+        "--no-python-downloads",
+        "--python-version",
+        python,
+        "--python-platform",
+        target,
+    ]
+    if constraints is not None:
+        command.extend(["--constraints", str(constraints)])
+    result = subprocess.run(command, cwd=root, check=True, stdout=subprocess.PIPE, text=True)
+    packages = tomllib.loads(result.stdout)["packages"]
+    lines = [f"# Legacy CPython {python} {target}"]
+    for package in sorted(packages, key=lambda row: row["name"]):
+        hashes = sorted({wheel["hashes"]["sha256"] for wheel in package["wheels"]})
+        if not hashes or not all(re.fullmatch("[0-9a-f]{64}", digest) for digest in hashes):
+            raise ValueError(f"Missing wheel SHA-256 for {package['name']}")
+        pin = f"{package['name']}=={package['version']}"
+        lines.append(pin + "".join(f" --hash=sha256:{digest}" for digest in hashes))
+    return "\n".join(lines) + "\n"
 
 
 def render_conda_environment(source: DependencySource) -> str:
