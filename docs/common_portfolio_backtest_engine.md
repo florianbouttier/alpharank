@@ -447,6 +447,30 @@ Pearson des rendements mensuels de chaque poche sur chaque fenêtre. Une
 corrélation est indéfinie et publiée comme `null` si une série n'a pas de
 variance ; elle n'est jamais calculée sur les richesses cumulées.
 
+### Risque de perte face au SPY
+
+Pour évaluer l’[objectif économique](research_governance.md#objectif-économique),
+aligner les clôtures, la devise et la fréquence du portefeuille et du SPY total
+return (`adjusted_close`). Préciser les frais inclus et l’exécution simulée.
+Exprimer l’avance en points de CAGR net avec `annualized_excess_return`.
+
+| Mesure | Portefeuille et SPY séparément | Comparaison au SPY |
+| --- | --- | --- |
+| Drawdown maximal | Pour chaque capital cumulé `W` en base 1, minimum de `W(t) / max(W jusqu’à t) − 1`, capital initial inclus. Dater le sommet, le creux et le retour au sommet s’il a eu lieu. | Donner l’écart signé des deux drawdowns maximaux en points. Pour mesurer la baisse relative, appliquer aussi la formule à la richesse relative `W(portefeuille) / W(SPY)`. |
+| Pire mois et pire année | Minimum des rendements composés par mois civil complet puis, séparément, par année civile complète. Dater chaque minimum. | Pour chaque horizon, prendre le minimum de `rendement portefeuille − rendement SPY` sur les **mêmes périodes**. Dater ce minimum et donner les deux rendements correspondants. |
+| Corrélation | Pour un mix, comparer les rendements des poches entre elles. | Calculer le coefficient de Pearson des rendements synchronisés avec le SPY. Distinguer la corrélation entre les rendements actifs des poches, chacun diminué du rendement du SPY. |
+
+Un drawdown de −25 % contre −20 % donne un écart de −5 points. Les creux
+peuvent survenir à des dates différentes. Pour le pire mois relatif, soustraire
+les deux pires mois pris séparément serait une erreur. Un mois à +2 % face
+à +9 % peut être le pire écart (−7 points) malgré un gain en capital.
+
+Exclure les périodes de bord incomplètes des minima calendaires. Signaler toute
+période complète non mesurable et laisser le minimum concerné indisponible.
+Un drawdown aux clôtures mensuelles peut manquer un creux intramensuel.
+Les [limites du rapport actuel](performance_reporting_standard.md#kpi-et-filtres-temporels)
+restent explicites pour les mesures à intégrer au moteur commun.
+
 ## Frozen-Basket Price Valuation
 
 `value_frozen_holdings()` values an explicitly frozen strategy/ticker/weight

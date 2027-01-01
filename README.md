@@ -5,6 +5,12 @@ la méthode de production mensuelle. **Boosting** est un challenger de recherche
 Les deux génèrent leurs signaux séparément. Les positions réellement détenues
 et le suivi du courtier relèvent du dépôt Portfolio.
 
+**Notre objectif est de surperformer le SPY dividendes réinvestis, après frais.**
+Pour juger le risque pris en plus, examiner d’abord le drawdown maximal, le
+pire mois, la pire année et la corrélation au SPY. La volatilité et le Sharpe
+sont secondaires. Lire les [critères de décision](docs/research_governance.md#objectif-économique)
+avant de comparer des stratégies ou de choisir des poids.
+
 ## Reprendre le projet en 15 minutes
 
 | Temps | Question | Où regarder |

@@ -12,6 +12,12 @@ performances, avec quels portefeuilles et à partir de quelles données. Il ne
 doit jamais transformer une variante R&D en recommandation ou en méthode
 promue par la seule qualité de son affichage.
 
+Pour conclure une comparaison, appliquer l’[objectif économique](research_governance.md#objectif-économique).
+Présenter d’abord l’écart de CAGR net au SPY, puis les pertes absolues et
+relatives, leurs dates et les corrélations. Expliquer le risque supplémentaire
+pris pour le rendement obtenu. Les profils de frontière et le classement par
+Sharpe restent descriptifs.
+
 **Livrable utilisateur obligatoire : le HTML canonique complet.** Une demande
 de performances, y compris un simple suivi prix, régénère ce rapport sans
 perdre ses méthodes, filtres, KPI historiques, portefeuilles, composeur ou
@@ -250,6 +256,12 @@ visibles mais ne déterminent pas les pires années complètes ni leur décompte
 Les indicateurs détaillés et leurs définitions restent accessibles dans le
 même panneau. Un écart au SPY compare deux KPI de même fréquence et période ;
 les mesures descriptives sans ordre économique restent neutres.
+
+Pour les [mesures de perte face au SPY](common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy),
+le résumé actuel ne fournit pas encore les pires mois absolu et relatif ni
+le drawdown maximal de la richesse relative. Le passage au graphique relatif
+laisse le drawdown en capital. Signaler les mesures manquantes dans la
+conclusion jusqu’à leur intégration et leur validation dans le moteur commun.
 
 Une année complète dont les bornes sont manquantes reste comptée dans le nombre
 d'années attendues ; elle ne disparaît pas pour rendre le ratio gagnant plus
@@ -601,8 +613,10 @@ recommandations émises à ces dates.
    les [signaux Legacy et Boosting](legacy_boosting_methodology.md), les dates
    de disponibilité, l’univers, les exclusions, les votes, les rangs et les
    [règles d’allocation](common_portfolio_backtest_engine.md). Comparer les
-   variantes à données, calendrier et coûts identiques. Une étude de plafond,
-   de corrélation ou de Sharpe ne modifie pas à elle seule la méthode retenue.
+   variantes à données, calendrier et coûts identiques selon les
+   [critères de décision](research_governance.md#objectif-économique).
+   Une étude de plafond, de corrélation ou de Sharpe ne modifie pas à elle
+   seule la méthode retenue.
 3. Vérifier les manifestes, les empreintes des reçus et le statut des contrôles
    du [replay](data_refresh_replay_contract.md). Conserver les pièces de chaque
    tentative dans un emplacement distinct, y compris après un échec. Si une

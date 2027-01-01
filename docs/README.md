@@ -72,7 +72,7 @@ L’[index des procédures](runbooks/README.md) oriente ensuite vers le contrat
 | Projection méthodologique du site Portfolio | [`site_repository_guide.md`](site_repository_guide.md) |
 | Simulation, KPI et comparaison | [`common_portfolio_backtest_engine.md`](common_portfolio_backtest_engine.md) |
 | Rapport de performance interactif | [`performance_reporting_standard.md`](performance_reporting_standard.md) |
-| Gouvernance des résultats | [`research_governance.md`](research_governance.md) |
+| Objectif de surperformance face au SPY, risque de perte et gouvernance des résultats | [`research_governance.md`](research_governance.md#objectif-économique) |
 | Organisation des chemins de runs | [`run_organization.md`](run_organization.md) |
 | Référence des features | [`backtest_feature_reference.md`](backtest_feature_reference.md) |
 | Ingestion open source | [`open_source_ingestion_architecture.md`](open_source_ingestion_architecture.md) |

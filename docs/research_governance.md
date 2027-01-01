@@ -1,10 +1,43 @@
 # Gouvernance des résultats de recherche
 
-Dernière mise à jour : 2026-08-20.
+Dernière mise à jour le 1er janvier 2027.
 
 Ce document définit les règles approuvées pour conserver, comparer et promouvoir
 les résultats Legacy et Boosting. Il complète les contrats méthodologiques et de
 simulation sans transformer une baseline reproductible en preuve causale.
+
+## Objectif économique
+
+**AlphaRank cherche à surperformer le SPY dividendes réinvestis, après frais,
+sur la durée.** Pour chaque stratégie et portefeuille composé, répondre à deux
+questions dans cet ordre.
+
+1. **Combien gagne-t-on de plus que le SPY ?** Présenter le rendement annualisé
+   composé (CAGR) net et son écart au SPY en points par an, sur les mêmes dates
+   et dans la même devise. Vérifier si l’avance tient selon les périodes, les
+   calibrations et les frais. Un passif 80/20 ou une autre stratégie peut
+   éclairer l’origine de l’écart. Battre ce comparateur seul ne suffit pas à
+   remplir l’objectif.
+2. **Quelles pertes supplémentaires a-t-on subies pour cette avance ?** Examiner
+   le drawdown maximal, le pire mois et la pire année en absolu et face au
+   SPY. Dater les épisodes. Mesurer la corrélation des rendements avec le SPY
+   et, pour un portefeuille composé, entre les poches. La corrélation renseigne
+   sur la diversification, sans mesurer la gravité des pertes.
+
+La volatilité et le Sharpe restent des diagnostics secondaires. Une stratégie
+deux fois plus volatile que le SPY peut subir le même drawdown maximal. Ni une
+volatilité supérieure ni un Sharpe inférieur ne suffisent à justifier un rejet,
+une réduction de poids ou un alignement forcé des volatilités.
+À drawdown comparable, expliciter ce que le supplément de rendement coûte
+dans les pires mois et années, y compris en sous-performance relative.
+
+Appliquer ces [conventions de comparaison](common_portfolio_backtest_engine.md#risque-de-perte-face-au-spy)
+aux études de sélection et de dimensionnement. Motiver le compromis retenu,
+y compris si les pertes se creusent. Aucun seuil de perte ni score unique
+n’est fixé ici. Les objectifs internes d’apprentissage et les protocoles
+préenregistrés ou scellés restent inchangés. Confirmer une hypothèse de
+recherche ne décide pas d’une allocation. Une avance historique ne dispense
+d’aucun contrôle de causalité, de robustesse ou de promotion.
 
 ## Baseline `v1-audited-biased`
 

@@ -209,6 +209,10 @@ et dans le trailer `Roadmap-Task`. Le hash se résout avec Git.
   comparables.
 - Le benchmark standard est SPY total return depuis `adjusted_close`; l'ancien
   SP500 prix n'est pas substituable.
+- Pour comparer des stratégies ou dimensionner des poches, appliquer
+  l’[objectif économique](docs/research_governance.md#objectif-économique).
+  Chiffrer l’avance nette face au SPY et le risque de perte supplémentaire.
+  La volatilité et le Sharpe restent secondaires.
 - Le calendrier de maturité des cibles modèle reste distinct de celui des
   rendements portefeuille.
 - Une vue SHAP mensuelle indique son nombre de lignes et son statut exhaustif ou
